@@ -348,11 +348,17 @@ const cols = ["input", ...Array(7).fill("none")];   // what the eight start on
 // What a row can go into. The first five are places a sound can go, the rest are dials. In the sound's order: see TARGETS there.
 const targets = [["output_in", "Output"], ["tube_in", "Tube"], ["delay_in", "Delay"], ["reverb_in", "Reverb"], ["follow_in", "Follower"],
   ["pitch", "Tones"], ["interval", "Tones"], ["beat", "Tones"], ["fold", "Tones"], ["length", "Tube"], ["place", "Tube"], ["ring", "Tube"], ["strain", "Tube"],
-  ["rate", "Memory"], ["hold", "Memory"], ["sift", "Output"], ["coupling", "Grid"], ["space", "Reverb"], ["strike", "Tube"], ["damp", "Tube"],
+  ["rate", "Memory"], ["hold", "Memory"], ["sift", "Output"], ["coupling", "Grid"], ["space", "Reverb"], ["rev_size", "Reverb"], ["rev_decay", "Reverb"], ["rev_bright", "Reverb"], ["strike", "Tube"], ["damp", "Tube"],
   ["lfo_rate", "LFO"], ["env_rise", "Envelope"], ["env_fall", "Envelope"],
   ["delay_1", "Delay"], ["delay_2", "Delay"], ["delay_3", "Delay"], ["delay_feedback", "Delay"], ["delay_cross", "Delay"], ["delay_grit", "Delay"], ["none", "Nothing"]];
 const rows = ["output_in", ...Array(7).fill("none")];   // what the eight start on
 const SOUNDS = 5;   // how many of each list, from the start, are sounds and places for one
+// What can move an attenuverter, in the sound's order; 0 is nothing yet. Each is a source as well: the same id.
+const movers = [["none", "Nothing"], ["lfo", "LFO"], ["env", "Envelope"], ["drift", "Drift"], ["steps", "Memory"], ["follow", "Follower"], ["gate", "Gate"]];
+// The dials that have an attenuverter. So has every knob of the matrix. <id>_amt is how far, and which way, and <id>_by is what moves it.
+const moved = ["pitch", "interval", "beat", "fold", "length", "place", "ring", "strain", "rate", "hold", "sift", "rev_size", "rev_decay", "rev_bright", "lfo_rate", "env_rise", "env_fall",
+  "delay_1", "delay_2", "delay_3", "delay_feedback", "delay_cross", "delay_grit"];
+const crossings = cols.flatMap((_, col) => rows.map((_, row) => `col${col + 1}_row${row + 1}`));
 
 const c = Lab.controls([
   { id: "input_level", name: "Input", min: -24, max: 12, def: 0, unit: "dB", cc: 43 },
@@ -377,6 +383,10 @@ const c = Lab.controls([
 
   { id: "sift",     name: "Sift",     min: 0, max: 1, def: 0, unit: "%", cc: 28, help: "A filter that goes by loudness: turn it up and the quieter overtones drop out first. Fully up, only the strongest are left" },
   { id: "space",    name: "Room",     labels: ["Room", "Chamber", "Hall", "Plate", "Spring", "Shimmer", "Space"], def: 2, cc: 85, help: "Which room the reverb is" },
+  { id: "rev_size",   name: "Size",   min: 0.5, max: 2, def: 1, unit: "%", cc: 74, help: "How big the room is. 100% is the size its name says" },
+  { id: "rev_decay",  name: "Decay",  min: 0.5, max: 2, def: 1, unit: "%", cc: 75, help: "How long it hangs on. 100% is as long as that room does" },
+  { id: "rev_bright", name: "Bright", min: 0, max: 1, def: 0.5, unit: "%", cc: 76, help: "Muffled at the bottom, wide open at the top" },
+  { id: "rev_reset",  name: "Reset", kind: "trigger", help: "Puts the reverb's dials back where they start, with nothing moving them" },
 
   { id: "delay_1",  name: "Delay 1", min: 20, max: 2600, def: 240, unit: "ms", cc: 51, skew: 0.4, help: "How long before the first of the three comes back. Past 1200 ms it starts to break up, and by 2600 it is in pieces" },
   { id: "delay_2",  name: "Delay 2", min: 20, max: 2600, def: 360, unit: "ms", cc: 52, skew: 0.4, help: "How long before the second comes back. Past 1200 ms it starts to break up" },
@@ -385,8 +395,9 @@ const c = Lab.controls([
   { id: "delay_cross", name: "Cross", min: 0, max: 1, def: 0.3, unit: "%", cc: 46, help: "How much of Feedback goes on into the next delay in place of back into the same one" },
   { id: "delay_grit", name: "Grit", min: 0, max: 1, def: 0.25, unit: "%", cc: 48, help: "Drives what goes in, then makes the repeats duller and rougher" },
   { id: "delay_reset", name: "Reset", kind: "trigger", help: "Puts the delay's dials back where they start" },
-  { id: "coupling", name: "Coupling", min: 0, max: 1, def: 0.5, unit: "%", cc: 59, help: "How far everything that moves a dial moves it, all at once. At the left nothing moves and every dial stays where you set it. The sounds passing through the matrix take no notice" },
+  { id: "coupling", name: "Coupling", min: 0, max: 1, def: 1, unit: "%", cc: 59, help: "How far everything that moves a dial moves it, all at once. At the left nothing moves and every dial stays where you set it. The sounds passing through the matrix take no notice" },
   // Their names and help are written by patched(), as they depend on what the row is patched to.
+  ...[...moved, ...crossings].flatMap(id => [{ id: id + "_amt", name: "Amount", min: -1, max: 1, def: 0, unit: "%" }, { id: id + "_by", name: "Moved by", labels: movers.map(m => m[0]), def: 0 }]),
   ...cols.flatMap((_, col) => rows.map((_, row) => ({ id: `col${col + 1}_row${row + 1}`, min: 0, max: 1, def: col + row === 0 ? 0.5 : 0, unit: "%" }))),
   ...cols.map((id, col) => ({ id: `col${col + 1}_source`, name: `Column ${col + 1}`, labels: sources.map(t => t[0]), def: sources.findIndex(t => t[0] === id) })),
   ...cols.map((_, col) => ({ id: `col${col + 1}_patch`, name: `Column ${col + 1}`, kind: "trigger", cc: 111 + col })),
@@ -397,7 +408,7 @@ const c = Lab.controls([
   { id: "steps_reset", name: "Reset", kind: "trigger", cc: 102, help: "Puts Rate and Hold back where they start" },
   { id: "tube_reset",  name: "Reset", kind: "trigger", cc: 103, help: "Puts the tube's dials back where they start" },
   { id: "multi", name: "Multi", kind: "toggle", help: "For plugging several rows, or several columns, into one thing at once. While it is lit, press each name you want: they stay lit, and a second press takes one off. Then click what they should all have, or Nothing. Holding Shift as you press the names does the same" },
-  { id: "web_reset",   name: "Reset", kind: "trigger", cc: 104, help: "Clears the matrix to start a new patch: the input goes to the output at noon, and every other row and column is unplugged with its knobs down. Coupling goes back to the middle" },
+  { id: "web_reset",   name: "Reset", kind: "trigger", cc: 104, help: "Clears the matrix to start a new patch: the input goes to the output at noon, and every other row and column is unplugged with its knobs down. Nothing moves anything, and Coupling goes back to All" },
   { id: "heard_reset", name: "Reset", kind: "trigger", cc: 106, help: "Puts Sift back where it starts" },
   { id: "volume",      name: "Volume", min: -60, max: 6, def: 0, unit: "dB", cc: 47, skew: 3, help: "How loud all of it is. It comes before the limiter that catches the peaks, so turning it down makes a hot sound cleaner too. All the way down is silent" },
   { id: "lfo_rate",  name: "Rate", min: 0.002, max: 20, def: 0.25, unit: "Hz", cc: 54, skew: 0.25, help: "How often the wave goes round, when Every is on Free. At the bottom, once in eight minutes" },
@@ -1002,7 +1013,7 @@ function setup(lab, rate) {
     toneL: new Float32Array(94), toneR: new Float32Array(94), fold: 0, wave: new Float32Array(180), pictures: 0,
     deep: 0.25, folding: 0, pitch: 82.4, length: 4.16, strain: 0.3, place: 0.21, damp: 0, hit: 0, blown: 0, struck: false,
     body: { re: new Float64Array(2 * PARTIALS), im: new Float64Array(2 * PARTIALS), cos: new Float64Array(2 * PARTIALS), sin: new Float64Array(2 * PARTIALS), left: new Float64Array(PARTIALS), right: new Float64Array(PARTIALS), force: 0, at: 1e9, long: 1, bend: 0, surge: 0, duck: 0, duckTo: 0, loud: 0 },
-    level: 0, usual: 0, volume: 1, power: 0, v: null, push: new Float32Array(TARGETS.length), places: new Float32Array(TARGETS.length),
+    level: 0, usual: 0, volume: 1, power: 0, sends: new Float32Array(64), v: null, push: new Float32Array(TARGETS.length), places: new Float32Array(TARGETS.length),
     chaos: lab.lorenz(), drift: new Float32Array(2), sending: new Float32Array(12), turned: new Float32Array(8), stepOf: new Float32Array(8), movers: makeMovers(rate), takesNow: new Float32Array(128), behind: Array.from({ length: 12 }, () => new Float32Array(Math.round(0.3 * rate / 128))), behindAt: 0, voice: 0, even: 0.5, offL: 0, offR: 0, beatWas: 0, turn: 0, memory: 0b10110100, step: 0.4, stepNow: 0.4, sift: 0,
     inL: new Float32Array(SIZE), inR: new Float32Array(SIZE), outL: new Float32Array(SIZE), outR: new Float32Array(SIZE),
     re: new Float32Array(SIZE), im: new Float32Array(SIZE), gain: new Float32Array(SIZE / 2 + 1).fill(1), top: 0, busAt: 0, since: 0,
@@ -1101,12 +1112,13 @@ const TARGETS = [place("output_in"), place("tube_in"), place("delay_in"), place(
   by("pitch", 32, 440, 0.3, 7 / 12, 0, 20, 1200), by("interval", 1, 4, 0.6, 0.5, 0), by("beat", 0.02, 18, 0.3, 2, 0, 0.005), by("fold", 0, 1, 1, 0, 0.5),
   by("length", 0.3, 8.5, 0.45, 0.8, 0, 0.2, 14), by("place", 0.02, 0.98, 1, 0, 0.4), by("ring", 0.1, 30, 0.35, 2.5, 0), by("strain", 0, 1, 1, 0, 0.55),
   by("rate", 0.1, 12, 0.4, 2, 0, 0.05, 24), by("hold", 0, 1, 1, 0, 0.5), by("sift", 0, 1, 1, 0, 0.7),
-  by("coupling", 0, 1, 1, 0, 0.6), by("space", 0, 6, 1, 0, 0.6), by("strike", 0, 1, 1, 0, 0), by("damp", 0, 1, 1, 0, 1),
+  by("coupling", 0, 1, 1, 0, 0.6), by("space", 0, 6, 1, 0, 0.6), by("rev_size", 0.5, 2, 1, 0, 0.5), by("rev_decay", 0.5, 2, 1, 0, 0.5), by("rev_bright", 0, 1, 1, 0, 0.5), by("strike", 0, 1, 1, 0, 0), by("damp", 0, 1, 1, 0, 1),
   by("lfo_rate", 0.002, 20, 0.25, 3, 0, 0.0008, 60), by("env_rise", 0.001, 60, 0.2, 3, 0), by("env_fall", 0.001, 60, 0.2, 3, 0),
   by("delay_1", 20, 2600, 0.4, 1, 0), by("delay_2", 20, 2600, 0.4, 1, 0), by("delay_3", 20, 2600, 0.4, 1, 0), by("delay_feedback", 0, 1, 1, 0, 0.6), by("delay_cross", 0, 1, 1, 0, 0.6), by("delay_grit", 0, 1, 1, 0, 0.6),
   place("none")];   // the last source and the last target are nothing
 // Whether a column has anything plugged in: the knobs of one that hasn't count for nothing.
 const NOTHING = 11, plugged = (c, col) => Math.round(c[COLS[col]]) !== NOTHING;
+const AMOUNTS = TARGETS.map(({ id }) => [id + "_amt", id + "_by"]);   // a dial without an attenuverter has neither, and is never moved by one
 const nth = id => TARGETS.findIndex(t => t.id === id), COUPLING = nth("coupling"), SPACE = nth("space"), STRIKE = nth("strike"), SIFT = nth("sift");
 // The first five sources are sounds and the first five targets are places for one: a knob between two of them lets the sound through.
 // A knob is its own square, so the low end is easy to set, and is as loud as it came at about 80%.
@@ -1115,7 +1127,7 @@ const ceiling = x => { const a = Math.abs(x); return a <= 0.7 ? x : Math.sign(x)
 // Everything turned up on one row, at this sample.
 const sent = (s, row, i) => { const g = s.gains, l = s.lines, at = row * SOUNDS; return g[at] * l[0][i] + g[at + 1] * l[1][i] + g[at + 2] * l[2][i] + g[at + 3] * l[3][i] + g[at + 4] * l[4][i]; };
 const glideTo = (s, row, by) => { for (let k = row * SOUNDS; k < row * SOUNDS + SOUNDS; k++) s.gains[k] += (s.wanted[k] - s.gains[k]) * by; };
-const EIGHT = [1, 2, 3, 4, 5, 6, 7, 8], COLS = EIGHT.map(k => `col${k}_source`), ROWS = EIGHT.map(k => ({ target: `row${k}_target`, sends: EIGHT.map(col => `col${col}_row${k}`) }));
+const EIGHT = [1, 2, 3, 4, 5, 6, 7, 8], COLS = EIGHT.map(k => `col${k}_source`), ROWS = EIGHT.map(k => ({ target: `row${k}_target`, sends: EIGHT.map(col => `col${col}_row${k}`), amounts: EIGHT.map(col => [`col${col}_row${k}_amt`, `col${col}_row${k}_by`]) }));
 function noise(s) { let x = s.seed; x ^= x << 13; x ^= x >>> 17; x ^= x << 5; s.seed = x >>> 0; return s.seed / 2147483648 - 1; }
 
 // The sound `back` samples ago, between samples too.
@@ -1227,9 +1239,14 @@ function process(s, c, input, output, n) {
   const sending = s.sending;
   for (let k = 0; k < SOUNDS; k++) sending[k] = means[k];
   s.drift[0] = chaos.q[0]; s.drift[1] = chaos.q[2];
+  // An attenuverter: how far it is turned, either way, times what moves it, as far as Coupling lets it. MOVERS[1] is the LFO, as in the
+  // page's list. The matrix's knobs are moved first, by what the movers were doing a block ago, as the follower needs them to listen.
+  const nudge = ([amount, by]) => c[amount] ? c[amount] * c.coupling * (sending[4 + Math.round(c[by])] ?? 0) * (c[by] >= 1 ? 1 : 0) : 0, now = s.sends;
+  ROWS.forEach((row, r) => { for (let col = 0; col < 8; col++) { const by = nudge(row.amounts[col]); now[8 * col + r] = by ? unit(c[row.sends[col]] + by) : c[row.sends[col]]; } });
+
   // How much of each sound goes to each place. Rows, or columns, that are the same add up.
   s.wanted.fill(0);
-  for (const row of ROWS) { const to = Math.round(c[row.target]); if (to < SOUNDS) for (let col = 0; col < 8; col++) { const from = Math.round(c[COLS[col]]); if (from < SOUNDS) s.wanted[to * SOUNDS + from] += loudness(c[row.sends[col]]); } }
+  for (const [r, row] of ROWS.entries()) { const to = Math.round(c[row.target]); if (to < SOUNDS) for (let col = 0; col < 8; col++) { const from = Math.round(c[COLS[col]]); if (from < SOUNDS) s.wanted[to * SOUNDS + from] += loudness(now[8 * col + r]); } }
   if (!s.gains) s.gains = Float32Array.from(s.wanted);
   // The follower is a block behind with everything but the input.
   const movers = s.movers, takes = s.takesNow;
@@ -1257,16 +1274,16 @@ function process(s, c, input, output, n) {
   // Rows patched to the same thing add up.
   s.push.fill(0);
   let weight = 0;   // how far the knobs into Strike are turned up, which is how hard it is hit
-  for (const row of ROWS) {
+  for (const [r, row] of ROWS.entries()) {
     let sum = 0;
     if (c[row.target] < SOUNDS) continue;
-    for (let col = 0; col < 8; col++) if (plugged(c, col)) sum += c[row.sends[col]] * s.turned[col];
+    for (let col = 0; col < 8; col++) if (plugged(c, col)) sum += now[8 * col + r] * s.turned[col];
     s.push[Math.round(c[row.target])] += sum;
-    if (Math.round(c[row.target]) === STRIKE) for (let col = 0; col < 8; col++) if (plugged(c, col)) weight += c[row.sends[col]];
+    if (Math.round(c[row.target]) === STRIKE) for (let col = 0; col < 8; col++) if (plugged(c, col)) weight += now[8 * col + r];
   }
   // Coupling can be moved too, but only as far as its own slider lets it, so None is always none.
   const coupling = unit(c.coupling + 0.6 * c.coupling * s.push[COUPLING]);
-  for (let i = 0; i < TARGETS.length; i++) s.push[i] *= i === COUPLING ? c.coupling : coupling;
+  for (let i = 0; i < TARGETS.length; i++) { s.push[i] *= i === COUPLING ? c.coupling : coupling; s.push[i] += nudge(AMOUNTS[i]); }
   weight *= coupling;
   for (let i = 0; i < TARGETS.length; i++) {
     const { id, min, max, skew, octaves, share, low, high } = TARGETS[i], push = s.push[i];
@@ -1298,7 +1315,7 @@ function process(s, c, input, output, n) {
   const damp = v.damp, body = s.body;
   blow(s, c, v, n);
   const strain = Math.min(1, v.strain + body.surge);
-  const sifting = c.sift > 0.002 || (c.coupling > 0 && ROWS.some(row => Math.round(c[row.target]) === SIFT && row.sends.some((id, col) => c[id] > 0 && plugged(c, col))));
+  const sifting = c.sift > 0.002 || c.sift_amt > 0 ||  c.sift_amt < 0 || (c.coupling > 0 && ROWS.some(row => Math.round(c[row.target]) === SIFT && row.sends.some((id, col) => c[id] > 0 && plugged(c, col))));
   if (s.sifted === null) s.sifted = sifting ? 1 : 0;
 
   const glide = 1 - Math.exp(-1 / (0.02 * fast)), slow = 1 - Math.exp(-1 / (0.05 * fast)), fade = Math.exp(-1 / (0.0025 * fast));
@@ -1406,7 +1423,7 @@ function process(s, c, input, output, n) {
   for (let i = 0; i < n; i++) { glideTo(s, REVERB, 0.002); const x = ceiling(sent(s, REVERB, i)); s.offR2 += (x - s.offR2) * 0.0026; into.left[i] = into.right[i] = x - s.offR2; }
   if (s.roomType[0] < 0) s.roomType.fill(s.room);
   if (s.roomFade >= 1 && s.room !== s.roomType[s.roomIn]) { s.roomIn = 1 - s.roomIn; s.roomType[s.roomIn] = s.room; s.roomFade = 0; }
-  const goes = s.rooms[1 - s.roomIn].set({ type: s.roomType[1 - s.roomIn] + 1 }).run(into), comes = s.rooms[s.roomIn].set({ type: s.roomType[s.roomIn] + 1 }).run(into);
+  const goes = s.rooms[1 - s.roomIn].set({ type: s.roomType[1 - s.roomIn] + 1, size: v.rev_size, decay: v.rev_decay, brightness: v.rev_bright }).run(into), comes = s.rooms[s.roomIn].set({ type: s.roomType[s.roomIn] + 1, size: v.rev_size, decay: v.rev_decay, brightness: v.rev_bright }).run(into);
   for (let i = 0; i < n; i++) {
     s.roomFade = Math.min(1, s.roomFade + 2 / rate);
     // The first 0.15 s is silent, for the new one to settle in.
@@ -1457,8 +1474,8 @@ function process(s, c, input, output, n) {
   // The readings of every other block, the last 16 of them, for the page to draw one smooth line: it takes the new ones.
   if (movers.count++ % 2) { const at = 4 * ((movers.count / 2 - 1) & 15), l = movers.lately; l[at] = sending[5]; l[at + 1] = movers.follows; l[at + 2] = movers.heard; l[at + 3] = sending[10]; }
   s.lab.show("lately", movers.lately); s.lab.show("readings", movers.count >> 1);
-  s.lab.show("sending", sending); s.lab.show("levels", s.levels); s.lab.show("voice", s.voice); s.lab.show("turned", s.turned); s.lab.show("drift", s.drift);
-  s.lab.show("tube", { wave: s.wave, shape: s.shape, swing: s.swing, bars: s.bars, open: s.open, pitch: s.pitch, length: s.length, ends, place: s.place, memory: s.memory, step: s.stepNow });
+  s.lab.show("sending", sending); s.lab.show("levels", s.levels); s.lab.show("sends", now); s.lab.show("voice", s.voice); s.lab.show("turned", s.turned); s.lab.show("drift", s.drift);
+  s.lab.show("tube", { wave: s.wave, second: s.ph2 - s.ph1, third: s.ph3 - s.ph1 * v.interval, beat: v.beat, interval: v.interval, shape: s.shape, swing: s.swing, bars: s.bars, open: s.open, pitch: s.pitch, length: s.length, ends, place: s.place, memory: s.memory, step: s.stepNow });
   s.lab.show("places", s.places);   // where each has got to, in its dial's own travel
 }
 </script>
