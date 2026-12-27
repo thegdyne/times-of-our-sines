@@ -1,4 +1,3 @@
-# Draws the dungeon and writes its layers: python3 draw.py broken, then python3 draw.py, then rename layers3.json to ../layers.json. Needs numpy, Pillow, and dungeon-small.png (the first still) beside it.
 import numpy as np,sys
 BROKEN='broken' in sys.argv
 from PIL import Image

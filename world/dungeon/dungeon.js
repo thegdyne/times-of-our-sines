@@ -139,6 +139,155 @@ export function dungeon(data) {
     const tint = [1, 1, 1];
     const SKULL = ["..#####..", ".#######.", "#########", "#..###..#", "#..###..#", "####.####", ".#######."], JAW = [".#.#.#.#.", ".#######.", "..#####.."];
     let inStep = 0; const skullAt = [67, 138];
+    // ===== THE CAST =====
+    // Everything alive in the room. Each has one part of the synth that brings it out, and they all feel the tension.
+    const SPRITES = {
+      rat: ["...........o.|....gggg.ggo.|..gggggggggkg|.gggggggggggp|t.gggGGGGgg..|t.g.g...g.g..", "...........o.|....gggg.ggo.|..gggggggggkg|tgggggggggggp|.t.ggGGGGgg..|..g..g.g..g..", ".............|.....ggg.goo.|...ggggggggo.|..ggggggggkg.|ttgggGGGggpg.|...ggg..gg..."],
+      bat: ["b...........b|bb...b.b...bb|bbb..bbb..bbb|.bbbbkbkbbbb.|..B.bbbbb.B..|......b......", ".............|.....b.b.....|BbbB.bbb.BbbB|bbbbbkbkbbbbb|b.b.bbbbb.b.b|......b......", ".....b.b.....|....bbbbb....|..bbbkbkbbb..|.bbbbbbbbbbb.|bB..b.b.b..Bb|b...........b"],
+      roost: ["..b..|.bBb.|bbBbb|bbBbb|bbbbb|.bkb.|.b.b."],
+      mouse: ["..........hh|.........hhH|.pp.....hhH.|pppmmm.hH...|.ppmmmmh....|..mmkmm.....|..mmmmmn....|..rrrrr.....|..mwwwm.....|..mwwwm.....|..mmmmm.....|..m...m.....", "..........hh|.........hhH|.pp.....hhH.|pppmmm.hH...|.ppmmmmh....|..mmkmm.....|..mmmmmn....|..rrrrr.....|..mwwwm.....|..mwwwm.....|..mmmmm.....|...m.m......"],
+      drum: ["c.......c|cc.....cc|.crrrrrc.|..rkrkr..|..rrwrr..|s..rrr..s|.srrrrrs.|..ddddd..|..DDDDD..|..DDDDD..|..ddddd..|..r...r..", "c.......c|cc.s.s.cc|.crsrsrc.|..rkrkr..|..rrwrr..|...rrr...|..rrrrr..|..ddddd..|..DDDDD..|..DDDDD..|..ddddd..|..r...r..", ".........|.........|c.......c|cc.....cc|.crrrrrc.|..rrrrr..|..rrrrr..|.rrrrrrr.|..ddddd..|..DDDDD..|..ddddd..|..r...r.."],
+      imp: ["c.....c...|cc...cc...|.crrrc....|.rkrkr....|.rrwrr....|..rrr.....|.rrrrrsss.|.rrrr.....|..rrr.....|..r.r.....|.rr.rr....", "..........|c.....c...|cc...cc...|.crrrc....|.rkrkr....|.rrwrr....|..rrr.....|.rrrrr....|.rrrrsss..|..r.r.....|.rr.rr...."],
+      toad: ["..tt....tt...|.tkyt..tkyt..|.tttttttttt..|tttttttttttt.|tTttttttttTt.|TttwwwwwwttT.|tTtttttttttT.|.TT..tTt..TT.", ".............|..tt....tt...|.tttt..tttt..|.tttttttttt..|tTttttttttTt.|TttwwwwwwttT.|tTtttttttttT.|.TT..tTt..TT."],
+      spider: ["l..l.l..l|.l.lsl.l.|..lsssl..|.l.sks.l.|l..l.l..l", ".l.l.l.l.|l..lsl..l|.llsssll.|...sks...|.l.l.l.l."]
+    };
+    const cut = Object.fromEntries(Object.entries(SPRITES).map(([name, frames]) => [name, frames.map(f => { const rows = f.split("|"), dots = []; rows.forEach((line, y) => [...line].forEach((ch, x) => { if (ch !== ".") dots.push([x, y, ch]); })); return { dots, w: rows[0].length, h: rows.length }; })]));
+    const SKINS = { g: [0.50, 0.41, 0.38], G: [0.72, 0.62, 0.55], o: [0.62, 0.36, 0.34], p: [0.9, 0.5, 0.5], t: [0.33, 0.45, 0.16], T: [0.2, 0.28, 0.1], b: [0.40, 0.29, 0.46], B: [0.62, 0.34, 0.46], m: [0.66, 0.56, 0.46], w: [0.92, 0.86, 0.7], n: [0.95, 0.5, 0.5], h: [0.95, 0.68, 0.22], H: [0.55, 0.36, 0.1], c: [0.9, 0.82, 0.62], d: [0.8, 0.72, 0.5], D: [0.62, 0.2, 0.12], s: [0.85, 0.65, 0.4], l: [0.26, 0.2, 0.24], y: [1, 0.8, 0.1] };
+    const FOLK = [[0.75, 0.2, 0.14], [0.8, 0.42, 0.12], [0.75, 0.62, 0.14], [0.35, 0.6, 0.2], [0.16, 0.58, 0.5], [0.22, 0.4, 0.78], [0.5, 0.3, 0.78], [0.8, 0.28, 0.55]];
+    let shine1 = 0.5, shine2 = 0.5, flameTint = [1, 1, 1], dim = 0.5;
+    // The light where something stands: the room's own, and what reaches it from each torch.
+    const lampAt = (x, y) => { const a = 1.9 * shine1 / (1 + ((x - 118) ** 2 + (1.1 * (y - 70)) ** 2) / 3200), b = 1.9 * shine2 / (1 + ((x - 266) ** 2 + (1.1 * (y - 70)) ** 2) / 3200), v = a + b; return [0.62 * dim + v * flameTint[0], 0.58 * dim + 0.72 * v * flameTint[1], 0.70 * dim + 0.42 * v * flameTint[2]]; };
+    // One dot of something that stands at foot: behind the desk and the player if it is further back than they are.
+    const paint = (x, y, foot, r, gr, b) => { x = Math.round(x); y = Math.round(y); if (x < 31 || x > 352 || y < 0 || y >= H) return; const i = y * W + x; if (foot < 190 && (before[i] || flags.data[4 * i])) return; sum[3 * i] = r; sum[3 * i + 1] = gr; sum[3 * i + 2] = b; };
+    const shade = (x, y, w, foot = y) => { for (let X = -w; X <= w; X++) for (let Y = -1; Y <= 1; Y++) if ((X / w) ** 2 + (Y / 1.6) ** 2 < 1) { const i = (Math.round(y) + Y) * W + Math.round(x) + X; if (i < 0 || i >= dots || (foot < 190 && (before[i] || flags.data[4 * i]))) continue; for (let c = 0; c < 3; c++) sum[3 * i + c] *= 0.5; } };
+    function stamp(name, frame, x, foot, { flip = false, eyes = [1, 0.75, 0.2], skin = null, squash = 1, hang = false, ground = true, height = 0, dark = 1 } = {}) {
+      const s = cut[name][frame], lamp = lampAt(x, foot).map(v => v * dark), top = hang ? foot : foot - (s.h - 1) * squash - height; if (ground && height < 14) shade(x, foot, Math.max(2, Math.round(s.w * 0.4 - height * 0.15)));
+      if (s.dots.length > 12) { const on = new Set(s.dots.map(([x, y]) => x + 32 * y)); for (const [dx, dy] of s.dots) for (const [a, b] of [[1, 0], [-1, 0], [0, -1]]) if (!on.has(dx + a + 32 * (dy + b))) paint(x + (flip ? -1 : 1) * (dx + a - (s.w - 1) / 2), top + (dy + b) * squash, foot, 0.022, 0.018, 0.03); }
+      for (const [dx, dy, ch] of s.dots) { const X = x + (flip ? -1 : 1) * (dx - (s.w - 1) / 2), Y = top + dy * squash; if (ch === "k") { paint(X, Y, foot, ...eyes); continue; } const c = ch === "r" && skin ? skin : SKINS[ch] ?? [0.7, 0.2, 0.15], edge = 1.12 - 0.05 * dy; paint(X, Y, foot, c[0] * lamp[0] * edge, c[1] * lamp[1] * edge, c[2] * lamp[2] * edge); }
+    }
+    const puff = (x, y, n, [r, gr, b], speed = 26) => { for (let k = 0; k < n; k++) { const a = Math.random() * 6.28; bits.push({ x, y, vx: Math.cos(a) * speed * Math.random(), vy: Math.sin(a) * speed * 0.7 * Math.random() - 8, floor: 214, r, g: gr, b, life: 0.35 + 0.5 * Math.random(), heavy: 0 }); } };
+    const rand = (a, b) => a + (b - a) * Math.random(), toward = (v, to, by) => v < to ? Math.min(to, v + by) : Math.max(to, v - by);
+    const HOLES = [[84, 125], [300, 128], [34, 158], [350, 164]];
+    const mood = { now: 0, jolt: 0, startle: 0, hzWas: 82, high: 0, low: 0, relief: 0, was: 0 };
+    const slimes = [], rats = [], bats = Array.from({ length: 11 }, (_, k) => ({ x: 40 + 0, y: 0, vx: 0, vy: 0, home: [[166, 37], [174, 37], [211, 37], [219, 37], [88, 13], [112, 13], [284, 14], [296, 14], [44, 14], [338, 14], [270, 13]][k], out: false, wing: Math.random() * 9 }));
+    bats.forEach(b => { [b.x, b.y] = b.home; });
+    const spirits = [0, 1].map(k => ({ x: 150 + 80 * k, y: 100, trail: [], vx: 0, a: 3.14 * k, snap: 0 })), worm = { x: 60, to: 320, arc: -1, rest: 2, deep: 0 }, mouse = { x: 150, step: 0 }, stoker = { t: 0 }, rings = [], couriers = [], folk = Array.from({ length: 8 }, () => ({ level: 0, hit: 9, swap: 9, hop: 0 })), moths = Array.from({ length: 9 }, () => ({ a: Math.random() * 6.28, r: rand(7, 17) })), lurkers = [[12, 60], [20, 128], [9, 176], [370, 52], [363, 120], [374, 160], [16, 96], [368, 90], [23, 40], [361, 188]].map(([x, y]) => ({ x, y, open: 0, blink: rand(1, 5) }));
+    const toad = { ducked: 0, was: 0 }, watcher = { open: 0, x: 0, y: 0, blink: 3 }, arms = [0, 1, 2, 3, 4].map(k => ({ reach: 0, seed: k * 1.7 }));
+    let ringWait = 0, courierTo = () => [192, 100];
+
+    // The floor heaves where the worm is going. Done to the picture itself, so the very slabs rise.
+    const slab = new Float32Array(3 * dots);
+    function heave(cx, cy, wide, high) {
+      if (high < 0.6) return; const y0 = Math.max(123, Math.floor(cy - 26)), y1 = Math.min(H, Math.ceil(cy + 34)), x0 = Math.max(28, Math.floor(cx - wide)), x1 = Math.min(355, Math.ceil(cx + wide));
+      slab.set(sum.subarray(3 * y0 * W, 3 * y1 * W), 3 * y0 * W);
+      for (let y = y0; y < y1; y++) for (let x = x0; x < x1; x++) { const u = (x - cx) / wide, bump = high * Math.max(0, 1 - u * u) ** 1.5, v = (y - (cy + 14 - bump * 0.4)) / 30, lift = bump * Math.max(0, y < cy - bump * 0.5 ? 1 - (cy - bump * 0.5 - y) / 14 : 1 - (y - cy + bump * 0.5) / 34); if (lift < 0.4) continue; const from = Math.min(H - 1, Math.round(y + lift)), i = 3 * (y * W + x), j = 3 * (from * W + x), light = 1 + 0.075 * lift * (y < cy ? 1 : -0.8) - 0.05 * lift * u; for (let c = 0; c < 3; c++) sum[i + c] = slab[j + c] * Math.max(0.25, light); }
+    }
+
+    function play(dt, S) {
+      const { fold, strain, ringing, hz, interval, beatHz, place, length, ends, sift, airy, damp, drive, tones, tube, ring, wave } = S, still = damp > 0.5 ? 0 : 1, go = dt * still;
+      // ---- how the room feels: Fold, Strain and a quick Beat wind it up, and a sudden change of pitch makes them all look ----
+      const slide = Math.abs(Math.log2(hz / mood.hzWas)); mood.hzWas += (hz - mood.hzWas) * (1 - Math.exp(-dt / 0.35));
+      mood.jolt = Math.max(mood.jolt * Math.exp(-dt / 0.9), Math.min(1, slide * 2.2)); mood.startle = Math.max(0, mood.startle - dt);
+      const want = heard2 ? unit(0.62 * fold + 0.95 * Math.max(0, strain - 0.25) * (0.45 + 0.8 * ringing) + 0.28 * unit((beatHz - 2) / 8) + 0.3 * mood.jolt) : 0; mood.now += (want - mood.now) * (1 - Math.exp(-dt / (want > mood.now ? 1.6 : 3.5)));
+      mood.was += (mood.now - mood.was) * (1 - Math.exp(-dt / 6)); mood.relief = Math.max(0, mood.was - mood.now - 0.08);
+      const T2 = mood.now, hides = rank => sift > rank || !heard2; mood.low += (unit((98 - hz) / 55) - mood.low) * (1 - Math.exp(-dt / 0.6)); mood.high += (unit((hz - 135) / 190) - mood.high) * (1 - Math.exp(-dt / 0.5));
+      if (T2 > 0.5) { beast.wake = Math.max(beast.wake, Math.min(1.6, (T2 - 0.35) * 3)); beast.since = 1; }
+
+      // ---- Space: the dark at the edges fills with eyes ----
+      lurkers.forEach((e, k) => { const on = heard2 && airy * 10 > k + 0.6; e.blink -= dt; if (e.blink < -0.13) e.blink = rand(1.2, 6); e.open += ((on && e.blink > 0 && !(mood.startle > 0.6) ? 1 : 0) - e.open) * (1 - Math.exp(-dt / 0.12)); if (e.open < 0.1) return; const look = Math.round(0.7 * Math.sin(t * 0.4 + k)), c = k % 3 ? [0.95, 0.62, 0.08] : [0.35, 0.95, 0.5]; for (const s of [-2, 2]) { put(e.x + s + look, e.y, c[0] * e.open, c[1] * e.open, c[2] * e.open); if (T2 > 0.45 || k % 2) put(e.x + s + look + Math.sign(s), e.y - 1, c[0] * e.open * 0.8, c[1] * e.open * 0.8, c[2] * e.open * 0.8); } });
+
+      // ---- Pitch, low: the worm. It heaves the floor along, and when it is low enough it breaks through and dives again ----
+      if (mood.low > 0.03) {
+        if (worm.arc < 0) {
+          worm.x += (worm.to > worm.x ? 1 : -1) * go * (16 + 46 * mood.low); const y = 176 + 13 * Math.sin(worm.x * 0.021); heave(worm.x, y, 26 + 22 * mood.low, 3 + 11 * mood.low); if (Math.random() < go * 16 * mood.low) bits.push({ x: worm.x + rand(-26, 26), y: y - 8 * mood.low, vx: rand(-9, 9), vy: rand(-34, -12), floor: y + 6, r: 0.42, g: 0.34, b: 0.28, life: 0.8, heavy: 1 });
+          shake = Math.max(shake, 0.62 * mood.low); if (Math.abs(worm.to - worm.x) < 4) { worm.to = worm.x > 190 ? 52 : 334; } worm.rest -= go; if (mood.low > 0.42 && worm.rest < 0 && (worm.x < 128 || worm.x > 262)) { worm.arc = 0; worm.dir = worm.x < 190 ? (Math.random() < 0.5 ? 1 : -1) : (Math.random() < 0.5 ? 1 : -1); worm.y = y; shake = Math.max(shake, 1.8); puff(worm.x, y, 26, [0.45, 0.36, 0.28], 60); }
+        } else {
+          worm.arc += go * 0.62; const span = 58, x0 = worm.x - worm.dir * span / 2, y0 = worm.y; for (const x of [x0, x0 + worm.dir * span]) for (let a = -14; a <= 14; a++) for (let b = -5; b <= 5; b++) if ((a / 14) ** 2 + (b / 5) ** 2 < 1) paint(x + a, y0 + b, y0 - 5, 0.012, 0.008, 0.012);
+          for (let k = 26; k >= 0; k--) { const u = worm.arc * 1.9 - k * 0.034; if (u < 0 || u > 1) continue; const x = x0 + worm.dir * span * u, y = y0 - 64 * Math.sin(Math.PI * u) * (0.7 + 0.4 * mood.low), r2 = k === 0 ? 10 : 10.8 - k * 0.14, lamp = lampAt(x, y), band = k % 3 === 0 ? 0.62 : 1; for (let a = -11; a <= 11; a++) for (let b = -11; b <= 11; b++) { const q = (a * a + b * b) / (r2 * r2); if (q > 1 || y + b > y0 + 2) continue; const l = (1.15 - 0.62 * q - 0.045 * b) * band; paint(x + a, y + b, y0, 0.66 * lamp[0] * l, 0.27 * lamp[1] * l, 0.31 * lamp[2] * l); } if (k === 0) { const fx = worm.dir * Math.cos(Math.PI * u) , fy = -Math.sin(Math.PI * (0.5 - u)); for (let a = -6; a <= 6; a++) for (let b = -6; b <= 6; b++) if (a * a + b * b < 31) paint(x + 5 * fx + a, y - 5 * Math.cos(Math.PI * u) + b, y0, a * a + b * b > 19 && (a + b) % 3 === 0 ? 0.85 : 0.05, a * a + b * b > 19 && (a + b) % 3 === 0 ? 0.8 : 0.012, a * a + b * b > 19 && (a + b) % 3 === 0 ? 0.6 : 0.02); } }
+          if (worm.arc > 1.06) { worm.arc = -1; worm.rest = rand(2.5, 6) * (1.6 - mood.low); worm.x += worm.dir * 22; }
+        }
+      }
+
+      // ---- Pitch, high: the bats. They hang asleep under the beam until it rises ----
+      bats.forEach((b, k) => {
+        const fly = !hides(0.75) && (mood.high * 12 > k + 0.4 || mood.startle > 0.3 || (mood.jolt > 0.45 && k < 5)); if (fly && !b.out) { b.out = true; b.vx = rand(-40, 40); b.vy = 50; }
+        if (!b.out) { const wake = mood.high > 0.05 || T2 > 0.5; stamp("roost", 0, b.home[0] + (wake ? Math.round(0.6 * Math.sin(t * 14 + k)) : 0), b.home[1], { hang: true, ground: false, dark: wake ? 0.75 : 0.42, eyes: wake ? [1, 0.7, 0.2] : [0.05, 0.03, 0.05] }); return; }
+        const cx = fly ? 192 + 118 * Math.sin(t * 0.63 + k * 0.7) : b.home[0], cy = fly ? 60 + 34 * Math.sin(t * 0.91 + k * 1.3) - 16 * mood.high : b.home[1]; b.vx += (cx - b.x) * go * 5 + rand(-160, 160) * go; b.vy += (cy - b.y) * go * 6 + rand(-160, 160) * go; const drag = Math.exp(-go * 1.7); b.vx *= drag; b.vy *= drag; b.x += b.vx * go; b.y += b.vy * go; b.wing += go * (11 + 8 * mood.high);
+        if (!fly && Math.hypot(b.x - b.home[0], b.y - b.home[1]) < 7) { b.out = false; [b.x, b.y] = b.home; return; } stamp("bat", [0, 1, 2, 1][Math.floor(b.wing) % 4], b.x, b.y, { flip: b.vx < 0, ground: false, eyes: [1, 0.55, 0.15] });
+      });
+
+      // ---- Drift: a spider on its thread, up and down the wall ----
+      { const x = 98, y = 32 + 20 * S.drift; for (let Y = 12; Y < y; Y++) if (Y % 2) add(x, Y, 0.1, 0.1, 0.12); if (!hides(0.55)) stamp("spider", Math.floor(t * (2 + 6 * T2)) % 2, x, y + 5, { ground: false, eyes: [1, 0.2, 0.1] }); }
+
+      // ---- the overtones: moths at the torches, more the brighter it is ----
+      moths.forEach((m, k) => { if (hides(0.3) || S.bright * 11 < k) return; m.a += go * (3 + 5 * T2 + 0.3 * k); const at = S.voice > 0.08 ? skullAt : k % 2 ? [118, 62] : [266, 62], r2 = m.r * (1 + 0.5 * Math.sin(t * 3 + k)) * (1 + 2.5 * mood.startle), x = at[0] + r2 * Math.cos(m.a), y = at[1] + 0.7 * r2 * Math.sin(m.a * 1.3 + k), up = Math.sin(t * 38 + k) > 0; if (hidden(x, y)) return; put(x, y, 0.62, 0.5, 0.36); put(x - 1, y - (up ? 1 : 0), 0.5, 0.4, 0.3); put(x + 1, y - (up ? 1 : 0), 0.5, 0.4, 0.3); });
+
+      // ---- Strain: something behind the wall. First an eye at the crack, then its arms; and once the wall is down, all of it ----
+      { const down = wall.harm >= 1, press = unit((strain - 0.3) / 0.6) * (0.35 + 0.8 * ringing); watcher.blink -= dt; if (watcher.blink < -0.16) watcher.blink = rand(1.5, 5); watcher.open += ((heard2 && press > 0.06 && watcher.blink > 0 ? unit(0.3 + press * 1.3) : 0) - watcher.open) * (1 - Math.exp(-dt / 0.1));
+        const lookX = mood.startle > 0.2 ? 192 : 192 + 90 * Math.sin(t * 0.5), big = down ? 12.5 : 7, ex = down ? 319 : 316, ey = down ? 76 : 82; watcher.x += ((lookX - ex) / 60 - watcher.x) * (1 - Math.exp(-dt / 0.15)); watcher.y += (0.8 - watcher.y) * 0.1;
+        const drawArms = () => arms.forEach((a, n) => { const reach = heard2 ? (down ? 0.35 + 1.0 * press : Math.max(0, press - 0.3) * 1.1) : 0; a.reach += (reach * still - a.reach) * (1 - Math.exp(-dt / 0.5)); if (a.reach < 0.08) return; const from = down ? [300 + 9 * n, [112, 60, 116, 104, 74][n]] : [316 + [-5, 4, -3, 5, 0][n], [90, 74, 100, 88, 66][n]], way = [2.75, 3.5, 2.2, 1.0, 3.95][n], count = Math.round((down ? 40 : 26) * a.reach); let x = from[0], y = from[1], th; for (let i = 0; i < count; i++) { th = way + (0.15 + 0.034 * i) * Math.sin(t * (1.3 + 2.2 * T2) + a.seed - i * 0.17) + (n % 2 ? 0.012 : -0.012) * i; x += 2 * Math.cos(th); y += 2 * Math.sin(th); y = Math.min(y, 172); const r2 = (down ? 5.4 : 3.7) * (1 - i / count) ** 0.7 + 0.5, lamp = lampAt(x, y); for (let A = -5; A <= 5; A++) for (let B = -5; B <= 5; B++) { const q = (A * A + B * B) / (r2 * r2); if (q > 1) continue; const l = 1.1 - 0.7 * q - 0.05 * B; paint(x + A, y + B, y, (0.10 + 0.22 * lamp[0]) * l, (0.16 + 0.34 * lamp[1]) * l, (0.24 + 0.36 * lamp[2]) * l); } if (i % 3 === 1 && r2 > 1.6) paint(x - Math.sin(th) * r2 * 0.55, y + Math.cos(th) * r2 * 0.55, y, 0.66, 0.5, 0.6); } });
+        if (watcher.open > 0.05) for (let a = -13; a <= 13; a++) for (let b = -13; b <= 13; b++) { const q = Math.hypot(a, b * 1.12) / big, lid = Math.abs(b) / big > watcher.open * Math.sqrt(Math.max(0, 1 - (a / big) ** 2 * 0.8)); if (q > 1) continue; if (lid) { if (down) paint(ex + a, ey + b, 100, 0.13, 0.11, 0.2); continue; } const px = a - watcher.x * big * 0.2, py = b, iris = Math.hypot(px, py) / big; if (Math.abs(px) < big * (0.10 + 0.13 * (1 - T2)) && Math.abs(py) < big * 0.62) paint(ex + a, ey + b, 100, 0.01, 0.01, 0.015); else if (iris < 0.62) paint(ex + a, ey + b, 100, 1.1 - 0.7 * iris, 0.62 - 0.6 * iris + 0.1 * Math.sin(Math.atan2(py, px) * 14), 0.06); else paint(ex + a, ey + b, 100, 0.72 * (1.25 - q * 0.7), 0.6 * (1.2 - q * 0.8), 0.45 * (1.2 - q * 0.8)); }
+        if (watcher.open > 0.4) add(ex - 2 + watcher.x, ey - big * 0.3, 1.5, 1.5, 1.5); drawArms(); }
+
+      // ---- Memory: eight drummers on the step under the bell, one for each step. They sleep until the grid uses it ----
+      folk.forEach((f, k) => {
+        f.hit += dt; f.swap += dt; const level = runes[k].level; if (level !== f.level) { f.level = level; f.swap = 0; puff(147 + 13 * k, 113, 12, [0.6, 0.55, 0.65], 24); } if (heard2 && k === lit && f.was !== lit) { f.hit = 0; f.hop = S.useMemory > 0.03 ? 2 + 0.75 * level : 0; } f.was = lit;
+        const asleep = S.useMemory < 0.03 && T2 < 0.4, gone = hides(0.62) || f.swap < 0.12, y = 119, hop = Math.max(0, f.hop * Math.sin(Math.min(1, f.hit / 0.28) * Math.PI)) + 9 * Math.max(0, Math.sin(Math.min(1, (1 - mood.startle) * 3) * Math.PI)) * (mood.startle > 0.6 ? 1 : 0), x = 147 + 13 * k; if (gone) return;
+        stamp("drum", asleep ? 2 : f.hit < 0.11 ? 0 : 1, x, y, { skin: FOLK[level], height: hop, eyes: asleep ? [0.1, 0.05, 0.05] : f.hit < 0.2 ? [1, 1, 0.8] : [0.9, 0.75, 0.3], squash: f.swap < 0.4 ? 0.4 + 1.5 * f.swap : 1 }); if (!asleep && f.hit < 0.08) glow(x, y - 5, 3, FOLK[level], 0.5);
+      });
+
+      // ---- Beat, slow: the toad, whose throat fills and empties with the two tones ----
+      { const x = 108, y = 146, duck = T2 > 0.72 || mood.startle > 0.3 || hides(0.9); toad.ducked += ((duck ? 1 : 0) - toad.ducked) * (1 - Math.exp(-dt / 0.12)); const sac = still * (0.5 + 0.5 * S.beating) * (1 - toad.ducked); stamp("toad", toad.ducked > 0.5 || Math.sin(t * 0.7) > 0.985 ? 1 : 0, x, y, { eyes: [0.05, 0.05, 0.02], squash: 1 - 0.35 * toad.ducked }); const r2 = 1.4 + 3.3 * sac, lamp = lampAt(x, y); for (let a = -6; a <= 6; a++) for (let b = -6; b <= 6; b++) { const q = (a * a + b * b * 1.25) / (r2 * r2); if (q < 1) paint(x - 0.5 + a, y - 0.4 + b * 0.8, y + 1, 0.82 * lamp[0] * (1.15 - 0.5 * q), 0.78 * lamp[1] * (1.15 - 0.5 * q), 0.4 * lamp[2] * (1.15 - 0.5 * q)); } }
+
+      // ---- Beat, quick: rats. One gnaws at the bones while it is quiet; the faster the beating, the more of them run ----
+      { const wantRats = hides(0.42) ? 0 : Math.round(1 + 10 * unit((beatHz - 1.5) / 9) + 4 * Math.max(0, T2 - 0.55)); if (rats.filter(r2 => !r2.leaving).length < wantRats && Math.random() < dt * 5) { const [x, y] = HOLES[Math.floor(Math.random() * 4)]; rats.push({ x, y, lane: rand(131, 201), dir: x < 192 ? 1 : -1, v: rand(0.7, 1.3), step: 0, sit: 0 }); }
+        let keep = 0; for (let k = rats.length - 1; k >= 0; k--) { const r2 = rats[k]; if (++keep > wantRats) r2.leaving = true; const calm = T2 < 0.35 && beatHz < 1.6 && !r2.leaving; if (calm) { const bx2 = 90 + 14 * (keep - 1), by = 139; if (Math.hypot(r2.x - bx2, r2.y - by) < 4) { r2.sit = 1; stamp("rat", 2, r2.x, r2.y - (Math.sin(t * 9) > 0.3 ? 1 : 0) + 1, { flip: true, eyes: [0.02, 0.02, 0.02] }); continue; } r2.dir = Math.sign(bx2 - r2.x) || 1; r2.lane = by; } else if (r2.leaving) { const [hx, hy] = r2.x < 192 ? HOLES[2] : HOLES[3]; r2.dir = Math.sign(hx - r2.x); r2.lane = hy; if (Math.abs(r2.x - hx) < 5) { rats.splice(k, 1); continue; } }
+          const speed = (34 + 9 * Math.min(9, beatHz) + 60 * mood.startle) * r2.v; r2.x += r2.dir * speed * go; r2.y = toward(r2.y, r2.lane, speed * 0.45 * go); r2.step += speed * go / 5; if (!calm && !r2.leaving && (r2.x < 36 || r2.x > 348)) { r2.dir = r2.x < 192 ? 1 : -1; r2.lane = rand(131, 201); } stamp("rat", Math.floor(r2.step) % 2, r2.x, r2.y, { flip: r2.dir < 0, eyes: [0.02, 0.02, 0.02], height: T2 > 0.5 ? Math.abs(Math.sin(r2.step * 1.5)) * 2 : 0 }); } }
+
+      // ---- Fold: the slime. The sound folds and it splits: one, two, four, eight, a crowd. Unfold it and they run together again ----
+      { const wantSlimes = hides(0.85) ? 0 : fold < 0.05 ? 0 : fold < 0.2 ? 1 : fold < 0.36 ? 2 : fold < 0.54 ? 4 : fold < 0.74 ? 8 : 13;
+        if (!slimes.length && wantSlimes) { slimes.push({ x: 60, y: 176, size: 17, id: 0, z: 0, vz: 0, sq: 0.2, vsq: 0, dir: 1, wait: 0.6, hue: 0 }); puff(60, 176, 10, [0.5, 0.2, 0.7]); }
+        S.split = (S.split ?? 0); splitWait -= go; if (slimes.length && slimes.length < wantSlimes && splitWait < 0) { splitWait = 0.13; const m = slimes.reduce((a, b) => b.size > a.size ? b : a), size = m.size * 0.82; m.size = size; m.vsq = 5; const kid = { ...m, id: slimeIds++, x: m.x + 4, dir: -m.dir, sq: 0.1, vsq: 5, vz: m.z > 6 ? m.vz : 62, vx: -26 * m.dir, vy: rand(-14, 14), hue: Math.random(), wait: 0.3 }; if (m.z < 6) m.vz = 48; slimes.push(kid); puff(m.x, m.y - 4, 8, [0.62, 0.25, 0.85], 34); }
+        if (slimes.length > wantSlimes && splitWait < 0 && slimes.length) { splitWait = 0.22; if (slimes.length === 1) { slimes[0].size -= 3; if (slimes[0].size < 5) { puff(slimes[0].x, slimes[0].y, 8, [0.5, 0.2, 0.7]); slimes.pop(); } } else { const a = slimes.pop(), b = slimes.reduce((p, q) => Math.hypot(q.x - a.x, q.y - a.y) < Math.hypot(p.x - a.x, p.y - a.y) ? q : p); b.size = Math.min(17, Math.cbrt(b.size ** 3 + a.size ** 3)); b.vsq = -7; puff(a.x, a.y - 3, 5, [0.62, 0.25, 0.85]); } }
+        slimes.sort((a, b) => a.y - b.y); slimes.forEach((m, k) => {
+          m.vsq += (-150 * m.sq - 7 * m.vsq) * go; m.sq = Math.max(-0.45, Math.min(0.45, m.sq + m.vsq * go)); m.wait -= go; if (m.z <= 0 && m.wait < 0) { m.wait = rand(0.5, 1.3) * (1.25 - 0.85 * T2); m.vz = 38 + 55 * fold + 40 * mood.startle; m.vsq = 4; m.id ??= slimeIds++; const turn2 = 0.9 * Math.floor(t / 3) + m.id * 2.4, tx = (m.id % 2 ? 300 : 84) + 38 * Math.cos(turn2) + (m.id % 2 ? -1 : 1) * 12 * T2, ty = 176 + 25 * Math.sin(turn2 * 1.3); m.dir = Math.sign(tx - m.x) || 1; m.vx = (tx - m.x) * 0.5; m.vy = (ty - m.y) * 0.5; const far = Math.hypot(m.vx, m.vy); const most = 60 + 40 * T2; if (far > most) { m.vx *= most / far; m.vy *= most / far; } }
+          if (m.vz || m.z > 0) { m.z += m.vz * go; m.vz -= 260 * go; m.x += (m.vx ?? 0) * go; m.y += (m.vy ?? 0) * go; if (m.z <= 0) { m.z = 0; m.vz = 0; m.vsq = -6; } }
+          m.y = Math.max(136, Math.min(202, m.y)); m.x = Math.max(38, Math.min(346, m.x)); const wob = 0.10 * S.waveAt(((t * 0.6 + k * 0.21) % 1)) * (0.4 + strain), w = m.size * (1 - 0.5 * m.sq + wob), h = m.size * 0.92 * (1 + 0.7 * m.sq - wob), cy = m.y - h * 0.5 - m.z, lamp = lampAt(m.x, m.y), base1 = blend([0.55, 0.16, 0.85], [0.95, 0.2, 0.42], unit(T2 * 1.3 - 0.35) * 0.8 + 0.2 * m.hue); shade(m.x, m.y, Math.round(w * 0.7));
+          for (let b = -Math.ceil(h); b <= h * 0.6; b++) for (let a = -Math.ceil(w); a <= w; a++) { const under = b > 0 ? 1.55 : 1, q = (a / (w * 0.72)) ** 2 + (b * under / (h * 0.62)) ** 2; if (q > 1) continue; const l = q > 0.8 ? 0.42 : 0.62 + 0.42 * (1 - q) - 0.028 * b, glassy = 0.16; paint(m.x + a, cy + b, m.y, base1[0] * l * (glassy + lamp[0] * 0.85), base1[1] * l * (glassy + lamp[1] * 0.85) + 0.02, base1[2] * l * (glassy + 0.10 + lamp[2] * 1.3)); }
+          const e = Math.max(1, m.size * 0.24), shut = Math.sin(t * 1.3 + k * 5) > 0.985, wide = mood.startle > 0.3 || T2 > 0.6; for (const s of [-1, 1]) { const X = m.x + s * e + m.dir * 1.2, Y = cy - h * 0.08; if (shut) { paint(X, Y, m.y, 0.05, 0.02, 0.06); continue; } paint(X, Y, m.y, 0.95, 0.95, 0.9); if (m.size > 6) { paint(X, Y - 1, m.y, 0.95, 0.95, 0.9); paint(X + m.dir, Y - 1, m.y, 0.95, 0.95, 0.9); paint(X + m.dir, Y, m.y, 0.02, 0.01, 0.03); if (wide) { paint(X, Y + 1, m.y, 0.95, 0.95, 0.9); paint(X + m.dir, Y + 1, m.y, 0.95, 0.95, 0.9); } } else paint(X + (s > 0 ? 0 : 0), Y, m.y, 0.9, 0.9, 0.85); } if (m.size > 7) { paint(m.x + m.dir * 1.2, cy + h * 0.2, m.y, 0.06, 0.01, 0.05); if (T2 > 0.5) paint(m.x + m.dir * 1.2, cy + h * 0.2 + 1, m.y, 0.06, 0.01, 0.05); paint(m.x - w * 0.32, cy - h * 0.32, m.y, 0.95, 0.85, 1); paint(m.x - w * 0.32 + 1, cy - h * 0.32, m.y, 0.8, 0.65, 0.95); } });
+      }
+
+      // ---- Interval: two spirits, one for each tone. In tune they dance; out of tune they go for each other ----
+      if (heard2 && tones > 0.02) {
+        const near = [1, 1.2, 1.25, 1.3333, 1.5, 1.6667, 2, 2.5, 3, 4].reduce((a, r2) => Math.min(a, Math.abs(1200 * Math.log2(interval / r2))), 999), cross = unit((near - 14) / 45), apart = 19 + 27 * Math.log2(Math.max(1, interval)); quarrel += (cross - quarrel) * (1 - Math.exp(-dt / 0.4)); turnTwo += go * (1.1 + 0.8 * Math.min(4, beatHz) * 0.4 + 5 * quarrel);
+        const mx = 192 + 96 * Math.sin(t * 0.23), my = 92 - 26 * unit(Math.log2(hz / 60) / 2.6) + 8 * Math.sin(t * 0.5); spirits.forEach((s, k) => {
+          const a = turnTwo + Math.PI * k, fight = quarrel * (5 * Math.sin(t * 17 + k * 2) + 8 * Math.max(0, Math.sin(t * 3.1 + k * 3))), r2 = apart * (1 - 0.35 * quarrel * Math.max(0, Math.sin(t * 3.1))), tx = mx + r2 * Math.cos(a) + fight, ty = my + 0.55 * r2 * Math.sin(a) + fight * 0.6; { const nx = s.x + (tx - s.x) * (1 - Math.exp(-go / 0.12)); s.vx = go ? (nx - s.x) / go / 20 : 0; s.x = nx; } s.y += (ty - s.y) * (1 - Math.exp(-go / 0.12)); s.trail.unshift([s.x, s.y]); const long = Math.round(9 + 34 * airy); if (s.trail.length > long) s.trail.length = long;
+          const c = blend(k ? [0.35, 0.8, 1] : [1, 0.72, 0.3], [1, 0.16, 0.1], quarrel * 0.85), much = unit(0.35 + 1.1 * tones); for (let i = s.trail.length - 1; i > 0; i--) { const [x, y] = s.trail[i], f = 1 - i / s.trail.length, r3 = 0.6 + 4.6 * f; for (let A = -5; A <= 5; A++) for (let B = -5; B <= 5; B++) if (A * A + B * B < r3 * r3 && !hidden(x + A, y + B)) { const j = 3 * (Math.round(y + B) * W + Math.round(x + A)); for (let q = 0; q < 3; q++) sum[j + q] = mix(sum[j + q], c[q] * 0.55, 0.20 * f * much); } }
+          const dir = k ? Math.sign(spirits[0].x - s.x) || 1 : Math.sign(spirits[1].x - s.x) || 1, dotAt = (A, B, l) => { const X = Math.round(s.x) + A, Y = Math.round(s.y) + B; if (!hidden(X, Y)) put(X, Y, c[0] * l, c[1] * l, c[2] * l); }, ink = (A, B) => { const X = Math.round(s.x) + A * dir, Y = Math.round(s.y) + B; if (!hidden(X, Y)) put(X, Y, 0.02, 0.012, 0.035); };
+          for (let B = -17; B <= 7; B++) for (let A = -9; A <= 9; A++) {
+            const up = -B, lean = up > 0 ? Math.sin(t * 6 + k * 2 + up * 0.35) * up * 0.12 - s.vx * up * 0.012 : 0, a = A - lean; let wide;
+            if (B >= 0) wide = 7 * Math.sqrt(Math.max(0, 1 - (B / 7.5) ** 2)); else if (k === 0) wide = 7 * (1 - up / 17) ** 0.75; else { const horn = Math.abs(Math.abs(a) - 4.2 - up * 0.05); wide = up < 5 ? 7 - up * 0.2 : horn < 2.4 * (1 - (up - 5) / 9) && up < 14 ? 99 : 0; }
+            if (Math.abs(a) > wide) continue; const core = Math.hypot(a / 7, (B - 1) / 8.5), l = much * (core < 0.45 ? 1.25 : core < 0.8 ? 0.95 : 0.62) * (0.9 + 0.1 * Math.sin(t * 9 + B)); dotAt(A, B, l); if (core < 0.45) { const X = Math.round(s.x) + A, Y = Math.round(s.y) + B; if (!hidden(X, Y)) add(X, Y, 0.35 * much, 0.35 * much, 0.3 * much); }
+          }
+          const cross2 = quarrel > 0.5; for (const e of [-2, 3]) { ink(e, 0); ink(e, 1); ink(e + 1, 0); ink(e + 1, 1); if (!cross2) { ink(e, -1); } else ink(e < 0 ? e - 1 : e + 2, -1); }
+          if (cross2) { for (let m = -2; m <= 4; m++) { ink(m, 4); ink(m, 5 + (m & 1)); } } else { ink(0, 4); ink(1, 5); ink(2, 4); }
+          glow(s.x, s.y - 2, 9, c, 0.12 * much);
+        }); if (quarrel > 0.5 && Math.random() < go * 9) puff((spirits[0].x + spirits[1].x) / 2, (spirits[0].y + spirits[1].y) / 2, 3, [1, 0.6, 0.2], 60);
+      }
+
+      // ---- the grid: a beetle comes out of the cable's end with the source's light, and carries it to whoever that row moves ----
+      for (let k = couriers.length - 1; k >= 0; k--) { const b = couriers[k], [tx, ty] = courierTo(b.target), d = Math.hypot(tx - b.x, ty - b.y); b.age += go; const speed = 40 + 60 * b.age; b.vx += ((tx - b.x) / (d + 1) * speed - b.vx) * (1 - Math.exp(-go / 0.18)); b.vy += ((ty - b.y) / (d + 1) * speed - b.vy) * (1 - Math.exp(-go / 0.18)); b.x += b.vx * go + Math.sin(b.age * 17 + k) * 22 * go; b.y += b.vy * go + Math.cos(b.age * 13 + k) * 22 * go; if (!hidden(b.x, b.y)) { const up = Math.sin(t * 50 + k) > 0; put(b.x, b.y, 1.3 * b.c[0], 1.3 * b.c[1], 1.3 * b.c[2]); put(b.x + (b.vx > 0 ? -1 : 1), b.y, b.c[0] * 0.8, b.c[1] * 0.8, b.c[2] * 0.8); put(b.x, b.y - 1 - (up ? 1 : 0), 0.6, 0.6, 0.7); glow(b.x, b.y, 2.2, b.c, 0.32 * b.power); } if (d < 6 || b.age > 4) { couriers.splice(k, 1); puff(b.x, b.y, 5, b.c.map(v => v * 0.9), 30); flare[ENDOF[b.target]] = Math.max(flare[ENDOF[b.target]], b.power); if (b.target === 3) slimes.forEach(m => { m.vsq = 5; }); if (b.target === 0 || b.target === 1) spirits.forEach(s => { s.y -= 4; }); } }
+
+      // ---- the Tube: a brass pipe along the front. Length pulls it out, Ends caps it, the stoker feeds it From tones, and its
+      // wave shows through the glass. The mouse walks to where you Listen. Out of an open end come smoke rings, that last as Ring does ----
+      { const half = 44 + 92 * length, y0 = 206, y1 = 213, xl = Math.round(192 - half), xr = Math.round(192 + half), hot2 = unit(strain * 1.3 - 0.3) * ringing; for (let x = xl; x <= xr; x++) { const u = (x - xl) / (xr - xl), joint = (x - xl) % 34 < 3 || xr - x < 3, glass = !joint && u > 0.06 && u < 0.94, fat = Math.round(hot2 * 1.3 * Math.max(0, Math.sin(u * 9 - t * 7))), lamp = lampAt(x, 190), w2 = 3 * waveAt2(u); for (let y = y0 - fat - (joint ? 1 : 0); y <= y1 + (joint ? 1 : 0); y++) { const v = (y - y0) / 7, sh = (v < 0.2 ? 1.25 : v < 0.45 ? 0.95 : v < 0.8 ? 0.6 : 0.32); if (glass && y > y0 && y < y1) { const line = Math.abs(y - (y0 + 3.5 - w2)); put(x, y, line < 0.8 ? 1.25 * tube + 0.08 : 0.03 + 0.12 * hot2, line < 0.8 ? mix(0.8, 0.25, hot2) * tube + 0.05 : 0.04, line < 0.8 ? mix(0.3, 0.05, hot2) * tube + 0.04 : 0.055); if (y === y0 + 1 && x % 7 < 3) add(x, y, 0.14, 0.15, 0.17); } else put(x, y, (0.78 * lamp[0] + 0.05) * sh + 0.5 * hot2 * sh, (0.54 * lamp[1] + 0.03) * sh + 0.1 * hot2 * sh, 0.2 * lamp[2] * sh + 0.01); } }
+        [[xl, ends > 0, -1], [xr, ends > 1, 1]].forEach(([x, shut, side]) => { for (let y = y0 - 3; y <= y1 + 2; y++) for (let w = 0; w < 3; w++) { const lamp = lampAt(x, 190); put(x + side * w, y, (0.9 * lamp[0] + 0.05) * (1 - 0.25 * w), (0.62 * lamp[1] + 0.03) * (1 - 0.25 * w), 0.24 * lamp[2] * (1 - 0.25 * w)); } if (!shut) for (let y = y0 + 1; y < y1; y++) put(x + side * 2, y, 0.015, 0.01, 0.012); });
+        ringWait -= go * (0.3 + 2.2 * ringing * tube); if (ringWait < 0 && heard2 && ringing > 0.05) { ringWait = 1; [[xl, ends > 0, -1], [xr, ends > 1, 1]].forEach(([x, shut, side]) => { if (!shut) rings.push({ x: x + side * 4, y: 209, vx: side * 15, age: 0, last: Math.min(9, 0.9 + ring * 0.45) }); }); } for (let k = rings.length - 1; k >= 0; k--) { const r2 = rings[k]; r2.age += go; const f = 1 - r2.age / r2.last; if (f < 0 || rings.length > 40) { rings.splice(k, 1); continue; } r2.x += r2.vx * go; r2.vx *= Math.exp(-go * 0.9); r2.y -= go * (15 + 7 * Math.min(3, r2.age)); const wide = 2.6 + 3.0 * r2.age ** 0.7, tall = 1.5 + 1.7 * r2.age ** 0.7, thick = 0.9 + 0.5 * r2.age ** 0.5; for (let B = -Math.ceil(tall + 3); B <= tall + 3; B++) for (let A = -Math.ceil(wide + 3); A <= wide + 3; A++) { const off = Math.abs(Math.hypot(A / wide, B / tall) - 1) * Math.min(wide, tall * 1.6), v = 0.36 * f * Math.max(0, 1 - off / (thick + 0.8)); if (v < 0.03) continue; const X = Math.round(r2.x + A + 1.5 * Math.sin(t + r2.y * 0.1)), Y = Math.round(r2.y + B); if (X < 31 || X > 352 || Y < 20 || Y >= H) continue; const i = Y * W + X; if (flags.data[4 * i]) continue; for (let c = 0; c < 3; c++) sum[3 * i + c] = mix(sum[3 * i + c], [0.60, 0.56, 0.60][c] * (0.5 + 0.8 * shine1), v); } }
+        const target = xl + (xr - xl) * place, gap2 = target - mouse.x; mouse.x += Math.max(-1, Math.min(1, gap2 / 6)) * go * (26 + 60 * Math.min(1, Math.abs(gap2) / 60)); mouse.x = Math.max(xl, Math.min(xr, mouse.x)); mouse.step += Math.abs(gap2) > 2 ? go * 11 : 0; if (!hides(0.7)) stamp("mouse", Math.floor(mouse.step) % 2, mouse.x, y0 - 1 - Math.round(hot2), { flip: Math.abs(gap2) > 2 ? gap2 < 0 : mouse.x > 192, ground: false, eyes: [0.03, 0.02, 0.02], height: mood.startle > 0.65 ? 8 * Math.sin((1 - mood.startle) / 0.35 * Math.PI) : 0, skin: [0.7, 0.16, 0.12] });
+        stoker.t += go * (0.8 + 5.5 * drive); const pump = Math.sin(stoker.t * 3) > 0 ? 0 : 1, sx2 = Math.max(41, xl - 11); if (drive > 0.02 && !hides(0.62)) { stamp("imp", pump, sx2, 213, { skin: [0.7, 0.2, 0.12], eyes: [1, 0.85, 0.3] }); const lamp = lampAt(sx2, 190); for (let x = 0; x < 6; x++) for (let y = 0; y < (pump ? 4 : 7); y++) put(sx2 + 5 + x, 213 - y, 0.4 * lamp[0] * (y % 2 ? 1 : 0.6), 0.2 * lamp[1] * (y % 2 ? 1 : 0.6), 0.1 * lamp[2]); if (pump) glow(xl - 1, 209, 2.5, [1, 0.45, 0.1], 0.5 * drive); } }
+    }
+    let slimeIds = 1, splitWait = 0, quarrel = 0, turnTwo = 0, heard2 = false, waveAt2 = () => 0;
+    const spiritAt = k => [spirits[k].x, spirits[k].y];
     let inUse = 0.42, lift = 0, candles = 1, talk = 0, step = 0, inWas = 0, chime = 0, went1 = 0, went2 = 0, at1 = 0.4, at2 = 0.4;
     const isPlayer = (x, y) => flags.data[4 * (Math.round(y) * W + Math.round(x))] > 0;
 
@@ -170,7 +319,7 @@ export function dungeon(data) {
       for (let Y = -2; Y <= 2; Y++) for (let X = -2; X <= 2; X++) if (X * X + Y * Y < 6) { const lit = Y < 0 ? 1 : 0.55; put(Math.round(hx) + X, Math.round(hy) + Y, 0.62 * lit * bright, 0.34 * lit * bright, 0.2 * lit * bright); }
     }
 
-    onHit = force => { waves.push({ far: 24, force: 0.4 + 0.6 * force }); };
+    onHit = force => { mood.startle = Math.max(mood.startle, 0.55 + 0.45 * force); };
     function frame() {
       requestAnimationFrame(frame);
       try { draw(); } catch (error) { words.textContent = `The dungeon tripped: ${error.message}`; }
@@ -191,9 +340,9 @@ export function dungeon(data) {
       const swell = heard ? 0.5 + 0.5 * sine.beat : 0.3;
       flame += (swell - flame) * ease(0.02);
       flutter += ((Math.random() - 0.5) * 0.12 - flutter) * ease(0.05);
-      glare += ((0.14 + 0.62 * swell) * (0.6 + 0.8 * p("tones")) * (1 - 0.6 * damp) - glare) * ease(0.09);
+      glare += ((0.30 + 0.62 * swell) * (0.65 + 0.7 * p("tones")) * (1 - 0.6 * damp) - glare) * ease(0.09);
       const g1 = Math.max(0, glare + flutter), g2 = Math.max(0, glare - flutter * 0.7), a = torch[0], b = torch[1];
-      const fire = blend([1, 1, 1], [0.95, 0.72, 1.7], fold), open = 0.4 + 0.3 * at.loud, near = candles * (0.45 + 0.9 * p("ring"));
+      const fire = blend([1, 1, 1], [0.95, 0.72, 1.7], fold), open = 0.5 + 0.3 * at.loud, near = candles * (0.45 + 0.9 * p("ring"));
       for (let i = 0; i < 3 * dots; i += 3) for (let k = 0; k < 3; k++) { const j = i + k; sum[j] = room[j] * open * tint[k] + (a[j] * g1 + b[j] * g2) * fire[k] + candle[j] * near; }
 
       // What has changed in each note, against the last few seconds.
@@ -206,17 +355,11 @@ export function dungeon(data) {
       }
       const linger = 0.16 + 1.5 * airy;   // Space: how long the room holds on to it
       for (let k = waves.length - 1; k >= 0; k--) { waves[k].far += 190 * dt; if (waves[k].far > 330) waves.splice(k, 1); }
-      stones.forEach(one => {
-        const want = say4[one.band];
-        one.heat += (want - one.heat) * ease(want > one.heat ? 0.035 : linger); const fade = Math.exp(-dt / (linger + 0.12)); one.r *= fade; one.g *= fade; one.b *= fade;
-        for (const w of waves) { const off = Math.abs(Math.hypot(one.x - 192, (one.y - 70) * 1.2) - w.far); if (off < 9 && one.n > 40) { const v = 0.75 * w.force * (1 - w.far / 340); one.r = Math.max(one.r, v); one.g = Math.max(one.g, 0.7 * v); one.b = Math.max(one.b, 0.28 * v); } }
-      });
-      for (let i = 0, j = 0; i < dots; i++, j += 3) { const id = stoneOf[i]; if (!id) continue; const one = stones[id], h = Math.min(0.9, one.heat); sum[j] += rock[j] * (h * one.c[0] + one.r) * 1.25; sum[j + 1] += rock[j + 1] * (h * one.c[1] + one.g) * 1.25; sum[j + 2] += rock[j + 2] * (h * one.c[2] + one.b) * 1.25; }
       { const cool = Math.exp(-dt / (0.10 + 1.3 * airy)); for (let i = 0; i < 3 * W * 122; i++) if (warm[i] > 0.004) { sum[i] += warm[i]; warm[i] *= cool; } for (const line of hot) for (let i = 0; i < 480; i++) line[i] *= cool; for (let k = 0; k < 9; k++) flare[k] *= Math.exp(-dt / (0.3 + 0.5 * airy)); }
 
       // The wall. Strain, while the tube rings hard, opens crack after crack, until it falls. It stays down.
       const strain = p("strain"), push = Math.max(0, strain - 0.42) / 0.58 * ringing, [wx, wy, ww, wh] = data.wallBox;
-      if (!wall.down) wall.harm += dt * push / 12;
+      if (!wall.down) wall.harm += dt * push / 7;
       const behind = 0.65 + 0.9 * ringing;
       if (wall.harm < 1) {
         const seep = 0.10 + 0.5 * push + 0.9 * flare[3] + 0.35 * wall.harm * behind + 0.25 * Math.min(1, 3 * rise[8]); for (let i = 0; i < 3 * dots; i++) sum[i] += seam[i] * seep;
@@ -301,18 +444,16 @@ export function dungeon(data) {
       const get = id => controls[id] ?? 0, coupling = p("coupling"), column = [0, 1, 2, 3].map(k => Math.round(get(`col${k + 1}_source`) * 6)), row = [0, 1, 2, 3, 4].map(k => Math.round(get(`row${k + 1}_target`) * 19));
       for (let k = 0; k < 4; k++) {
         moved4[k] += Math.abs(at.columns[k] - was4[k]); was4[k] = at.columns[k]; if (moved4[k] < 0.7) continue; moved4[k] = 0;
-        for (let n = 0; n < 5; n++) { const power = get(`col${k + 1}_row${n + 1}`) * coupling; if (power > 0.02 && signals.length < 40) signals.push({ k, end: ENDOF[row[n]], c: COLOURS[column[k]], power: Math.min(1, 0.3 + 1.6 * power), at: 0 }); }
+        for (let n = 0; n < 5; n++) { const power = get(`col${k + 1}_row${n + 1}`) * coupling; if (power > 0.02 && signals.length < 40) signals.push({ k, target: row[n], end: ENDOF[row[n]], c: COLOURS[column[k]], power: Math.min(1, 0.3 + 1.6 * power), at: 0 }); }
       }
       for (let k = signals.length - 1; k >= 0; k--) {
         const one = signals[k], way = data.ways[one.k][one.end], from = one.at, line = hot[one.k]; one.at += 230 * dt;
         for (let i = Math.floor(from); i < one.at; i++) {
           if (i < 160) { for (let c = 0; c < 3; c++) line[3 * i + c] = Math.max(line[3 * i + c], 1.3 * one.c[c] * one.power); continue; }
-          const at = way[i - 160]; if (at === undefined) break;
-          for (let c = 0; c < 3; c++) warm[3 * at + c] = Math.max(warm[3 * at + c], 1.15 * one.c[c] * one.power);
         }
-        if (one.at < 160 + way.length) continue;
-        signals.splice(k, 1); flare[one.end] = Math.max(flare[one.end], one.power);
-        const [ex, ey] = ENDS[one.end]; for (const near of stones) if (near && near.n > 40) { const d = Math.hypot(near.x - ex, near.y - ey); if (d < 34) { const v = 0.7 * one.power * (1 - d / 40); near.r = Math.max(near.r, v * one.c[0]); near.g = Math.max(near.g, v * one.c[1]); near.b = Math.max(near.b, v * one.c[2]); } }
+        if (one.at < 160) continue;
+        signals.splice(k, 1); { const [x, y] = CABLES[one.k][159]; if (couriers.length < 12) couriers.push({ x, y, vx: 0, vy: -50, age: 0, target: one.target, c: one.c, power: one.power }); }
+        for (const near of []) if (near && near.n > 40) { const d = Math.hypot(near.x - ex, near.y - ey); if (d < 34) { const v = 0.7 * one.power * (1 - d / 40); near.r = Math.max(near.r, v * one.c[0]); near.g = Math.max(near.g, v * one.c[1]); near.b = Math.max(near.b, v * one.c[2]); } }
       }
       // The cables hang like strings, and the wave in the tube is what they shake with: the one to the crack most of all.
       CABLES.forEach((line, k) => {
@@ -345,6 +486,11 @@ export function dungeon(data) {
       // Stones and dust.
       for (let k = bits.length - 1; k >= 0; k--) { const m = bits[k]; m.life -= dt; if (m.life < 0) { bits.splice(k, 1); continue; } m.vy += 260 * dt * m.heavy; m.x += m.vx * dt; m.y += m.vy * dt; if (m.y > m.floor) { m.y = m.floor; m.vy *= -0.32; m.vx *= 0.6; } if (hidden(m.x, m.y)) continue; const v = 0.5 + 0.5 * g2; put(m.x, m.y, m.r * v, m.g * v, m.b * v); if (m.big) { put(m.x + 1, m.y, m.r * v * 0.7, m.g * v * 0.7, m.b * v * 0.7); put(m.x, m.y - 1, m.r * v * 1.3, m.g * v * 1.3, m.b * v * 1.3); put(m.x + 1, m.y - 1, m.r * v, m.g * v, m.b * v); } }
 
+      // Everyone.
+      heard2 = heard; shine1 = g1; shine2 = g2; flameTint = fire; dim = open; waveAt2 = waveAt;
+      courierTo = k => [spiritAt(0), spiritAt(1), [108, 140], slimes[0] ? [slimes[0].x, slimes[0].y - 6] : [60, 176], [Math.max(41, 192 - (44 + 92 * p("length")) - 11), 205], skullAt, [192 + 44 + 92 * p("length"), 206], [mouse.x, 200], [192 + 44 + 92 * p("length"), 206], [316, 82], [147 + 13 * lit, 110], [147 + 13 * lit, 110], rats[0] ? [rats[0].x, rats[0].y - 3] : [90, 136], [118, 62], [192, 206], [20, 100], [243, 147], [364, 100], [192, 64], [112, 190]][k];
+      play(dt, { fold: p("fold"), strain, ringing, hz: Math.max(20, hz), interval: 1 + 3 * unit(p("interval")) ** (1 / 0.6), beatHz: 0.02 + 17.98 * unit(p("beat")) ** (1 / 0.3), place: p("place"), length: p("length"), ends, sift: p("sift"), airy, damp, drive: p("drive"), tones: p("tones"), tube: p("tube"), ring: 0.1 + 29.9 * unit(p("ring")) ** (1 / 0.35), drift: src[3], bright: unit(at.overtones.slice(24).reduce((a, v) => a + unit((v + 78) / 40), 0) / 15), voice: talk, beating: heard ? sine.beat : -1, useMemory: used, waveAt });
+
       // The desk's knobs, and the hands on them.
       KNOBS.forEach((xs, side) => xs.forEach((x, k) => {
         for (let dy = -2; dy <= 2; dy++) for (let dx = -2; dx <= 2; dx++) if (dx * dx + dy * dy < 7) put(x + dx, 157 + dy, 0.02, 0.018, 0.018);
@@ -370,7 +516,7 @@ export function dungeon(data) {
       const say = heard ? (older ? "This Sine is the earlier build. Build it again and the rest of the room wakes up" : "") : time - sine.linked < 1500 ? "Sine of Our Times is there, but its sound isn't running" : "Waiting for Sine of Our Times. Load it in Logic or Bitwig";
       if (words.textContent !== say) words.textContent = say;
     }
-    dungeon.look = { signals, stones, sine, bell, runes, hands, beast, wall, at, get lit() { return lit; }, get flame() { return flame; } };
+    dungeon.look = { signals, mood, slimes, rats, bats, couriers, rings, worm, spirits, sine, bell, runes, hands, beast, wall, at, get lit() { return lit; }, get flame() { return flame; } };
     requestAnimationFrame(frame);
   });
   return { told, moved };

@@ -27,22 +27,29 @@ The plugin sends OSC to this computer, UDP port 9000, 30 times a second (`source
 
 The controls come from every plugin with this in it. The rest is the capsule's own `feed()`.
 
-## What plays what in the dungeon
+## Who lives in the dungeon, and what brings them out
 
-Nothing is laid over the room: the light is in its stones, cables and fires. Things answer when something changes, and get used to it if it goes on.
-
-| In the picture | Played by |
+| On Sine | In the dungeon |
 |---|---|
-| Stones | Each has a note of its own. The floor is the bass, row by row and left to right, and the walls go up to the highest. Only the strongest few at any moment light up. Space is how long they hold it, Sift is what they can't hear |
-| Cables | One for each of the grid's columns. They shake with the wave in the tube, the one to the crack most, by Strain |
-| Signals in the mortar | The grid. Each time a column moves far enough it sends one along each row it is turned up in, down its cable and through the wall to what it moves, in the source's colour |
-| Bell | Strike, by hand or from the grid. It sends a ring of light out over the stones |
-| Horned one | Strikes wake him, then stand him up, then bring him out. Left alone he goes back to sleep. He looks where you Listen |
-| Cracked wall | Strain, while the tube rings hard. Crack after crack, until it falls. It stays down until the page is loaded again |
-| Torches | The beating. Fold turns them violet, the Tones fader is their size |
-| Runes | Memory. Bright only while the grid uses it. Gold when a step is rewritten. Hold down makes them tremble |
-| Circle on the floor | Chimes when Pitch comes into step with the tube. Moving Pitch or Interval lights part of it |
-| Candles | Ring is how tall. Damp snuffs them |
-| Skull | A voice coming in |
-| Desk: eye, needle, bars | Drift, output level, the four columns and Coupling |
-| How light it all is | Output level, tinted a little by Room |
+| Pitch | Low: a worm heaves the slabs along, and lower still it bursts out and dives. High: the bats wake and fly. A sudden change makes everyone look |
+| Interval | Two spirits, one a tone. In tune they circle each other, out of tune they turn red and fight. Interval is how far apart, the Tones fader how bright |
+| Beat | Slow: the toad's throat fills with each swell. Quick: rats, more the quicker |
+| Fold | Slime. It splits as the sound folds, 1, 2, 4, 8, 13, and runs together again. The torches turn violet |
+| Strain | Something behind the wall: an eye at the crack, then arms. The wall cracks until it falls, and then it reaches in |
+| Length, Ends, Tube | The brass pipe at the front: how long, whether it is capped, and the real wave behind its glass |
+| Listen | The mouse with the ear trumpet walks there |
+| Ring | Smoke rings from the pipe, and how long they last. Candles |
+| From tones | The stoker, pumping the pipe |
+| Damp | Everyone freezes, and the candles go out |
+| Memory | Eight drummers under the bell, asleep until the grid uses it. A rewritten step gets a new drummer. Hold down makes the runes tremble |
+| Drift | A spider on its thread |
+| Overtones | Moths round the torches, more the brighter it is |
+| Sift | The small ones hide first, and the big ones last |
+| Space, Room | Eyes in the dark at the edges, longer tails on the spirits, the colour of the light |
+| A voice coming in | The skull talks, and the moths go to it |
+| The grid | A signal down that column's cable, and a beetle that carries its light to whoever that row moves |
+| Strike | The bell swings and everyone jumps |
+
+Tension: Fold, Strain, a quick Beat and sudden pitch wind the room up (`mood.now`, 0 to 1). It wakes the horned one, hurries everyone, and dies away slower than it comes.
+
+To put the wall back up, load the page again.
