@@ -1,5 +1,5 @@
 // What a plugin says, for a world's page: listen("sine-of-our-times", { told, moved }).
-//   told(readings)     30 times a second: the capsule's feed(), as { name: [numbers] }
+//   told(readings, controls)   30 times a second: the capsule's feed(), as { name: [numbers] }, and every control, 0 to 1
 //   moved(id, value)   a control was moved, 0 to 1. Not called for how they stood when the page was opened
 export function listen(plugin, { told = () => {}, moved = () => {} }) {
   const controls = {};
@@ -11,6 +11,6 @@ export function listen(plugin, { told = () => {}, moved = () => {} }) {
       if (id in controls && Math.abs(controls[id] - value) > 1e-5) moved(id, value);
       controls[id] = value;
     }
-    if (m.readings) told(m.readings);
+    if (m.readings) told(m.readings, controls);
   };
 }

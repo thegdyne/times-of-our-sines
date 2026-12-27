@@ -243,6 +243,12 @@ public:
     //   beating  the first two tones: 1 together, -1 cancelling
     //   memory   steps taken (0 to 255, then round again), the eight bits as a number, then what they were 1 to 6 steps ago
     //   strike   how many hits so far, how hard the last was (0 to 1), and how loud it still rings (1 is just hit)
+    //   places   where each of the grid's 20 targets has got to, 0 to 1 along its dial, in the order of targets (Parameters.h)
+    //   sources  what the grid's seven sources are sending, -1 to 1 (Input level 0 to 1)
+    //   columns  what its four columns are sending, once those that share a source are spread round
+    //   wave     the wave in the tube, end to end, 60 points
+    //   overtones, open   45 bands, 30 Hz to 12 kHz: how loud in dB, and how much of it Sift lets through
+    //   now      pitch in Hz, tube length in m, its ends (0 Open, 1 Half, 2 Shut), where it is heard, output level (-1 to 1)
     //   sounding 1 while the host is running the sound, 0 when it has stopped
     template <typename Out>
     void feed (Out&& out)
@@ -256,6 +262,19 @@ public:
         out ("beating", std::array { one (fedBeating) });
         out ("memory", memory);
         out ("strike", std::array { one (fedStrikes), one (fedForce), one (fedRing) });
+        const auto each = [&] (const char* name, const auto& shown, auto points) {   // of so many, evenly
+            std::array<float, decltype (points)::value> values {};
+            for (std::size_t i = 0; i < values.size(); ++i)
+                values[i] = one (shown[i * shown.size() / values.size()]);
+            out (name, values);
+        };
+        each ("places", shownPlaces, std::integral_constant<std::size_t, targetCount> {});
+        each ("sources", fedSources, std::integral_constant<std::size_t, sourceCount> {});
+        each ("columns", shownTurned, std::integral_constant<std::size_t, columnCount> {});
+        each ("wave", shownShape, std::integral_constant<std::size_t, 60> {});
+        each ("overtones", shownBars, std::integral_constant<std::size_t, 45> {});
+        each ("open", shownOpen, std::integral_constant<std::size_t, 45> {});
+        out ("now", std::array { one (shownReading[0]), one (shownReading[1]), one (shownReading[2]), one (shownReading[3]), one (shownReading[6]) });
     }
 
 private:
@@ -286,6 +305,7 @@ private:
                                                             static_cast<double> (loudIn), sound->sending()[fromBrightness] });
         loudIn = 0.0f;
         fedBeating.store (static_cast<float> (sound->sending()[fromBeating]), std::memory_order_relaxed);
+        copy (fedSources, sound->sending());
         fedMemory.store (sound->memoryStory(), std::memory_order_relaxed);
         fedForce.store (static_cast<float> (sound->strikeForce()), std::memory_order_relaxed);
         fedRing.store (static_cast<float> (sound->strikeRings()), std::memory_order_relaxed);
@@ -341,5 +361,6 @@ private:
     Shown<readings> shownReading {};
     std::atomic<float> fedBeating { 0.0f }, fedForce { 0.0f }, fedRing { 0.0f }, fedStrikes { 0.0f }, fedLately { 0.0f };
     std::atomic<std::uint64_t> fedMemory { 0 };
+    Shown<sourceCount> fedSources {};
 };
 }
