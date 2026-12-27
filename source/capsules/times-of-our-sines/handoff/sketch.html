@@ -300,7 +300,7 @@
       <section class="pane brown" data-source="env"><div class="head" id="envHead"><h2>Envelope</h2><div class="jacks" id="envJacks"></div></div><div class="lane"><canvas class="peek" id="envPeek"></canvas><div class="pane-row" id="env"></div></div></section>
       <section class="pane dark" data-source="follow"><div class="head" id="followHead"><h2>Follower</h2><div class="jacks" id="followJacks"></div></div><div class="lane"><canvas class="peek" id="followPeek"></canvas><div class="pane-row" id="follow"></div></div></section>
       <div class="split">
-        <section class="pane brown" data-source="steps"><div class="head" id="stepsHead"><h2>Memory</h2><div class="jacks" id="stepsJacks"></div></div><div class="lane"><canvas class="peek" id="stepsPeek" style="width: 108px;"></canvas><div class="pane-row" id="steps"></div></div></section>
+        <section class="pane brown" data-source="steps"><div class="head" id="stepsHead"><h2>Memory</h2><div class="jacks" id="stepsJacks"></div></div><div class="lane"><canvas class="peek" id="stepsPeek" style="width: 94px;"></canvas><div class="pane-row" id="steps"></div></div></section>
         <section class="pane dark" data-source="drift"><div class="head" id="driftHead"><h2>Drift</h2><div class="jacks" id="driftJacks"></div></div><div class="lane"><canvas class="peek" id="driftPeek" style="width: 116px;"></canvas><div class="pane-row" id="drift"></div></div></section>
       </div>
     </div>
@@ -429,7 +429,7 @@ const c = Lab.controls([
   { id: "lfo_shape", name: "Wave", labels: ["Sine", "Triangle", "Square", "Random"], cc: 107, help: "Triangle with Skew makes both ramps. Random holds a new level each time round" },
   { id: "lfo_every", name: "Every", labels: ["Free", "4 bars", "1 bar", "1/4", "1/8"], help: "Free goes at Rate. The others go round once in this long: in this sketch at the test drums' 90 BPM, in the plugin at the song's own tempo" },
   { id: "lfo_reset", name: "Reset", kind: "trigger", help: "Puts Rate and Skew back where they start" },
-  { id: "drift_speed", name: "Speed", min: 0.1, max: 10, def: 1, unit: "x", cc: 77, skew: 0.35, help: "How fast Drift wanders. At 1 x it takes a few seconds to cross from one side to the other" },
+  { id: "drift_speed", name: "Speed", min: 0.1, max: 10, def: 1, unit: "x", cc: 77, skew: 0.35, help: "How fast Drift wanders. At 1 x it goes from one side to the other about every ten seconds" },
   { id: "drift_reset", name: "Reset", kind: "trigger", help: "Puts Speed back where it starts, with nothing moving it" },
   { id: "env_from",  name: "Trigger", labels: ["Gate", "Drift", "LFO", "Memory"], help: "What sets the envelope off. Gate: the follower's gate opening. Drift and LFO: each time they come up through the middle. Memory: every step" },
   { id: "env_cycle", name: "Cycle", labels: ["Off", "On"], cc: 87, help: "On, the envelope goes round by itself and takes no notice of its trigger" },
@@ -819,7 +819,13 @@ for (const id in atts) {
   });
   // A click on one that something moves, without turning it, picks what moves it, so you see where else that goes.
   atts[id].addEventListener("pointerdown", () => { before = amount.getScaledValue(); });
-  atts[id].addEventListener("click", () => { const k = numberOf(id + "_by"); if (k && before === amount.getScaledValue()) aimAt(aim === k ? 0 : k); });
+  atts[id].addEventListener("click", () => { const k = numberOf(id + "_by"); if (!k || before !== amount.getScaledValue()) return;
+    // With another mover's Out picked, that stays picked, and it says whose this one is.
+    if (aim && aim !== k) said = `${movers[k][1]} moves ${setUp(id)}. Turn this to give it to ${movers[aim][1]}`;
+    else { aimAt(aim ? 0 : k); said = `${movers[k][1]} moves ${setUp(id)} ${before > 0 ? "up" : "down"}, ${Math.round(Math.abs(before) * 100)}%`; }
+    saidAt = performance.now();
+    if (!playing) drawScreen(null);
+  });
 }
 light();
 
