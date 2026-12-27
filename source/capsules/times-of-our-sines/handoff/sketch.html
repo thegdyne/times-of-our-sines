@@ -441,19 +441,20 @@ const sends = cols.map((_, col) => rows.map((_, row) => c[`col${col + 1}_row${ro
 // The sources are neon bars at the foot of their columns: half lit is 0, where they move nothing.
 const bars = cols.map(() => Vintage.neon({ height: 186, help: "What this column's source is sending now. Half lit it moves nothing, falling it pulls down, climbing it pushes up" }));
 put("web", Vintage.matrix(sends, { ins: cols, outs: rows, cell: 70, size: 54, sources: bars.map(b => b.el) }), true);
-// The grid's knobs: the library's spun one, rendered, in place of the matrix's own mini, whose white dot was lost in its
-// reflection. This one's pointer is on the matt skirt, clear of the shine, and is painted a little bolder here to be read at this
-// size. Round it is a slot cut in the panel, lit as far as the knob is turned.
+// The grid's knobs: the library's pointer knob, matt black with a fat white line, in place of the matrix's own mini, whose white dot
+// was lost in its reflection. Round it is a slot cut in the panel, lit as far as the knob is turned. The knob is newer than the
+// library this sketch loads, so its picture is named here, from a branch that holds only that.
+window.RUMINATION_STRIPS.vintage_knob_pointer = { file: "../../../../../../open-starter@e646de3e4b008f75e916d5006eda7bd987f2487c/source/library/rumination-lab/vintage/vintage_knob_pointer_strip.png", frames: 64, part: [0.0455, 0.0455, 0.909, 0.909], round: true };
 document.querySelectorAll("#web .v-cross").forEach((cross, k) => {
   const state = sends[Math.floor(k / rows.length)][k % rows.length], over = document.createElement("canvas"), g = over.getContext("2d"), SIZE = 70, mid = SIZE / 2, r = 29;
-  const face = Vintage.knob(state, { size: 50, kind: "spun" }).el.querySelector(".v-face");
+  const face = Vintage.knob(state, { size: 51, kind: "pointer" }).el.querySelector(".v-face");
   over.className = "reads";
   over.width = over.height = 3 * SIZE;
   cross.replaceChildren(face, over);
   const turn = v => (-225 + 270 * v) * Math.PI / 180;
   const arc = (from, to, colour, wide, x = 0) => { g.strokeStyle = colour; g.lineWidth = wide; g.beginPath(); g.arc(mid + x, mid + x, r, turn(from), turn(to)); g.stroke(); };
   const show = () => {
-    const v = state.getNormalisedValue(), x = Math.cos(turn(v)), y = Math.sin(turn(v));
+    const v = state.getNormalisedValue();
     g.setTransform(3, 0, 0, 3, 0, 0); g.clearRect(0, 0, SIZE, SIZE);
     g.lineCap = "round";
     // The slot: a light lip at the lower right, where the light catches its edge, then its dark floor, darker under the upper left.
@@ -462,8 +463,6 @@ document.querySelectorAll("#web .v-cross").forEach((cross, k) => {
       g.shadowColor = "rgba(70,200,240,0.9)"; g.shadowBlur = 12; arc(0, v, "#3fb4d6", 3.2); g.shadowBlur = 0;
       arc(0, v, "#c9f4ff", 1.3);
     }
-    const line = (colour, wide, by) => { g.strokeStyle = colour; g.lineWidth = wide; g.beginPath(); g.moveTo(mid + 15.8 * x + by, mid + 15.8 * y + by); g.lineTo(mid + 22 * x + by, mid + 22 * y + by); g.stroke(); };
-    line("rgba(0,0,0,0.6)", 3.6, 0.7); line("#f7f0dc", 3.2, 0);
   };
   state.valueChangedEvent.addListener(show);
   show();
