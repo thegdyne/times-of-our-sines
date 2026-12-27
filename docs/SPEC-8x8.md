@@ -62,6 +62,11 @@ Agreed with Gareth, 27 December 2026, as he patches his matrix mixer. In the ske
 - **A sound into a place for one passes through.** 1.5 times the knob squared, so about 80% is as loud as it came.
 - **Anything into a dial moves it,** as far as Coupling lets it. A sound does too, roughly: for smooth movement it goes into the
   follower. Coupling does nothing to the sounds passing through.
+- **An attenuverter beside every knob of the matrix, and beside the dials, lets something move it.** Click a mover's Out: green is where
+  it goes, amber is where it could. Turning a small knob sends it there, right for up and left for down. One mover to each. This is as well
+  as the matrix, which carries both sound and modulation.
+- **Orange is sound and blue is modulation,** on the knobs and on the light bars.
+- **The reverb has Size, Decay and Bright** beside its type.
 - **Movement into a place for sound does nothing,** and the knob says so.
 - **Everything is mono,** with no pan. What goes into the tube, the delay and the reverb is limited, so a loop can howl but not run away.
 - **The delay is `DelayNoMore3.h`,** worked by its `together()`: three times, Feedback, Cross and Grit. That part is still on a branch.
