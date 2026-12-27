@@ -173,15 +173,15 @@
 <head>
 <meta charset="UTF-8">
 <title>Times of Our Sines</title>
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/thegdyne/open-starter@c2200553b948416e10d75b08776d395cc5a65437/source/library/rumination-lab/page/lab.css">
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/thegdyne/open-starter@c2200553b948416e10d75b08776d395cc5a65437/source/library/rumination-lab/sketch/sketch.css">
-<script src="https://cdn.jsdelivr.net/gh/thegdyne/open-starter@c2200553b948416e10d75b08776d395cc5a65437/source/library/rumination-lab/page/parts/strips.js"></script>
-<script src="https://cdn.jsdelivr.net/gh/thegdyne/open-starter@c2200553b948416e10d75b08776d395cc5a65437/source/library/rumination-lab/page/lab.js"></script>
-<script src="https://cdn.jsdelivr.net/gh/thegdyne/open-starter@c2200553b948416e10d75b08776d395cc5a65437/source/library/rumination-lab/sketch/sound.js"></script>
-<script src="https://cdn.jsdelivr.net/gh/thegdyne/open-starter@c2200553b948416e10d75b08776d395cc5a65437/source/library/rumination-lab/sketch/lab-sketch.js"></script>
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/thegdyne/open-starter@c2200553b948416e10d75b08776d395cc5a65437/source/library/rumination-lab/vintage/vintage.css">
-<script src="https://cdn.jsdelivr.net/gh/thegdyne/open-starter@c2200553b948416e10d75b08776d395cc5a65437/source/library/rumination-lab/vintage/strips.js"></script>
-<script src="https://cdn.jsdelivr.net/gh/thegdyne/open-starter@c2200553b948416e10d75b08776d395cc5a65437/source/library/rumination-lab/vintage/vintage.js"></script>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/thegdyne/open-starter@219e2fd4cb0951932f8caf44590d7b6abdf091e4/source/library/rumination-lab/page/lab.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/thegdyne/open-starter@219e2fd4cb0951932f8caf44590d7b6abdf091e4/source/library/rumination-lab/sketch/sketch.css">
+<script src="https://cdn.jsdelivr.net/gh/thegdyne/open-starter@219e2fd4cb0951932f8caf44590d7b6abdf091e4/source/library/rumination-lab/page/parts/strips.js"></script>
+<script src="https://cdn.jsdelivr.net/gh/thegdyne/open-starter@219e2fd4cb0951932f8caf44590d7b6abdf091e4/source/library/rumination-lab/page/lab.js"></script>
+<script src="https://cdn.jsdelivr.net/gh/thegdyne/open-starter@219e2fd4cb0951932f8caf44590d7b6abdf091e4/source/library/rumination-lab/sketch/sound.js"></script>
+<script src="https://cdn.jsdelivr.net/gh/thegdyne/open-starter@219e2fd4cb0951932f8caf44590d7b6abdf091e4/source/library/rumination-lab/sketch/lab-sketch.js"></script>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/thegdyne/open-starter@219e2fd4cb0951932f8caf44590d7b6abdf091e4/source/library/rumination-lab/vintage/vintage.css">
+<script src="https://cdn.jsdelivr.net/gh/thegdyne/open-starter@219e2fd4cb0951932f8caf44590d7b6abdf091e4/source/library/rumination-lab/vintage/strips.js"></script>
+<script src="https://cdn.jsdelivr.net/gh/thegdyne/open-starter@219e2fd4cb0951932f8caf44590d7b6abdf091e4/source/library/rumination-lab/vintage/vintage.js"></script>
 </head>
 <body>
 <style>
@@ -376,7 +376,7 @@ const targets = [["output_in", "Output"], ["tube_in", "Pipe"], ["delay_in", "Del
   ["pitch", "Tones"], ["interval", "Tones"], ["beat", "Tones"], ["fold", "Tones"], ["length", "Pipe"], ["place", "Pipe"], ["ring", "Pipe"], ["strain", "Pipe"],
   ["rate", "Memory"], ["hold", "Memory"], ["sift", "Output"], ["coupling", "Grid"], ["space", "Reverb"], ["rev_size", "Reverb"], ["rev_decay", "Reverb"], ["rev_bright", "Reverb"], ["strike", "Pipe"], ["damp", "Pipe"],
   ["lfo_rate", "LFO"], ["env_rise", "Envelope"], ["env_fall", "Envelope"],
-  ["delay_1", "Delay"], ["delay_2", "Delay"], ["delay_3", "Delay"], ["delay_feedback", "Delay"], ["delay_cross", "Delay"], ["delay_grit", "Delay"], ["drift_speed", "Drift"], ["heat_drive", "Heat"], ["heat_break", "Heat"], ["none", "Nothing"]];
+  ["delay_time", "Delay"], ["delay_feedback", "Delay"], ["delay_tone", "Delay"], ["drift_speed", "Drift"], ["heat_drive", "Heat"], ["heat_break", "Heat"], ["none", "Nothing"]];
 const rows = ["output_in", ...Array(7).fill("none")];   // what the eight start on
 const SOUNDS = 6;   // how many of each list, from the start, are sounds and places for one
 // What can move an attenuverter, in the sound's order; 0 is nothing yet. Each is a source as well: the same id.
@@ -385,7 +385,7 @@ const movers = [["none", "Nothing", "transparent"], ["lfo", "LFO", "#4c8dff"], [
 const colourOf = Object.fromEntries(movers.map(([id, , colour]) => [id, colour]));
 // The dials that have an attenuverter. So has every knob of the matrix. <id>_amt is how far, and which way, and <id>_by is what moves it.
 const moved = ["pitch", "interval", "beat", "fold", "length", "place", "ring", "strain", "rate", "hold", "sift", "rev_size", "rev_decay", "rev_bright", "lfo_rate", "env_rise", "env_fall",
-  "delay_1", "delay_2", "delay_3", "delay_feedback", "delay_cross", "delay_grit", "drift_speed", "heat_drive", "heat_break"];
+  "delay_time", "delay_feedback", "delay_tone", "drift_speed", "heat_drive", "heat_break"];
 // The top four rows are on a MIDImix, as they lie here: its three rows of knobs, then its faders. rig-ctl's layout times-of-our-sines
 // sends these. They are all outside the UC4's own numbers, so the two are played together.
 const MIDIMIX = [[12, 13, 14, 15, 16, 17, 18, 19], [29, 30, 31, 33, 34, 35, 36, 37], [39, 40, 49, 50, 60, 61, 62, 63], [70, 79, 80, 88, 89, 90, 108, 109]];
@@ -419,12 +419,9 @@ const c = Lab.controls([
   { id: "rev_bright", name: "Bright", min: 0, max: 1, def: 0.5, unit: "%", cc: 76, help: "Muffled at the bottom, wide open at the top" },
   { id: "rev_reset",  name: "Reset", kind: "trigger", help: "Puts the reverb's dials back where they start, with nothing moving them" },
 
-  { id: "delay_1",  name: "Delay 1", min: 20, max: 2600, def: 240, unit: "ms", cc: 51, skew: 0.4, help: "How long before the first of the three comes back. Past 1200 ms it starts to break up, and by 2600 it is in pieces" },
-  { id: "delay_2",  name: "Delay 2", min: 20, max: 2600, def: 360, unit: "ms", cc: 52, skew: 0.4, help: "How long before the second comes back. Past 1200 ms it starts to break up" },
-  { id: "delay_3",  name: "Delay 3", min: 20, max: 2600, def: 540, unit: "ms", cc: 53, skew: 0.4, help: "How long before the third comes back. Past 1200 ms it starts to break up" },
-  { id: "delay_feedback", name: "Feedback", min: 0, max: 1, def: 0.35, unit: "%", cc: 44, help: "How long all three go on repeating. Past 80% they build up and howl. Sending the delay into itself in the matrix adds to this" },
-  { id: "delay_cross", name: "Cross", min: 0, max: 1, def: 0.3, unit: "%", cc: 46, help: "How much of Feedback goes on into the next delay in place of back into the same one" },
-  { id: "delay_grit", name: "Grit", min: 0, max: 1, def: 0.25, unit: "%", cc: 48, help: "Drives what goes in, then makes the repeats duller and rougher" },
+  { id: "delay_time",  name: "Time", min: 20, max: 2500, def: 360, unit: "ms", cc: 51, skew: 0.4, help: "How long before it comes back. Turning it bends what is in there, as tape does" },
+  { id: "delay_feedback", name: "Feedback", min: 0, max: 1, def: 0.35, unit: "%", cc: 44, help: "How much of each repeat goes round again. At the top it builds up and hangs on. Sending the delay into itself in the matrix adds to this" },
+  { id: "delay_tone", name: "Tone", min: 0, max: 1, def: 0.8, unit: "%", cc: 48, help: "Turned down, every repeat is duller than the one before" },
   { id: "delay_reset", name: "Reset", kind: "trigger", help: "Puts the delay's dials back where they start" },
   { id: "heat_type",  name: "Type", labels: ["Tape", "Valve", "Crunch", "Fuzz"], cc: 105, help: "Tape is thick and squashed. Valve growls and sags on the hit. Crunch is tight and gritty. Fuzz sputters, with the octave above in it" },
   { id: "heat_drive", name: "Drive", min: 0, max: 1, def: 0.5, unit: "%", cc: 78, help: "How hard the circuit is pushed. It changes what it sounds like, not how loud it is" },
@@ -557,7 +554,7 @@ for (const id of ["rate", "hold"]) pot("steps", id, 54);
 pot("drift", "drift_speed", 54);
 put("steps", Vintage.rocker(c.clock, { width: 44 })).el.dataset.param = "clock";
 for (const id of ["length", "place", "ring", "strain"]) pot("tube", id, 64);
-for (const id of ["delay_1", "delay_2", "delay_3", "delay_feedback", "delay_cross", "delay_grit"]) pot("delay", id, 58);
+for (const id of ["delay_time", "delay_feedback", "delay_tone"]) pot("delay", id, 64);
 put("tube", Vintage.toggle(c.ends, { width: 50 })).el.dataset.param = "ends";
 const hands = Object.assign(document.createElement("div"), { className: "buttons" });
 for (const [id, symbol] of [["strike", "play"], ["damp", "stop"]]) { const part = Vintage.button(c[id], { symbol, width: 36 }); part.el.dataset.param = id; hands.append(part.el);
@@ -616,7 +613,7 @@ document.querySelector("#webHead .resets").prepend(multi.el);
 put("heatHead", resetsFor([{ id: "heat_reset", knobs: ["heat_drive", "heat_break"] }]));
 put("reverbHead", resetsFor([{ id: "rev_reset", knobs: ["rev_size", "rev_decay", "rev_bright"] }]));
 put("heardHead", resetsFor([{ id: "heard_reset", knobs: ["sift"] }]));
-put("delayHead", resetsFor([{ id: "delay_reset", knobs: ["delay_1", "delay_2", "delay_3", "delay_feedback", "delay_cross", "delay_grit"] }]));
+put("delayHead", resetsFor([{ id: "delay_reset", knobs: ["delay_time", "delay_feedback", "delay_tone"] }]));
 // The three movers.
 pot("lfo", "lfo_rate", 66);
 pot("lfo", "lfo_skew", 66);
@@ -813,13 +810,16 @@ document.addEventListener("keydown", e => { if (e.key !== "Escape") return; aimA
 const STARTERS = [
   { rows: ["output_in", "tube_in", "reverb_in"], cols: ["tones", "tube", "reverb"], knobs: { col1_row1: 0.3, col1_row2: 0.63, col2_row1: 0.6, col2_row3: 0.6, col3_row1: 0.65 }, amounts: { place: [0.45, "drift"], strain: [0.3, "lfo"], col1_row1: [0.25, "drift"] } },
   { rows: ["output_in", "tube_in", "ring", "strain", "delay_in", "reverb_in"], cols: ["input", "tube", "delay", "reverb", "lfo", "env"], knobs: { col1_row1: 0.8, col2_row1: 0.75, col3_row1: 0.8, col4_row1: 0.75, col1_row2: 0.95, col5_row3: 0.7, col6_row4: 0.35, col2_row5: 0.65, col3_row6: 0.7 } },
-  { rows: ["output_in", "delay_in", "reverb_in"], cols: ["input", "delay", "reverb"], knobs: { col1_row1: 0.6, col1_row2: 0.8, col2_row1: 0.7, col2_row3: 0.6, col3_row1: 0.7, col3_row2: 0.45 }, amounts: { col1_row2: [-0.35, "lfo"], delay_grit: [0.4, "drift"] } },
+  { rows: ["output_in", "delay_in", "reverb_in"], cols: ["input", "delay", "reverb"], knobs: { col1_row1: 0.6, col1_row2: 0.8, col2_row1: 0.7, col2_row3: 0.6, col3_row1: 0.7, col3_row2: 0.45 }, amounts: { col1_row2: [-0.35, "lfo"], delay_tone: [-0.4, "drift"] } },
   { rows: ["output_in", "delay_in", "reverb_in", "tube_in"], cols: ["tones", "tube", "delay", "reverb"], knobs: { col1_row1: 0.22, col1_row4: 0.63, col2_row1: 0.22, col2_row2: 0.4, col3_row1: 0.5, col3_row3: 0.45, col4_row1: 0.45 }, amounts: { col2_row2: [0.35, "steps"], col2_row1: [0.35, "lfo"], fold: [0.35, "steps"] } }];
 const KEPT_AS = "times-of-our-sines-patches", tidy = v => Math.round(v * 1000) / 1000;
 const taken = () => ({ rows: rows.map((_, row) => patchedTo(row)[0]), cols: cols.map((_, col) => follows(col)[0]), coupling: tidy(numberOf("coupling")),
   knobs: Object.fromEntries(crossings.filter(id => numberOf(id) > 0.0005).map(id => [id, tidy(numberOf(id))])),
   amounts: Object.fromEntries(Object.keys(atts).filter(id => numberOf(id + "_by") && Math.abs(numberOf(id + "_amt")) > 0.0005).map(id => [id, [tidy(numberOf(id + "_amt")), movers[numberOf(id + "_by")][0]]])) });
-const whole = p => ({ rows: rows.map((_, i) => p.rows[i] ?? "none"), cols: cols.map((_, i) => p.cols[i] ?? "none"), coupling: p.coupling ?? 1, knobs: p.knobs ?? {}, amounts: p.amounts ?? {} });
+// A patch saved when there were three delays: Delay 1 is Time now, and a row on a dial that has gone is plugged into nothing.
+const RENAMED = { delay_1: "delay_time" }, known = (list, id) => { const now = RENAMED[id] ?? id; return list.some(t => t[0] === now) ? now : "none"; };
+const whole = p => ({ rows: rows.map((_, i) => known(targets, p.rows[i])), cols: cols.map((_, i) => known(sources, p.cols[i])), coupling: p.coupling ?? 1, knobs: p.knobs ?? {},
+  amounts: Object.fromEntries(Object.entries(p.amounts ?? {}).map(([id, far]) => [RENAMED[id] ?? id, far]).filter(([id]) => atts[id])) });
 let kept = STARTERS.map(whole);
 try { const was = JSON.parse(localStorage.getItem(KEPT_AS)); if (Array.isArray(was)) kept = kept.map((p, i) => was[i]?.rows ? whole(was[i]) : p); } catch {}
 // The same settings, whatever order they are in and however the last digit fell.
@@ -950,7 +950,7 @@ light();
 let said = "", saidAt = -1e9;
 for (const s of Object.values(c)) if (s.kind === "continuous" && !s.id.endsWith("_amt")) s.valueChangedEvent.addListener(() => { const at = /^col(\d)_row(\d)/.exec(s.id), why = at ? loose(at[1] - 1, at[2] - 1) || idle(at[1] - 1, at[2] - 1) : unused(s.id); said = s.name + "  " + s.text() + (why ? ".  " + why : ""); saidAt = performance.now(); });
 // Why a dial changes nothing just now, for want of a knob turned up in the matrix. "" when it does.
-const partOf = Object.fromEntries([["tones", ["pitch", "interval", "beat", "fold"]], ["tube", ["length", "place", "ring", "strain"]], ["delay", ["delay_1", "delay_2", "delay_3", "delay_feedback", "delay_cross", "delay_grit"]], ["heat", ["heat_type", "heat_drive", "heat_break"]], ["reverb", ["space", "rev_size", "rev_decay", "rev_bright"]]].flatMap(([part, ids]) => ids.map(id => [id, part])));
+const partOf = Object.fromEntries([["tones", ["pitch", "interval", "beat", "fold"]], ["tube", ["length", "place", "ring", "strain"]], ["delay", ["delay_time", "delay_feedback", "delay_tone"]], ["heat", ["heat_type", "heat_drive", "heat_break"]], ["reverb", ["space", "rev_size", "rev_decay", "rev_bright"]]].flatMap(([part, ids]) => ids.map(id => [id, part])));
 function unused(id) {
   const part = partOf[id];
   if (!part) return "";
@@ -1256,7 +1256,7 @@ function setup(lab, rate) {
     sifted: null,
     // The matrix's sounds, a block of each: Input, Tones, Tube, Delay, Reverb, Heat. back is what the delay and the reverb gave last time.
     lines: Array.from({ length: SOUNDS }, () => new Float32Array(128)), levels: new Float32Array(SOUNDS), last: new Float32Array(SOUNDS), gains: null, wanted: new Float32Array(SOUNDS * SOUNDS),
-    delays: lab.delayNoMore3(), heat: lab.heat(), crush: lab.crush(), list: new Array(21).fill(0), sendTo: pair(), lastOther: 0, offR2: 0,
+    delay: lab.echo(), heat: lab.heat(), crush: lab.crush(), sendTo: pair(), lastOther: 0, offR2: 0,
     ph1: 0, ph2: 1.3, ph3: 2.1,
     right: new Float32Array(LINE), left: new Float32Array(LINE), at: 0, low0: 0, low1: 0, dcIn: 0, dcOut: 0,
     micL: new Float32Array(94), micR: new Float32Array(94), micAt: 0,
@@ -1364,7 +1364,7 @@ const TARGETS = [place("output_in"), place("tube_in"), place("delay_in"), place(
   by("rate", 0.1, 12, 0.4, 2, 0, 0.05, 24), by("hold", 0, 1, 1, 0, 0.5), by("sift", 0, 1, 1, 0, 0.7),
   by("coupling", 0, 1, 1, 0, 0.6), by("space", 0, 6, 1, 0, 0.6), by("rev_size", 50, 200, 1, 0, 0.5), by("rev_decay", 50, 200, 1, 0, 0.5), by("rev_bright", 0, 1, 1, 0, 0.5), by("strike", 0, 1, 1, 0, 0), by("damp", 0, 1, 1, 0, 1),
   by("lfo_rate", 0.002, 20, 0.25, 3, 0, 0.0008, 60), by("env_rise", 0.001, 60, 0.2, 3, 0), by("env_fall", 0.001, 60, 0.2, 3, 0),
-  by("delay_1", 20, 2600, 0.4, 1, 0), by("delay_2", 20, 2600, 0.4, 1, 0), by("delay_3", 20, 2600, 0.4, 1, 0), by("delay_feedback", 0, 1, 1, 0, 0.6), by("delay_cross", 0, 1, 1, 0, 0.6), by("delay_grit", 0, 1, 1, 0, 0.6),
+  by("delay_time", 20, 2500, 0.4, 1, 0), by("delay_feedback", 0, 1, 1, 0, 0.6), by("delay_tone", 0, 1, 1, 0, 0.6),
   by("drift_speed", 0.1, 10, 0.35, 3, 0), by("heat_drive", 0, 1, 1, 0, 0.6), by("heat_break", 0, 1, 1, 0, 0.6), place("none")];   // the last source and the last target are nothing
 // Whether a column has anything plugged in: the knobs of one that hasn't count for nothing.
 const NOTHING = 12, plugged = (c, col) => Math.round(c[COLS[col]]) !== NOTHING;
@@ -1661,8 +1661,6 @@ function process(s, c, input, output, n) {
   s.level += (peak - s.level) * ease(peak > s.level ? 0.04 : 0.15);
   s.usual += (s.level - s.usual) * ease(2.5);
 
-  // The delay: the three of Delay No More 3, all given the same sound and mixed to one. Feedback and Cross work the three together, as
-  // DelayNoMore3::together does.
   const into = s.sendTo;
   // Heat: the library's Heat, then its Crush for Break. It comes first, so what it makes goes on into the others at once.
   for (let i = 0; i < n; i++) { glideTo(s, HEAT, 0.002); into.left[i] = into.right[i] = ceiling(sent(s, HEAT, i)); }
@@ -1670,12 +1668,9 @@ function process(s, c, input, output, n) {
   const made = s.crush.set({ hz: 26000 * Math.pow(0.07, broken), bits: 10 - 6.8 * broken, hiss: 0, tone: 1, mix: Math.min(1, broken * 25) }).run(hot);
   lines[5].set(made.left);
 
-  const danger = unit((v.delay_feedback - 0.8) / 0.2), whole = v.delay_feedback * 1.04 + 0.25 * danger * danger, list = s.list;
+  // The delay: the library's Echo, in the middle. Its own soft clip holds it when Feedback is past what comes back.
   for (let i = 0; i < n; i++) { glideTo(s, DELAY, 0.002); into.left[i] = into.right[i] = ceiling(sent(s, DELAY, i)); }
-  for (let k = 0; k < 3; k++) { list[6 * k] = v["delay_" + (k + 1)]; list[6 * k + 1] = whole * (1 - v.delay_cross); list[6 * k + 2] = 0; list[6 * k + 3] = whole * v.delay_cross; list[6 * k + 4] = 1; list[6 * k + 5] = 0.8; }
-  list[18] = v.delay_grit; list[19] = 0; list[20] = 1;
-  const repeats = s.delays.run(into, list).left;
-  for (let i = 0; i < n; i++) lines[3][i] = 1.2 * repeats[i];
+  lines[3].set(s.delay.set({ seconds: v.delay_time / 1000, feedback: 1.05 * v.delay_feedback, pingPong: 0, tone: v.delay_tone, flutter: 0 }).run(into).left);
 
   // The reverb: two rooms, so that a change crosses over in half a second. The next change waits for it. Nothing that stands still goes
   // in, or it would pile up when the reverb feeds itself.
@@ -1743,7 +1738,7 @@ function process(s, c, input, output, n) {
   Times of Our Sines: Sine of Our Times' tones and tube, taken apart, with a delay, a reverb and Heat, all joined by an 8 x 8 matrix of sound and movement.
   Inputs along the bottom, outputs down the right. The top row is what is heard, and the only way out. Everything in the matrix is one
   sound in the middle, sent to both sides at the output. There is no pan.
-  Sources 0 to 12 and targets 0 to 36 are in the lists' order; the first six of each are the sounds and the places for one. A knob
+  Sources 0 to 12 and targets 0 to 33 are in the lists' order; the first six of each are the sounds and the places for one. A knob
   between two of those lets the sound through (1.5 times its square). Any source into a dial moves it, as far as Coupling lets it, and
   a sound does so once every 128 samples, by its middle: the plugin can do it finer. Movement into a place for sound does nothing.
   The delay and the reverb come back into Heat's, the tube's, the delay's and the follower's rows 128 samples late. The rest is at once. The
@@ -1754,7 +1749,7 @@ function process(s, c, input, output, n) {
   The last source and the last target are Nothing: a row or a column plugged into it does nothing, and its knobs keep what they were set to.
   Gone from Sine: Voice (the drone saying a voice), From tones, From input, the three level faders, and columns that follow Tones, Tube,
   Overtones or Input as levels: send the sound into the follower. Strike quietens only the tube, and not the tones.
-  The delay is the library's DelayNoMore3 on the branch library-delay-no-more-3, worked by its together(), each at 0.8 and mixed to one.
+  The delay is the library's Echo, with no Ping-Pong and no Flutter; Feedback at 100% is 1.05.
   A MIDI note plays Pitch. The top four rows of the matrix have CCs of their own, for a MIDImix: see MIDIMIX.
   Four patches, kept by the browser here and by the song in the plugin: the matrix, every small knob and Coupling, not the dials. The
   four it comes with are the page's own (STARTERS); saving over one replaces it.
