@@ -196,7 +196,8 @@
   .pane { padding: 12px 26px 12px; gap: 8px; min-width: 0; }
   .pane-row { gap: 18px; }
   #tube { padding: 0 20px 8px 0; } #webPane .head { padding-left: 14px; } .pane.cream { background-position: 35% 20%; } #tones, #tube, #delay, #reverb { gap: 6px; justify-content: space-evenly; align-items: center; }
-  #heard { gap: 8px; justify-content: space-evenly; align-items: center; }
+  .hot { display: grid; grid-template-columns: 390px 1fr; gap: 16px; flex: auto; } .hot .pane { justify-content: space-between; padding-left: 16px; padding-right: 16px; } .hot .jacks { gap: 6px; margin-right: 8px; } #heat { gap: 4px; justify-content: space-between; align-items: center; }
+  #heard { gap: 4px; justify-content: space-evenly; align-items: center; }
   #steps { flex: 1; align-items: center; justify-content: space-evenly !important; }
   /* A knob: the black one with the white pointer, a slot round it lit as far as it is turned, its name and its value, and at its lower
      right the attenuverter that lets something move it. */
@@ -325,7 +326,10 @@
       <section class="pane metal" data-source="tube"><div class="head" id="tubeHead"><h2>Tube</h2><div class="jacks" id="tubeJacks"></div></div><div class="pane-row" id="tube"></div></section>
       <section class="pane brown" data-source="delay"><div class="head" id="delayHead"><h2>Delay</h2><div class="jacks" id="delayJacks"></div></div><div class="pane-row" id="delay"></div></section>
       <section class="pane dark" data-source="reverb"><div class="head" id="reverbHead"><h2>Reverb</h2><div class="jacks" id="reverbJacks"></div></div><div class="pane-row" id="reverb"></div></section>
+      <div class="hot">
+      <section class="pane brown" data-source="heat"><div class="head" id="heatHead"><h2>Heat</h2><div class="jacks" id="heatJacks"></div></div><div class="pane-row" id="heat"></div></section>
       <section class="pane metal"><div class="head" id="heardHead"><h2>Output</h2><div class="jacks" id="outputJacks"></div></div><div class="pane-row" id="heard"></div></section>
+      </div>
     </div>
   </div>
 </div>
@@ -350,13 +354,14 @@ if (libraryMissing()) document.body.insertAdjacentHTML("afterbegin", `<div style
 
 <!-- ===== CONTROLS ===== -->
 <script>
-// What can go into a column. The first five are sounds, the rest are movement. In the sound's order: see `sending` there.
+// What can go into a column. The first six are sounds, the rest are movement. In the sound's order: see `sending` there.
 // id, section, what of it, and that said in full.
 const sources = [["input", "Input", "dry", "The sound coming in: a test sound, a file or the microphone here, the track in the plugin"],
   ["tones", "Tones", "out", "The three tones, after Fold"],
   ["tube", "Tube", "out", "What the tube makes of whatever is sent into it"],
   ["delay", "Delay", "out", "The repeats, without the sound that went in"],
   ["reverb", "Reverb", "out", "The room, without the sound that went in"],
+  ["heat", "Heat", "out", "What comes in, driven and broken"],
   ["lfo", "LFO", "wave", "A wave going round, as fast as its Rate, or in time"],
   ["env", "Envelope", "level", "Up and back down once for each trigger, or round and round on Cycle"],
   ["drift", "Drift", "wander", "Slow chaos: it wanders for ever and never repeats, with nothing to set it off"],
@@ -366,21 +371,21 @@ const sources = [["input", "Input", "dry", "The sound coming in: a test sound, a
   ["none", "Nothing", "", "Nothing is plugged in here"]];
 // It opens on Gareth's own start, and Reset goes back to it: the input to the output at noon, and everything else unplugged and down.
 const cols = ["input", ...Array(7).fill("none")];   // what the eight start on
-// What a row can go into. The first five are places a sound can go, the rest are dials. In the sound's order: see TARGETS there.
-const targets = [["output_in", "Output"], ["tube_in", "Tube"], ["delay_in", "Delay"], ["reverb_in", "Reverb"], ["follow_in", "Follower"],
+// What a row can go into. The first six are places a sound can go, the rest are dials. In the sound's order: see TARGETS there.
+const targets = [["output_in", "Output"], ["tube_in", "Tube"], ["delay_in", "Delay"], ["reverb_in", "Reverb"], ["follow_in", "Follower"], ["heat_in", "Heat"],
   ["pitch", "Tones"], ["interval", "Tones"], ["beat", "Tones"], ["fold", "Tones"], ["length", "Tube"], ["place", "Tube"], ["ring", "Tube"], ["strain", "Tube"],
   ["rate", "Memory"], ["hold", "Memory"], ["sift", "Output"], ["coupling", "Grid"], ["space", "Reverb"], ["rev_size", "Reverb"], ["rev_decay", "Reverb"], ["rev_bright", "Reverb"], ["strike", "Tube"], ["damp", "Tube"],
   ["lfo_rate", "LFO"], ["env_rise", "Envelope"], ["env_fall", "Envelope"],
-  ["delay_1", "Delay"], ["delay_2", "Delay"], ["delay_3", "Delay"], ["delay_feedback", "Delay"], ["delay_cross", "Delay"], ["delay_grit", "Delay"], ["drift_speed", "Drift"], ["none", "Nothing"]];
+  ["delay_1", "Delay"], ["delay_2", "Delay"], ["delay_3", "Delay"], ["delay_feedback", "Delay"], ["delay_cross", "Delay"], ["delay_grit", "Delay"], ["drift_speed", "Drift"], ["heat_drive", "Heat"], ["heat_break", "Heat"], ["none", "Nothing"]];
 const rows = ["output_in", ...Array(7).fill("none")];   // what the eight start on
-const SOUNDS = 5;   // how many of each list, from the start, are sounds and places for one
+const SOUNDS = 6;   // how many of each list, from the start, are sounds and places for one
 // What can move an attenuverter, in the sound's order; 0 is nothing yet. Each is a source as well: the same id.
 // The colour is worn by its Out, its picture and every attenuverter it moves. None is near the green and amber of patching, or sound's orange.
 const movers = [["none", "Nothing", "transparent"], ["lfo", "LFO", "#4c8dff"], ["env", "Envelope", "#b06cff"], ["drift", "Drift", "#ff5cb8"], ["steps", "Memory", "#ffffff"], ["follow", "Follower", "#22d6ea"], ["gate", "Gate", "#ff4438"]];
 const colourOf = Object.fromEntries(movers.map(([id, , colour]) => [id, colour]));
 // The dials that have an attenuverter. So has every knob of the matrix. <id>_amt is how far, and which way, and <id>_by is what moves it.
 const moved = ["pitch", "interval", "beat", "fold", "length", "place", "ring", "strain", "rate", "hold", "sift", "rev_size", "rev_decay", "rev_bright", "lfo_rate", "env_rise", "env_fall",
-  "delay_1", "delay_2", "delay_3", "delay_feedback", "delay_cross", "delay_grit", "drift_speed"];
+  "delay_1", "delay_2", "delay_3", "delay_feedback", "delay_cross", "delay_grit", "drift_speed", "heat_drive", "heat_break"];
 // The top four rows are on a MIDImix, as they lie here: its three rows of knobs, then its faders. rig-ctl's layout times-of-our-sines
 // sends these. They are all outside the UC4's own numbers, so the two are played together.
 const MIDIMIX = [[12, 13, 14, 15, 16, 17, 18, 19], [29, 30, 31, 33, 34, 35, 36, 37], [39, 40, 49, 50, 60, 61, 62, 63], [70, 79, 80, 88, 89, 90, 108, 109]];
@@ -421,6 +426,10 @@ const c = Lab.controls([
   { id: "delay_cross", name: "Cross", min: 0, max: 1, def: 0.3, unit: "%", cc: 46, help: "How much of Feedback goes on into the next delay in place of back into the same one" },
   { id: "delay_grit", name: "Grit", min: 0, max: 1, def: 0.25, unit: "%", cc: 48, help: "Drives what goes in, then makes the repeats duller and rougher" },
   { id: "delay_reset", name: "Reset", kind: "trigger", help: "Puts the delay's dials back where they start" },
+  { id: "heat_type",  name: "Type", labels: ["Tape", "Tube", "Crunch", "Fuzz"], cc: 105, help: "Tape is thick and squashed. Tube growls and sags on the hit. Crunch is tight and gritty. Fuzz sputters, with the octave above in it" },
+  { id: "heat_drive", name: "Drive", min: 0, max: 1, def: 0.5, unit: "%", cc: 78, help: "How hard the circuit is pushed. It changes what it sounds like, not how loud it is" },
+  { id: "heat_break", name: "Break", min: 0, max: 1, def: 0, unit: "%", help: "Falls apart, as an early sampler does: fewer samples a second and coarser steps, the further it is turned. At 0 it is out of the way" },
+  { id: "heat_reset", name: "Reset", kind: "trigger", help: "Puts Drive and Break back where they start, with nothing moving them" },
   { id: "coupling", name: "Coupling", min: 0, max: 1, def: 1, unit: "%", cc: 59, help: "How far everything that moves a dial moves it, all at once. At the left nothing moves and every dial stays where you set it. The sounds passing through the matrix take no notice" },
   // Their names and help are written by patched(), as they depend on what the row is patched to.
   ...[...moved, ...crossings].flatMap(id => [{ id: id + "_amt", name: "Amount", min: -1, max: 1, def: 0, unit: "%" }, { id: id + "_by", name: "Moved by", labels: movers.map(m => m[0]), def: 0 }]),
@@ -457,7 +466,7 @@ const c = Lab.controls([
   { id: "gate_at",   name: "Gate at", min: 0.05, max: 1, def: 0.8, unit: "%", cc: 73, help: "How loud what is sent in has to be for the gate to open: the dashed line on its screen" },
   { id: "follow_reset", name: "Reset", kind: "trigger", help: "Puts Rise, Fall and Gate at back where they start" },
   // What a row that isn't on a dial is patched to: the five places a sound can go, and nothing. They are on no panel and change no sound.
-  ...[["output_in", "main out"], ["tube_in", "in"], ["delay_in", "in"], ["reverb_in", "in"], ["follow_in", "in"]].map(([id, name]) => ({ id, name, min: 0, max: 1, def: 0 })),
+  ...[["output_in", "main out"], ["tube_in", "in"], ["delay_in", "in"], ["reverb_in", "in"], ["follow_in", "in"], ["heat_in", "in"]].map(([id, name]) => ({ id, name, min: 0, max: 1, def: 0 })),
   { id: "none",      name: "Nothing", min: 0, max: 1, def: 0 },
   { id: "fine",        name: "Fine",  kind: "toggle", cc: 99 }
 ]);
@@ -523,6 +532,7 @@ function attenuverter(id, size, left, top) {
 // Every dial that can be patched to is a target; so is anything with an attenuverter.
 const moving = {}, pots = {};
 const target = (id, el, to, glows) => { glows?.classList.add("glows"); el.dataset.target = id; moving[id] = { el, moved: to }; };
+const slide = (row, id, part) => { put(row, part).el.dataset.param = id; };
 function pot(row, id, size) {
   const state = c[id], box = Math.round(size * 1.34), small = moved.includes(id), el = document.createElement("div"), face = document.createElement("div"), slot = ring(state, box, size * 0.575, () => DIAL_LIT), front = pointer(state, size), value = document.createElement("output");
   el.className = "pot"; face.className = "pot-face";
@@ -571,10 +581,12 @@ document.querySelectorAll("#web .v-cross").forEach((cross, k) => {
   slots.push(slot);
 });
 // How loud it is, and the knob for it: numbers on a skirt that turns under the mark.
-pot("heard", "sift", 72);
-const meter = put("heard", Vintage.meter({ size: 92, help: "How loud the whole thing is. Around 0 is a good level. Well into the red it is too hot: turn Volume down" }));
-put("heard", Vintage.knob(c.volume, { size: 84, kind: "amp" })).el.dataset.param = "volume";
-const surface = { Tones: "#d0ae6c", Tube: "#b4b6b8", ...Object.fromEntries(movers.slice(1).map(([, name, colour]) => [name, colour])), Input: "#7a4a28", Output: "#2c271f", Grid: "#d9d1bf", Delay: "#a8543c", Reverb: "#5c6f8a", Nothing: "transparent" };
+slide("heat", "heat_type", Vintage.slide(c.heat_type, { width: 48 }));
+for (const id of ["heat_drive", "heat_break"]) pot("heat", id, 58);
+pot("heard", "sift", 54);
+const meter = put("heard", Vintage.meter({ size: 74, help: "How loud the whole thing is. Around 0 is a good level. Well into the red it is too hot: turn Volume down" }));
+put("heard", Vintage.knob(c.volume, { size: 72, kind: "amp" })).el.dataset.param = "volume";
+const surface = { Tones: "#d0ae6c", Tube: "#b4b6b8", ...Object.fromEntries(movers.slice(1).map(([, name, colour]) => [name, colour])), Input: "#7a4a28", Output: "#2c271f", Grid: "#d9d1bf", Delay: "#a8543c", Reverb: "#5c6f8a", Heat: "#d8c23a", Nothing: "transparent" };
 const call = (el, section, what, help) => { el.innerHTML = `<i style="background:${surface[section]}"></i>${section}<small>${what}</small>`; el.title = help; };
 Lab.crossfader(document.getElementById("coupling"), c.coupling);
 const wentBar = Object.assign(document.createElement("div"), { className: "went-bar" });
@@ -601,11 +613,11 @@ put("webHead", resetsFor([{ id: "web_reset", knobs: [...all, ...patches, "coupli
 const multi = Lab.button(c.multi);
 multi.el.dataset.param = "multi";
 document.querySelector("#webHead .resets").prepend(multi.el);
+put("heatHead", resetsFor([{ id: "heat_reset", knobs: ["heat_drive", "heat_break"] }]));
 put("reverbHead", resetsFor([{ id: "rev_reset", knobs: ["rev_size", "rev_decay", "rev_bright"] }]));
 put("heardHead", resetsFor([{ id: "heard_reset", knobs: ["sift"] }]));
 put("delayHead", resetsFor([{ id: "delay_reset", knobs: ["delay_1", "delay_2", "delay_3", "delay_feedback", "delay_cross", "delay_grit"] }]));
 // The three movers.
-const slide = (row, id, part) => { put(row, part).el.dataset.param = id; };
 pot("lfo", "lfo_rate", 66);
 pot("lfo", "lfo_skew", 66);
 slide("lfo", "lfo_shape", Vintage.slide(c.lfo_shape, { width: 50 }));
@@ -632,7 +644,7 @@ const jack = (id, name, title, { into, from }) => {
 };
 const TO = "To send something here, press the name of a row in the matrix, at its right, then this", OUT = "To use it, press the name of a column in the matrix, at its foot, then this";
 jack("tones", "Out", "The three tones. " + OUT, { from: "tones" });
-for (const [id, name] of [["tube", "tube"], ["delay", "delay"], ["reverb", "reverb"]]) {
+for (const [id, name] of [["tube", "tube"], ["delay", "delay"], ["reverb", "reverb"], ["heat", "heat"]]) {
   jack(id, "In", `Into the ${name}. ${TO}`, { into: id + "_in" });
   jack(id, "Out", `What comes back from the ${name}. It is heard once its column is turned up on the Output row. ${OUT}`, { from: id });
 }
@@ -938,7 +950,7 @@ light();
 let said = "", saidAt = -1e9;
 for (const s of Object.values(c)) if (s.kind === "continuous" && !s.id.endsWith("_amt")) s.valueChangedEvent.addListener(() => { const at = /^col(\d)_row(\d)/.exec(s.id), why = at ? loose(at[1] - 1, at[2] - 1) || idle(at[1] - 1, at[2] - 1) : unused(s.id); said = s.name + "  " + s.text() + (why ? ".  " + why : ""); saidAt = performance.now(); });
 // Why a dial changes nothing just now, for want of a knob turned up in the matrix. "" when it does.
-const partOf = Object.fromEntries([["tones", ["pitch", "interval", "beat", "fold"]], ["tube", ["length", "place", "ring", "strain"]], ["delay", ["delay_1", "delay_2", "delay_3", "delay_feedback", "delay_cross", "delay_grit"]], ["reverb", ["space", "rev_size", "rev_decay", "rev_bright"]]].flatMap(([part, ids]) => ids.map(id => [id, part])));
+const partOf = Object.fromEntries([["tones", ["pitch", "interval", "beat", "fold"]], ["tube", ["length", "place", "ring", "strain"]], ["delay", ["delay_1", "delay_2", "delay_3", "delay_feedback", "delay_cross", "delay_grit"]], ["heat", ["heat_type", "heat_drive", "heat_break"]], ["reverb", ["space", "rev_size", "rev_decay", "rev_bright"]]].flatMap(([part, ids]) => ids.map(id => [id, part])));
 function unused(id) {
   const part = partOf[id];
   if (!part) return "";
@@ -1201,7 +1213,7 @@ Lab.sketch(c, (shown, peak) => {
   }
   // Each ring glows as far as its mover has got: from its lowest to its highest.
   if (shown.sending) for (const id in atts) if (atts[id].classList.contains("used")) {
-    const by = numberOf(id + "_by"), v = shown.sending[4 + by], glow = (by <= 1 || by === 3 || by === 4 ? 0.5 + 0.5 * v : v).toFixed(2);
+    const by = numberOf(id + "_by"), v = shown.sending[SOUNDS - 1 + by], glow = (by <= 1 || by === 3 || by === 4 ? 0.5 + 0.5 * v : v).toFixed(2);
     if (atts[id].dataset.glow !== glow) { atts[id].dataset.glow = glow; atts[id].style.setProperty("--glow-now", glow); }
   }
   if (shown.sends) crossings.forEach((id, k) => slots[k].to(numberOf(id + "_amt") ? shown.sends[k] : null));
@@ -1240,9 +1252,9 @@ function setup(lab, rate) {
     lab, rate, taps, window, cos, sin, reversed, edge, rooms: [lab.reverb(), lab.reverb()], roomIn: 0, roomType: [-1, -1], roomFade: 1, room: null, roomOut: pair(), ready: true, turnAt: 0, flash: 0, ears: lab.freeze({ seconds: 1 }), bus: pair(),
     duckIn: 1 - Math.exp(-1 / (0.004 * rate)), duckBack: Math.exp(-1 / (0.45 * rate)), loudBack: Math.exp(-1 / (0.12 * rate)),
     sifted: null,
-    // The matrix's sounds, a block of each: Input, Tones, Tube, Delay, Reverb. back is what the delay and the reverb gave last time.
+    // The matrix's sounds, a block of each: Input, Tones, Tube, Delay, Reverb, Heat. back is what the delay and the reverb gave last time.
     lines: Array.from({ length: SOUNDS }, () => new Float32Array(128)), levels: new Float32Array(SOUNDS), last: new Float32Array(SOUNDS), gains: null, wanted: new Float32Array(SOUNDS * SOUNDS),
-    delays: lab.delayNoMore3(), list: new Array(21).fill(0), sendTo: pair(), lastOther: 0, offR2: 0,
+    delays: lab.delayNoMore3(), heat: lab.heat(), crush: lab.crush(), list: new Array(21).fill(0), sendTo: pair(), lastOther: 0, offR2: 0,
     ph1: 0, ph2: 1.3, ph3: 2.1,
     right: new Float32Array(LINE), left: new Float32Array(LINE), at: 0, low0: 0, low1: 0, dcIn: 0, dcOut: 0,
     micL: new Float32Array(94), micR: new Float32Array(94), micAt: 0,
@@ -1250,7 +1262,7 @@ function setup(lab, rate) {
     deep: 0.25, folding: 0, pitch: 82.4, length: 4.16, strain: 0.3, place: 0.21, damp: 0, hit: 0, blown: 0, struck: false,
     body: { re: new Float64Array(2 * PARTIALS), im: new Float64Array(2 * PARTIALS), cos: new Float64Array(2 * PARTIALS), sin: new Float64Array(2 * PARTIALS), left: new Float64Array(PARTIALS), right: new Float64Array(PARTIALS), force: 0, at: 1e9, long: 1, bend: 0, surge: 0, duck: 0, duckTo: 0, loud: 0 },
     level: 0, usual: 0, volume: 1, power: 0, sends: new Float32Array(64), v: null, push: new Float32Array(TARGETS.length), places: new Float32Array(TARGETS.length),
-    chaos: lab.lorenz(), drift: new Float32Array(2), sending: new Float32Array(12), turned: new Float32Array(8), stepOf: new Float32Array(8), movers: makeMovers(rate), takesNow: new Float32Array(128), behind: Array.from({ length: 12 }, () => new Float32Array(Math.round(0.3 * rate / 128))), behindAt: 0, voice: 0, even: 0.5, offL: 0, offR: 0, beatWas: 0, turn: 0, memory: 0b10110100, step: 0.4, stepNow: 0.4, sift: 0,
+    chaos: lab.lorenz(), drift: new Float32Array(2), sending: new Float32Array(NOTHING + 1), turned: new Float32Array(8), stepOf: new Float32Array(8), movers: makeMovers(rate), takesNow: new Float32Array(128), behind: Array.from({ length: NOTHING + 1 }, () => new Float32Array(Math.round(0.3 * rate / 128))), behindAt: 0, voice: 0, even: 0.5, offL: 0, offR: 0, beatWas: 0, turn: 0, memory: 0b10110100, step: 0.4, stepNow: 0.4, sift: 0,
     inL: new Float32Array(SIZE), inR: new Float32Array(SIZE), outL: new Float32Array(SIZE), outR: new Float32Array(SIZE),
     re: new Float32Array(SIZE), im: new Float32Array(SIZE), gain: new Float32Array(SIZE / 2 + 1).fill(1), top: 0, busAt: 0, since: 0,
     swing: new Float32Array(POINTS), shape: new Float32Array(POINTS), bars: new Array(BARS).fill(-90), open: new Array(BARS).fill(1), seed: 20261224
@@ -1344,24 +1356,26 @@ function blow(s, c, v, n) {
 // high are how far the sound lets it go past its dial.
 const by = (id, min, max, skew, octaves, share, low = min, high = max) => ({ id, min, max, skew, octaves, share, low, high });
 const place = id => by(id, 0, 1, 1, 0, 0);   // somewhere a sound goes: nothing moves it
-const TARGETS = [place("output_in"), place("tube_in"), place("delay_in"), place("reverb_in"), place("follow_in"),
+const TARGETS = [place("output_in"), place("tube_in"), place("delay_in"), place("reverb_in"), place("follow_in"), place("heat_in"),
   by("pitch", 32, 440, 0.3, 7 / 12, 0, 20, 1200), by("interval", 1, 4, 0.6, 0.5, 0), by("beat", 0.02, 18, 0.3, 2, 0, 0.005), by("fold", 0, 1, 1, 0, 0.5),
   by("length", 0.3, 8.5, 0.45, 0.8, 0, 0.2, 14), by("place", 0.02, 0.98, 1, 0, 0.4), by("ring", 0.1, 30, 0.35, 2.5, 0), by("strain", 0, 1, 1, 0, 0.55),
   by("rate", 0.1, 12, 0.4, 2, 0, 0.05, 24), by("hold", 0, 1, 1, 0, 0.5), by("sift", 0, 1, 1, 0, 0.7),
   by("coupling", 0, 1, 1, 0, 0.6), by("space", 0, 6, 1, 0, 0.6), by("rev_size", 50, 200, 1, 0, 0.5), by("rev_decay", 50, 200, 1, 0, 0.5), by("rev_bright", 0, 1, 1, 0, 0.5), by("strike", 0, 1, 1, 0, 0), by("damp", 0, 1, 1, 0, 1),
   by("lfo_rate", 0.002, 20, 0.25, 3, 0, 0.0008, 60), by("env_rise", 0.001, 60, 0.2, 3, 0), by("env_fall", 0.001, 60, 0.2, 3, 0),
   by("delay_1", 20, 2600, 0.4, 1, 0), by("delay_2", 20, 2600, 0.4, 1, 0), by("delay_3", 20, 2600, 0.4, 1, 0), by("delay_feedback", 0, 1, 1, 0, 0.6), by("delay_cross", 0, 1, 1, 0, 0.6), by("delay_grit", 0, 1, 1, 0, 0.6),
-  by("drift_speed", 0.1, 10, 0.35, 3, 0), place("none")];   // the last source and the last target are nothing
+  by("drift_speed", 0.1, 10, 0.35, 3, 0), by("heat_drive", 0, 1, 1, 0, 0.6), by("heat_break", 0, 1, 1, 0, 0.6), place("none")];   // the last source and the last target are nothing
 // Whether a column has anything plugged in: the knobs of one that hasn't count for nothing.
-const NOTHING = 11, plugged = (c, col) => Math.round(c[COLS[col]]) !== NOTHING;
+const NOTHING = 12, plugged = (c, col) => Math.round(c[COLS[col]]) !== NOTHING;
 const AMOUNTS = TARGETS.map(({ id }) => [id + "_amt", id + "_by"]);   // a dial without an attenuverter has neither, and is never moved by one
 const nth = id => TARGETS.findIndex(t => t.id === id), COUPLING = nth("coupling"), SPACE = nth("space"), STRIKE = nth("strike"), SIFT = nth("sift");
-// The first five sources are sounds and the first five targets are places for one: a knob between two of them lets the sound through.
+// The first six sources are sounds and the first six targets are places for one: a knob between two of them lets the sound through.
 // A knob is its own square, so the low end is easy to set, and is as loud as it came at about 80%.
-const SOUNDS = 5, OUTPUT = 0, TUBE = 1, DELAY = 2, REVERB = 3, FOLLOW = 4, loudness = v => 1.5 * v * v;
+const SOUNDS = 6, OUTPUT = 0, TUBE = 1, DELAY = 2, REVERB = 3, FOLLOW = 4, HEAT = 5,
+  LFO = SOUNDS, ENV = LFO + 1, DRIFT = LFO + 2, STEPS = LFO + 3, FOLLOWS = LFO + 4, GATE = LFO + 5,   // the movers, as sources
+  loudness = v => 1.5 * v * v;
 const ceiling = x => { const a = Math.abs(x); return a <= 0.7 ? x : Math.sign(x) * (0.7 + 0.28 * Math.tanh((a - 0.7) / 0.28)); };
 // Everything turned up on one row, at this sample.
-const sent = (s, row, i) => { const g = s.gains, l = s.lines, at = row * SOUNDS; return g[at] * l[0][i] + g[at + 1] * l[1][i] + g[at + 2] * l[2][i] + g[at + 3] * l[3][i] + g[at + 4] * l[4][i]; };
+const sent = (s, row, i) => { const g = s.gains, l = s.lines, at = row * SOUNDS; return g[at] * l[0][i] + g[at + 1] * l[1][i] + g[at + 2] * l[2][i] + g[at + 3] * l[3][i] + g[at + 4] * l[4][i] + g[at + 5] * l[5][i]; };
 const glideTo = (s, row, by) => { for (let k = row * SOUNDS; k < row * SOUNDS + SOUNDS; k++) s.gains[k] += (s.wanted[k] - s.gains[k]) * by; };
 const EIGHT = [1, 2, 3, 4, 5, 6, 7, 8], COLS = EIGHT.map(k => `col${k}_source`), ROWS = EIGHT.map(k => ({ target: `row${k}_target`, sends: EIGHT.map(col => `col${col}_row${k}`), amounts: EIGHT.map(col => [`col${col}_row${k}_amt`, `col${col}_row${k}_by`]) }));
 function noise(s) { let x = s.seed; x ^= x << 13; x ^= x >>> 17; x ^= x << 5; s.seed = x >>> 0; return s.seed / 2147483648 - 1; }
@@ -1451,7 +1465,7 @@ function process(s, c, input, output, n) {
   s.voice += (Math.min(1, loudest * 2.2) - s.voice) * ease(loudest * 2.2 > s.voice ? 0.015 : 0.45);
   const beating = Math.cos(s.ph2 - s.ph1);
 
-  // The input's sound, in the middle. The other four are still what they were in the block before.
+  // The input's sound, in the middle. The other five are still what they were in the block before.
   const lines = s.lines, means = s.last;
   for (let i = 0; i < n; i++) lines[0][i] = 0.5 * (input.left[i] + input.right[i]);
   for (let k = 0; k < SOUNDS; k++) { let sum = 0, top = 0; for (let i = 0; i < n; i++) { sum += lines[k][i]; top = Math.max(top, Math.abs(lines[k][i])); }
@@ -1477,7 +1491,7 @@ function process(s, c, input, output, n) {
   s.drift[0] = chaos.q[0]; s.drift[1] = chaos.q[2];
   // An attenuverter: how far it is turned, either way, times what moves it, as far as Coupling lets it. MOVERS[1] is the LFO, as in the
   // page's list. The matrix's knobs are moved first, by what the movers were doing a block ago, as the follower needs them to listen.
-  const nudge = ([amount, by]) => c[amount] ? c[amount] * c.coupling * (sending[4 + Math.round(c[by])] ?? 0) * (c[by] >= 1 ? 1 : 0) : 0, now = s.sends;
+  const nudge = ([amount, by]) => c[amount] ? c[amount] * c.coupling * (sending[SOUNDS - 1 + Math.round(c[by])] ?? 0) * (c[by] >= 1 ? 1 : 0) : 0, now = s.sends;
   ROWS.forEach((row, r) => { for (let col = 0; col < 8; col++) { const by = nudge(row.amounts[col]); now[8 * col + r] = by ? unit(c[row.sends[col]] + by) : c[row.sends[col]]; } });
 
   // How much of each sound goes to each place. Rows, or columns, that are the same add up.
@@ -1488,7 +1502,7 @@ function process(s, c, input, output, n) {
   const movers = s.movers, takes = s.takesNow;
   for (let i = 0; i < n; i++) { glideTo(s, FOLLOW, 0.004); takes[i] = sent(s, FOLLOW, i); }
   moveOn(movers, c, v, takes, n, chaos.q[0], tick);
-  sending[5] = lfoAt(movers, c, 0); sending[6] = movers.show.env; sending[7] = chaos.q[0]; sending[8] = s.stepNow; sending[9] = movers.follows; sending[10] = movers.open ? 1 : 0;
+  sending[LFO] = lfoAt(movers, c, 0); sending[ENV] = movers.show.env; sending[DRIFT] = chaos.q[0]; sending[STEPS] = s.stepNow; sending[FOLLOWS] = movers.follows; sending[GATE] = movers.open ? 1 : 0;
 
   // Columns on the same movement are spread evenly round the circle. The memory is a loop of
   // eight, so its columns read it from different places, like a canon. So is the LFO. Drift goes round its own two sides. The rest have no
@@ -1501,10 +1515,10 @@ function process(s, c, input, output, n) {
     const part = source < SOUNDS ? 0 : before / same, round = twoPi * part, now = sending[source];
     const on = Math.round(8 * part), read = ((s.memory << on | s.memory >> (8 - on)) & 255) >> 5;
     s.stepOf[col] += (read / 3.5 - 1 - s.stepOf[col]) * ease(0.012);
-    const aside = source === 7 ? chaos.q[2] : s.behind[source][s.behindAt];
-    s.turned[col] = part === 0 ? now : source === 8 ? s.stepOf[col] : source === 5 ? lfoAt(movers, c, part) : Math.max(-1, Math.min(1, now * Math.cos(round) + aside * Math.sin(round)));
+    const aside = source === DRIFT ? chaos.q[2] : s.behind[source][s.behindAt];
+    s.turned[col] = part === 0 ? now : source === STEPS ? s.stepOf[col] : source === LFO ? lfoAt(movers, c, part) : Math.max(-1, Math.min(1, now * Math.cos(round) + aside * Math.sin(round)));
   }
-  for (let k = 0; k < 12; k++) s.behind[k][s.behindAt] = sending[k];
+  for (let k = 0; k <= NOTHING; k++) s.behind[k][s.behindAt] = sending[k];
 
   // The grid: each of the eight columns moves what its row is patched to as far as its knob, and all of it as far as Coupling.
   // Rows patched to the same thing add up.
@@ -1647,7 +1661,14 @@ function process(s, c, input, output, n) {
 
   // The delay: the three of Delay No More 3, all given the same sound and mixed to one. Feedback and Cross work the three together, as
   // DelayNoMore3::together does.
-  const into = s.sendTo, danger = unit((v.delay_feedback - 0.8) / 0.2), whole = v.delay_feedback * 1.04 + 0.25 * danger * danger, list = s.list;
+  const into = s.sendTo;
+  // Heat: the library's Heat, then its Crush for Break. It comes first, so what it makes goes on into the others at once.
+  for (let i = 0; i < n; i++) { glideTo(s, HEAT, 0.002); into.left[i] = into.right[i] = ceiling(sent(s, HEAT, i)); }
+  const hot = s.heat.set({ circuit: Math.round(c.heat_type), drive: v.heat_drive, mix: 1 }).run(into), broken = v.heat_break;
+  const made = s.crush.set({ hz: 26000 * Math.pow(0.07, broken), bits: 10 - 6.8 * broken, hiss: 0, tone: 1, mix: Math.min(1, broken * 25) }).run(hot);
+  lines[5].set(made.left);
+
+  const danger = unit((v.delay_feedback - 0.8) / 0.2), whole = v.delay_feedback * 1.04 + 0.25 * danger * danger, list = s.list;
   for (let i = 0; i < n; i++) { glideTo(s, DELAY, 0.002); into.left[i] = into.right[i] = ceiling(sent(s, DELAY, i)); }
   for (let k = 0; k < 3; k++) { list[6 * k] = v["delay_" + (k + 1)]; list[6 * k + 1] = whole * (1 - v.delay_cross); list[6 * k + 2] = 0; list[6 * k + 3] = whole * v.delay_cross; list[6 * k + 4] = 1; list[6 * k + 5] = 0.8; }
   list[18] = v.delay_grit; list[19] = 0; list[20] = 1;
@@ -1708,7 +1729,7 @@ function process(s, c, input, output, n) {
   }
   s.lab.show("movers", movers.show);
   // The readings of every other block, the last 16 of them, for the page to draw one smooth line: it takes the new ones.
-  if (movers.count++ % 2) { const at = 4 * ((movers.count / 2 - 1) & 15), l = movers.lately; l[at] = sending[5]; l[at + 1] = movers.follows; l[at + 2] = movers.heard; l[at + 3] = sending[10]; }
+  if (movers.count++ % 2) { const at = 4 * ((movers.count / 2 - 1) & 15), l = movers.lately; l[at] = sending[LFO]; l[at + 1] = movers.follows; l[at + 2] = movers.heard; l[at + 3] = sending[GATE]; }
   s.lab.show("lately", movers.lately); s.lab.show("readings", movers.count >> 1);
   s.lab.show("sending", sending); s.lab.show("levels", s.levels); s.lab.show("sends", now); s.lab.show("voice", s.voice); s.lab.show("turned", s.turned); s.lab.show("drift", s.drift);
   s.lab.show("tube", { wave: s.wave, second: s.ph2 - s.ph1, third: s.ph3 - s.ph1 * v.interval, beat: v.beat, interval: v.interval, shape: s.shape, swing: s.swing, bars: s.bars, open: s.open, pitch: s.pitch, length: s.length, ends, place: s.place, memory: s.memory, step: s.stepNow });
@@ -1717,13 +1738,13 @@ function process(s, c, input, output, n) {
 </script>
 
 <!-- ===== NOTES =====
-  Times of Our Sines: Sine of Our Times' tones and tube, taken apart, with a delay and a reverb, all joined by an 8 x 8 matrix of sound and movement.
+  Times of Our Sines: Sine of Our Times' tones and tube, taken apart, with a delay, a reverb and Heat, all joined by an 8 x 8 matrix of sound and movement.
   Inputs along the bottom, outputs down the right. The top row is what is heard, and the only way out. Everything in the matrix is one
   sound in the middle, sent to both sides at the output. There is no pan.
-  Sources 0 to 11 and targets 0 to 33 are in the lists' order; the first five of each are the sounds and the places for one. A knob
+  Sources 0 to 12 and targets 0 to 36 are in the lists' order; the first six of each are the sounds and the places for one. A knob
   between two of those lets the sound through (1.5 times its square). Any source into a dial moves it, as far as Coupling lets it, and
   a sound does so once every 128 samples, by its middle: the plugin can do it finer. Movement into a place for sound does nothing.
-  The delay and the reverb come back into the tube's, the delay's and the follower's rows 128 samples late. The rest is at once. The
+  The delay and the reverb come back into Heat's, the tube's, the delay's and the follower's rows 128 samples late. The rest is at once. The
   plugin has to keep that delay the same whatever the host's buffer.
   Attenuverters: every knob of the matrix, and each dial in `moved`, has <id>_amt, -1 to 1, and <id>_by, what moves it (0 nothing, then
   LFO, Envelope, Drift, Memory, Follower, Gate). They add to what the matrix does, and Coupling scales both. One mover to each. A knob of
