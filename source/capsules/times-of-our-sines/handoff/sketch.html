@@ -188,7 +188,7 @@
   /* Where things go, and the size of the print. Every control is the library's. */
   .bench { display: grid; grid-template-columns: 800px 992px 720px; gap: 16px; }
   .side { display: flex; flex-direction: column; gap: 16px; }
-  .split { display: grid; grid-template-columns: 1fr 270px; gap: 16px; }
+  .split { display: grid; grid-template-columns: 1fr 304px; gap: 16px; }
   /* A mover: its picture, then its controls. */
   .lane { display: flex; align-items: center; gap: 16px; } .lane .pane-row { flex: 1; justify-content: space-between; gap: 4px; }
   .lane .peek { width: 238px; flex: none; height: 122px; } #tonesPeek { width: 100%; height: 112px; }
@@ -300,8 +300,8 @@
       <section class="pane brown" data-source="env"><div class="head" id="envHead"><h2>Envelope</h2><div class="jacks" id="envJacks"></div></div><div class="lane"><canvas class="peek" id="envPeek"></canvas><div class="pane-row" id="env"></div></div></section>
       <section class="pane dark" data-source="follow"><div class="head" id="followHead"><h2>Follower</h2><div class="jacks" id="followJacks"></div></div><div class="lane"><canvas class="peek" id="followPeek"></canvas><div class="pane-row" id="follow"></div></div></section>
       <div class="split">
-        <section class="pane brown" data-source="steps"><div class="head" id="stepsHead"><h2>Memory</h2><div class="jacks" id="stepsJacks"></div></div><div class="lane"><canvas class="peek" id="stepsPeek" style="width: 130px;"></canvas><div class="pane-row" id="steps"></div></div></section>
-        <section class="pane dark" data-source="drift"><div class="head"><h2>Drift</h2><div class="jacks" id="driftJacks"></div></div><canvas class="peek" id="driftPeek" style="width: 100%; height: 122px;"></canvas></section>
+        <section class="pane brown" data-source="steps"><div class="head" id="stepsHead"><h2>Memory</h2><div class="jacks" id="stepsJacks"></div></div><div class="lane"><canvas class="peek" id="stepsPeek" style="width: 108px;"></canvas><div class="pane-row" id="steps"></div></div></section>
+        <section class="pane dark" data-source="drift"><div class="head" id="driftHead"><h2>Drift</h2><div class="jacks" id="driftJacks"></div></div><div class="lane"><canvas class="peek" id="driftPeek" style="width: 116px;"></canvas><div class="pane-row" id="drift"></div></div></section>
       </div>
     </div>
     <div class="side">
@@ -363,14 +363,14 @@ const targets = [["output_in", "Output"], ["tube_in", "Tube"], ["delay_in", "Del
   ["pitch", "Tones"], ["interval", "Tones"], ["beat", "Tones"], ["fold", "Tones"], ["length", "Tube"], ["place", "Tube"], ["ring", "Tube"], ["strain", "Tube"],
   ["rate", "Memory"], ["hold", "Memory"], ["sift", "Output"], ["coupling", "Grid"], ["space", "Reverb"], ["rev_size", "Reverb"], ["rev_decay", "Reverb"], ["rev_bright", "Reverb"], ["strike", "Tube"], ["damp", "Tube"],
   ["lfo_rate", "LFO"], ["env_rise", "Envelope"], ["env_fall", "Envelope"],
-  ["delay_1", "Delay"], ["delay_2", "Delay"], ["delay_3", "Delay"], ["delay_feedback", "Delay"], ["delay_cross", "Delay"], ["delay_grit", "Delay"], ["none", "Nothing"]];
+  ["delay_1", "Delay"], ["delay_2", "Delay"], ["delay_3", "Delay"], ["delay_feedback", "Delay"], ["delay_cross", "Delay"], ["delay_grit", "Delay"], ["drift_speed", "Drift"], ["none", "Nothing"]];
 const rows = ["output_in", ...Array(7).fill("none")];   // what the eight start on
 const SOUNDS = 5;   // how many of each list, from the start, are sounds and places for one
 // What can move an attenuverter, in the sound's order; 0 is nothing yet. Each is a source as well: the same id.
 const movers = [["none", "Nothing"], ["lfo", "LFO"], ["env", "Envelope"], ["drift", "Drift"], ["steps", "Memory"], ["follow", "Follower"], ["gate", "Gate"]];
 // The dials that have an attenuverter. So has every knob of the matrix. <id>_amt is how far, and which way, and <id>_by is what moves it.
 const moved = ["pitch", "interval", "beat", "fold", "length", "place", "ring", "strain", "rate", "hold", "sift", "rev_size", "rev_decay", "rev_bright", "lfo_rate", "env_rise", "env_fall",
-  "delay_1", "delay_2", "delay_3", "delay_feedback", "delay_cross", "delay_grit"];
+  "delay_1", "delay_2", "delay_3", "delay_feedback", "delay_cross", "delay_grit", "drift_speed"];
 const crossings = cols.flatMap((_, col) => rows.map((_, row) => `col${col + 1}_row${row + 1}`));
 
 const c = Lab.controls([
@@ -429,6 +429,8 @@ const c = Lab.controls([
   { id: "lfo_shape", name: "Wave", labels: ["Sine", "Triangle", "Square", "Random"], cc: 107, help: "Triangle with Skew makes both ramps. Random holds a new level each time round" },
   { id: "lfo_every", name: "Every", labels: ["Free", "4 bars", "1 bar", "1/4", "1/8"], help: "Free goes at Rate. The others go round once in this long: in this sketch at the test drums' 90 BPM, in the plugin at the song's own tempo" },
   { id: "lfo_reset", name: "Reset", kind: "trigger", help: "Puts Rate and Skew back where they start" },
+  { id: "drift_speed", name: "Speed", min: 0.1, max: 10, def: 1, unit: "x", cc: 77, skew: 0.35, help: "How fast Drift wanders. At 1 x it takes a few seconds to cross from one side to the other" },
+  { id: "drift_reset", name: "Reset", kind: "trigger", help: "Puts Speed back where it starts, with nothing moving it" },
   { id: "env_from",  name: "Trigger", labels: ["Gate", "Drift", "LFO", "Memory"], help: "What sets the envelope off. Gate: the follower's gate opening. Drift and LFO: each time they come up through the middle. Memory: every step" },
   { id: "env_cycle", name: "Cycle", labels: ["Off", "On"], cc: 87, help: "On, the envelope goes round by itself and takes no notice of its trigger" },
   { id: "env_rise",  name: "Rise", min: 0.001, max: 60, def: 0.02, unit: "s", cc: 56, skew: 0.2, help: "How long it takes to go all the way up, to a minute" },
@@ -525,6 +527,7 @@ function pot(row, id, size) {
 }
 for (const id of ["pitch", "interval", "beat", "fold"]) pot("tones", id, 74);
 for (const id of ["rate", "hold"]) pot("steps", id, 54);
+pot("drift", "drift_speed", 54);
 put("steps", Vintage.rocker(c.clock, { width: 44 })).el.dataset.param = "clock";
 for (const id of ["length", "place", "ring", "strain"]) pot("tube", id, 64);
 for (const id of ["delay_1", "delay_2", "delay_3", "delay_feedback", "delay_cross", "delay_grit"]) pot("delay", id, 58);
@@ -627,6 +630,7 @@ empty.dataset.source = "none";
 empty.style.gridArea = `${rows.length + 1} / ${cols.length + 1}`;
 document.querySelector("#web .v-matrix").append(empty);
 target("none", empty, () => {}, hole);
+put("driftHead", resetsFor([{ id: "drift_reset", knobs: ["drift_speed"] }]));
 put("lfoHead", resetsFor([{ id: "lfo_reset", knobs: ["lfo_rate", "lfo_skew"] }]));
 put("envHead", resetsFor([{ id: "env_reset", knobs: ["env_rise", "env_fall", "env_curve"] }]));
 put("followHead", resetsFor([{ id: "follow_reset", knobs: ["follow_rise", "follow_fall", "gate_at"] }]));
@@ -1230,7 +1234,7 @@ const TARGETS = [place("output_in"), place("tube_in"), place("delay_in"), place(
   by("coupling", 0, 1, 1, 0, 0.6), by("space", 0, 6, 1, 0, 0.6), by("rev_size", 50, 200, 1, 0, 0.5), by("rev_decay", 50, 200, 1, 0, 0.5), by("rev_bright", 0, 1, 1, 0, 0.5), by("strike", 0, 1, 1, 0, 0), by("damp", 0, 1, 1, 0, 1),
   by("lfo_rate", 0.002, 20, 0.25, 3, 0, 0.0008, 60), by("env_rise", 0.001, 60, 0.2, 3, 0), by("env_fall", 0.001, 60, 0.2, 3, 0),
   by("delay_1", 20, 2600, 0.4, 1, 0), by("delay_2", 20, 2600, 0.4, 1, 0), by("delay_3", 20, 2600, 0.4, 1, 0), by("delay_feedback", 0, 1, 1, 0, 0.6), by("delay_cross", 0, 1, 1, 0, 0.6), by("delay_grit", 0, 1, 1, 0, 0.6),
-  place("none")];   // the last source and the last target are nothing
+  by("drift_speed", 0.1, 10, 0.35, 3, 0), place("none")];   // the last source and the last target are nothing
 // Whether a column has anything plugged in: the knobs of one that hasn't count for nothing.
 const NOTHING = 11, plugged = (c, col) => Math.round(c[COLS[col]]) !== NOTHING;
 const AMOUNTS = TARGETS.map(({ id }) => [id + "_amt", id + "_by"]);   // a dial without an attenuverter has neither, and is never moved by one
@@ -1350,7 +1354,7 @@ function process(s, c, input, output, n) {
 
   // What a column can take, in the page's order. Drift is the library's chaos. A sound that is turned up into a dial moves it by its
   // middle over the block, so a high note does less than a low one.
-  const chaos = s.chaos.run(0.3);
+  const chaos = s.chaos.run(0.3 * v.drift_speed);
   const sending = s.sending;
   for (let k = 0; k < SOUNDS; k++) sending[k] = means[k];
   s.drift[0] = chaos.q[0]; s.drift[1] = chaos.q[2];
@@ -1599,7 +1603,7 @@ function process(s, c, input, output, n) {
   Times of Our Sines: Sine of Our Times' tones and tube, taken apart, with a delay and a reverb, all joined by an 8 x 8 matrix of sound and movement.
   Inputs along the bottom, outputs down the right. The top row is what is heard, and the only way out. Everything in the matrix is one
   sound in the middle, sent to both sides at the output. There is no pan.
-  Sources 0 to 11 and targets 0 to 32 are in the lists' order; the first five of each are the sounds and the places for one. A knob
+  Sources 0 to 11 and targets 0 to 33 are in the lists' order; the first five of each are the sounds and the places for one. A knob
   between two of those lets the sound through (1.5 times its square). Any source into a dial moves it, as far as Coupling lets it, and
   a sound does so once every 128 samples, by its middle: the plugin can do it finer. Movement into a place for sound does nothing.
   The delay and the reverb come back into the tube's, the delay's and the follower's rows 128 samples late. The rest is at once. The
