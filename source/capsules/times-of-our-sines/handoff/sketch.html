@@ -186,21 +186,20 @@
 <body>
 <style>
   /* Where things go, and the size of the print. Every control is the library's. */
-  .bench { display: grid; grid-template-columns: 884px 684px 530px; gap: 16px; }
+  .bench { display: grid; grid-template-columns: 1010px 684px 530px; gap: 16px; }
   .side { display: flex; flex-direction: column; gap: 16px; }
-  .pair { display: grid; grid-template-columns: 482px 386px; gap: 16px; }
-  .side:last-child > .pane { flex: 1; } #webPane { flex: 1; }
+  .movers { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  .side:last-child > .pane { flex: auto; justify-content: space-between; } #webPane { flex: 1; }
   .pane { padding: 12px 30px 14px; gap: 10px; }
   .pane-row { gap: 18px; }
-  #tones { gap: 13px; } #tube { gap: 12px; }
+  #tones { gap: 13px; } #tube { gap: 12px 14px; flex-wrap: wrap; justify-content: space-evenly; }
+  #steps { flex: 1; align-items: center; justify-content: space-evenly !important; }
   #tubePane { padding-left: 26px; padding-right: 26px; }
   .pane .head { min-width: 0; display: flex; align-items: center; justify-content: space-between; min-height: 26px; }
   .pane h2 { text-align: left; }
   /* The grid, and beside it how loud it all is. */
-  .pair.low { grid-template-columns: 516px 352px; }
   .controls.faders.levels { width: 166px; height: 186px; } #volumePane { padding-left: 14px; padding-right: 14px; }
   #volumePane { padding-left: 12px; padding-right: 12px; }
-  #volumePane h2 { text-align: center; width: 100%; }
   #volume { flex: 1; justify-content: space-evenly; gap: 6px; }
   .under { text-align: center; font: 600 16px/18px "Barlow Semi Condensed", sans-serif; letter-spacing: 0.05em; margin-top: -10px; }
   /* The grid's names: whose it is, with that section's own colour, then which control or what of it. */
@@ -238,9 +237,9 @@
   /* The three that only move things: a small screen each, over its controls. Clicking it patches a column to it, as the big screen's displays do. */
   .peek { display: block; width: 100%; height: 98px; border-radius: 6px; background: #11120e; box-shadow: inset 0 0 0 2px #000, 0 0 0 3px #4a4031; }
   #web .v-cross { position: relative; } .reads { position: absolute; left: 0; top: 0; width: 70px; height: 70px; pointer-events: none; }
-  .movers .pane { padding-left: 24px; padding-right: 24px; }
-  .movers .pane-row { gap: 8px; justify-content: space-between; }
-  .pane h2 { font-size: 21px; } .pane .resets .pill-btn, .panel-header .pill-btn { font-size: 17px !important; height: 29px !important; }
+  .movers .pane { padding-left: 20px; padding-right: 20px; min-width: 0; }
+  .movers .pane-row { gap: 4px; justify-content: space-between; }
+  .pane h2 { font-size: 21px; margin-left: 10px; } .pane .resets .pill-btn, .panel-header .pill-btn { font-size: 17px !important; height: 29px !important; }
   .panel .v-ctrl, .ends, .under { font-size: 19px !important; line-height: 21px !important; } .panel .v-marks span { font-size: 17px; } #tube .v-marks span, #heard .v-marks span { font-size: 17px; line-height: 16.5px; }
   #web .v-name { font-size: 18px !important; line-height: 19px !important; } #web .v-name small { font-size: 17px !important; } #web .v-in .v-name { font-size: 17px !important; letter-spacing: -0.02em !important; }
   .panel .levels .ctrl-label { font-size: 17px !important; } .input-strip, .input-strip span, .input-strip .input-db, .output-strip, .output-strip span, .subbrand { font-size: 17px !important; } .input-strip .input-db { width: 78px; }
@@ -257,24 +256,22 @@
 </style>
 
 <!-- ===== PANEL ===== -->
-<div class="panel" id="panel" style="width: 2214px;">
+<div class="panel" id="panel" style="width: 2340px;">
   <div class="panel-header">
     <div id="input"></div>
     <div class="nameplate">Times of Our Sines</div>
     <div style="gap:28px;"><div class="subbrand">Rumination Lab</div><div id="fineButton" style="display:flex;gap:10px;"></div><div id="output"></div></div>
   </div>
 
+  <!-- Left to right, as the signal goes: what moves, the grid, what gets moved and heard. -->
   <div class="bench">
     <div class="side">
-      <div class="display" style="flex: 1; min-height: 356px;"><canvas id="screen" width="1740" height="540"></canvas></div>
-      <div class="pair">
-        <section class="pane cream"><div class="head" id="tonesHead"><h2>Tones</h2></div><div class="pane-row" id="tones"></div></section>
-        <section class="pane brown"><div class="head" id="stepsHead"><h2>Memory</h2></div><div class="pane-row" id="steps"></div></section>
-      </div>
-      <section class="pane metal" id="tubePane"><div class="head" id="tubeHead"><h2>Tube</h2></div><div class="pane-row" id="tube"></div></section>
-      <div class="pair low">
-        <section class="pane dark"><div class="head" id="heardHead"><h2>Output</h2></div><div class="pane-row" id="heard"></div></section>
-        <section class="pane metal" id="volumePane"><div class="head"><h2>Level</h2></div><div class="pane-row" id="volume"></div></section>
+      <div class="display" style="flex: 1; min-height: 388px;"><canvas id="screen" width="1740" height="540"></canvas></div>
+      <div class="movers">
+        <section class="pane dark" data-source="lfo"><div class="head" id="lfoHead"><h2>LFO</h2></div><canvas class="peek" id="lfoPeek"></canvas><div class="pane-row" id="lfo"></div></section>
+        <section class="pane brown" data-source="env"><div class="head" id="envHead"><h2>Envelope</h2></div><canvas class="peek" id="envPeek"></canvas><div class="pane-row" id="env"></div></section>
+        <section class="pane brown" data-source="steps"><div class="head" id="stepsHead"><h2>Memory</h2></div><div class="pane-row" id="steps"></div></section>
+        <section class="pane dark" data-source="follow"><div class="head" id="followHead"><h2>Follower</h2></div><canvas class="peek" id="followPeek"></canvas><div class="pane-row" id="follow"></div></section>
       </div>
     </div>
     <div class="side">
@@ -284,10 +281,11 @@
         <div class="under">Coupling</div>
       </section>
     </div>
-    <div class="side movers">
-      <section class="pane dark" data-source="lfo"><div class="head" id="lfoHead"><h2>LFO</h2></div><canvas class="peek" id="lfoPeek"></canvas><div class="pane-row" id="lfo"></div></section>
-      <section class="pane brown" data-source="env"><div class="head" id="envHead"><h2>Envelope</h2></div><canvas class="peek" id="envPeek"></canvas><div class="pane-row" id="env"></div></section>
-      <section class="pane dark" data-source="follow"><div class="head" id="followHead"><h2>Follower</h2></div><canvas class="peek" id="followPeek"></canvas><div class="pane-row" id="follow"></div></section>
+    <div class="side">
+      <section class="pane cream"><div class="head" id="tonesHead"><h2>Tones</h2></div><div class="pane-row" id="tones"></div></section>
+      <section class="pane metal" id="tubePane"><div class="head" id="tubeHead"><h2>Tube</h2></div><div class="pane-row" id="tube"></div></section>
+      <section class="pane dark"><div class="head" id="heardHead"><h2>Output</h2></div><div class="pane-row" id="heard"></div></section>
+      <section class="pane metal" id="volumePane"><div class="head"><h2>Level</h2></div><div class="pane-row" id="volume"></div></section>
     </div>
   </div>
 </div>
@@ -423,9 +421,9 @@ const moving = {};
 const target = (id, el, moved, glows) => { glows?.classList.add("glows");  el.dataset.target = id; moving[id] = { el, moved }; };
 const knob = (row, id, size, kind = "") => { const part = dial(row, c[id], size, kind, true); target(id, part.el, part.moved); };
 for (const id of ["pitch", "interval", "beat", "fold"]) knob("tones", id, 95);
-for (const id of ["rate", "hold"]) knob("steps", id, 96, "bar");
+for (const id of ["rate", "hold"]) knob("steps", id, 124, "bar");
 put("steps", Vintage.rocker(c.clock)).el.dataset.param = "clock";
-for (const id of ["drive", "tube_input"]) knob("tube", id, 88, "bar");
+for (const id of ["drive", "tube_input"]) knob("tube", id, 95, "bar");
 for (const id of ["length", "place", "ring", "strain"]) knob("tube", id, 95);
 put("tube", Vintage.toggle(c.ends, { width: 50 })).el.dataset.param = "ends";
 const hands = Object.assign(document.createElement("div"), { className: "buttons" });
@@ -499,16 +497,16 @@ c.web_example.valueChangedEvent.addListener(() => {
 put("heardHead", Lab.resets(c, [{ id: "heard_reset", knobs: ["sift", "tones_level", "tube_level", "space_level"] }]));
 // The three movers.
 const slide = (row, id, part) => { put(row, part).el.dataset.param = id; };
-knob("lfo", "lfo_rate", 95, "bar");
-dial("lfo", c.lfo_skew, 95, "bar");
+knob("lfo", "lfo_rate", 84, "bar");
+dial("lfo", c.lfo_skew, 84, "bar");
 slide("lfo", "lfo_shape", Vintage.slide(c.lfo_shape, { width: 56 }));
 slide("lfo", "lfo_every", Vintage.slide(c.lfo_every, { width: 64 }));
 slide("env", "env_from", Vintage.slide(c.env_from, { width: 56 }));
 slide("env", "env_cycle", Vintage.toggle(c.env_cycle, { width: 42 }));
-for (const id of ["env_rise", "env_fall"]) knob("env", id, 84);
-dial("env", c.env_curve, 84);
+for (const id of ["env_rise", "env_fall"]) knob("env", id, 76);
+dial("env", c.env_curve, 76);
 slide("follow", "follow_from", Vintage.slide(c.follow_from, { width: 54 }));
-for (const id of ["follow_rise", "follow_fall", "gate_at"]) dial("follow", c[id], 88, "bar");
+for (const id of ["follow_rise", "follow_fall", "gate_at"]) dial("follow", c[id], 82, "bar");
 const lamp = Object.assign(document.createElement("div"), { className: "gate-lamp", title: "Lit while the follower's sound is loud enough. It can set the envelope off, or go to the grid as a source of its own" });
 lamp.dataset.source = "gate";
 lamp.append(document.createElement("i"), "Gate");
@@ -707,14 +705,14 @@ glass.addEventListener("pointermove", e => { if (glass.hasPointerCapture(e.point
 
 const screen = document.getElementById("screen").getContext("2d");
 const print = (g, text, x, y, colour, size = 25, align = "left") => { g.font = `600 ${size}px "Barlow Semi Condensed", sans-serif`; g.textAlign = align; g.fillStyle = colour; g.fillText(text, x, y); };
-// As many pixels as it is shown at, doubled, so nothing on it is stretched.
-screen.canvas.height = 2 * screen.canvas.clientHeight;
+// The same shape as it is shown at, so nothing on it is stretched.
+screen.canvas.height = Math.round(1740 * screen.canvas.clientHeight / screen.canvas.clientWidth);
 const amber = "#ffb53a", pale = "#f2ebd9", dim = "rgba(242,235,217,0.62)", cyan = "#6fcfe6", red = "#ff7a55";
 
 function drawScreen(t) {
   const g = screen, W = 1740, H = g.canvas.height;
   g.fillStyle = "#11120e"; g.fillRect(0, 0, W, H);
-  const asking = patching >= 0 ? `Row ${patching + 1}: now click what it should move` : choosing >= 0 ? `Column ${choosing + 1}: now click the display, or the panel at the right, it should follow` : "", recent = asking || performance.now() - saidAt < 2200;
+  const asking = patching >= 0 ? `Row ${patching + 1}: now click what it should move` : choosing >= 0 ? `Column ${choosing + 1}: now click the display, or the panel, it should follow` : "", recent = asking || performance.now() - saidAt < 2200;
   if (!t) {
     print(g, "Press Test voice at the top to switch it on. Stop ends the voice and leaves the tones running", 40, 60, amber, 32);
     if (recent) print(g, asking || said, W - 40, 110, asking ? amber : pale, 32, "right");
