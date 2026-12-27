@@ -186,7 +186,7 @@
 <body>
 <style>
   /* Where things go, and the size of the print. Every control is the library's. */
-  .bench { display: grid; grid-template-columns: 800px 944px 690px; gap: 16px; }
+  .bench { display: grid; grid-template-columns: 800px 992px 720px; gap: 16px; }
   .side { display: flex; flex-direction: column; gap: 16px; }
   .split { display: grid; grid-template-columns: 1fr 270px; gap: 16px; }
   /* A mover: its picture, then its controls. */
@@ -206,8 +206,8 @@
   .pot-face .reads, #web .reads { left: 0; top: 0; width: 100%; height: 100%; }
   .att.v-face { position: absolute; border-radius: 50%; z-index: 2; transition: box-shadow 0.12s; }
   /* Blue: something moves it. While a mover's Out is picked, green is where that goes and amber is where it could go. */
-  .att.used { box-shadow: 0 0 0 3px #17140f, 0 0 0 6px #3fb4d6, 0 0 12px 6px rgba(70,200,240,0.55); }
-  .aiming .att { box-shadow: 0 0 0 3px #17140f, 0 0 0 5px #ffb53a; } .aiming .att.mine { box-shadow: 0 0 0 3px #17140f, 0 0 0 7px #35e06f, 0 0 16px 9px rgba(40,230,110,0.7); }
+  .att.used { box-shadow: 0 0 0 1px #17140f, 0 0 0 4px #2aa7e0; }
+  .aiming .att { box-shadow: 0 0 0 1px #17140f, 0 0 0 3px #ffb53a; } .aiming .att.mine { box-shadow: 0 0 0 1px #17140f, 0 0 0 4px #35e06f, 0 0 7px 4px rgba(40,230,110,0.55); }
   .jack.aimed, .gate-lamp.aimed { background: #ffb53a; color: #1c140a !important; box-shadow: 0 0 14px 4px rgba(255,150,40,0.8); }
   .jack[data-source], .gate-lamp { cursor: pointer; }
   #web .v-foot.cool .v-face { filter: hue-rotate(172deg) saturate(1.25) brightness(1.15); }
@@ -229,9 +229,9 @@
   .buttons { display: flex; flex-direction: column; gap: 8px; }
   #web { align-items: flex-start; justify-content: center; gap: 0; margin-top: 4px; }
   /* A row's name is what it moves and a column's is what moves it. Both are buttons: press one, then what to patch it to. */
-  #web .v-in .v-name { width: 96px; margin-top: 5px; padding: 4px 0 3px !important; border-radius: 5px; cursor: pointer; letter-spacing: 0; font-size: 14px; border: 1px solid rgba(58,40,20,0.55); background: rgba(255,252,240,0.5); box-shadow: 0 1px 2px rgba(20,10,0,0.35), inset 0 1px 0 rgba(255,255,255,0.6); }
+  #web .v-in .v-name { width: 101px; margin-top: 5px; padding: 4px 0 3px !important; border-radius: 5px; cursor: pointer; letter-spacing: 0; font-size: 14px; border: 1px solid rgba(58,40,20,0.55); background: rgba(255,252,240,0.5); box-shadow: 0 1px 2px rgba(20,10,0,0.35), inset 0 1px 0 rgba(255,255,255,0.6); }
   #web .v-foot > * { transition: opacity 0.3s; } #web .v-foot.deaf > * { opacity: 0.4; }
-  #web .v-out .v-name { margin-left: 24px; width: 104px; padding: 4px 4px 4px 8px; border-radius: 5px; cursor: pointer; border: 1px solid rgba(58,40,20,0.55); background: rgba(255,252,240,0.5); box-shadow: 0 1px 2px rgba(20,10,0,0.35), inset 0 1px 0 rgba(255,255,255,0.6); }
+  #web .v-out .v-name { margin-left: 30px; width: 104px; padding: 4px 4px 4px 8px; border-radius: 5px; cursor: pointer; border: 1px solid rgba(58,40,20,0.55); background: rgba(255,252,240,0.5); box-shadow: 0 1px 2px rgba(20,10,0,0.35), inset 0 1px 0 rgba(255,255,255,0.6); }
   #web .v-out .v-name:hover, #web .v-in .v-name:hover { background: rgba(255,252,240,0.85); }
   #web .v-out .v-name.on, #web .v-in .v-name.on { background: #ffb53a; box-shadow: 0 0 12px 3px rgba(255,150,40,0.85); }
   .v-moves { display: none; } .patched .v-moves { display: block; }
@@ -285,7 +285,7 @@
 </style>
 
 <!-- ===== PANEL ===== -->
-<div class="panel" id="panel" style="width: 2550px;">
+<div class="panel" id="panel" style="width: 2628px;">
   <div class="panel-header">
     <div id="input" data-source="input"></div>
     <div class="nameplate">Times of Our Sines</div>
@@ -507,12 +507,15 @@ const target = (id, el, to, glows) => { glows?.classList.add("glows"); el.datase
 function pot(row, id, size) {
   const state = c[id], box = Math.round(size * 1.34), small = moved.includes(id), el = document.createElement("div"), face = document.createElement("div"), slot = ring(state, box, size * 0.575, () => DIAL_LIT), front = pointer(state, size), value = document.createElement("output");
   el.className = "pot"; face.className = "pot-face";
-  el.style.width = box + (small ? 30 : 4) + "px"; face.style.width = face.style.height = box + "px";
-  if (small) face.style.marginRight = "20px";
+  // The small knob is far enough out that its lit ring clears the slot, whatever the size.
+  const half = size < 66 ? 15 : 17, out = 0.62 * size + half + 7, x = box / 2 + 0.93 * out, y = box / 2 + 0.36 * out, spare = small ? Math.round(x + half + 2 - box) : 4;
+  el.style.width = box + spare + "px"; face.style.width = face.style.height = box + "px"; face.style.marginRight = value.style.marginRight = spare + "px";
   Object.assign(front.style, { left: (box - size) / 2 + "px", top: (box - size) / 2 + "px" });
   face.append(front, slot.el);
-  if (small) face.append(attenuverter(id, 36, box - 16, box - 38));
-  el.append(face, state.name, value);
+  if (small) face.append(attenuverter(id, 2 * half, x - half, y - half));
+  const name = Object.assign(document.createElement("div"), { textContent: state.name });
+  name.style.marginRight = spare + "px"; name.style.whiteSpace = "nowrap";
+  el.append(face, name, value);
   el.dataset.param = id; el.title = state.help ?? "";
   const say = () => { const v = state.getScaledValue(); value.textContent = state.unit === "s" || /_(rise|fall)$/.test(id) ? v < 0.1 ? `${(1000 * v).toFixed(v < 0.01 ? 1 : 0)} ms` : `${v.toFixed(2)} s` : state.text(); };
   state.valueChangedEvent.addListener(say); say(); slot.show();
@@ -523,8 +526,8 @@ function pot(row, id, size) {
 for (const id of ["pitch", "interval", "beat", "fold"]) pot("tones", id, 74);
 for (const id of ["rate", "hold"]) pot("steps", id, 54);
 put("steps", Vintage.rocker(c.clock, { width: 44 })).el.dataset.param = "clock";
-for (const id of ["length", "place", "ring", "strain"]) pot("tube", id, 70);
-for (const id of ["delay_1", "delay_2", "delay_3", "delay_feedback", "delay_cross", "delay_grit"]) pot("delay", id, 62);
+for (const id of ["length", "place", "ring", "strain"]) pot("tube", id, 64);
+for (const id of ["delay_1", "delay_2", "delay_3", "delay_feedback", "delay_cross", "delay_grit"]) pot("delay", id, 58);
 put("tube", Vintage.toggle(c.ends, { width: 50 })).el.dataset.param = "ends";
 const hands = Object.assign(document.createElement("div"), { className: "buttons" });
 for (const [id, symbol] of [["strike", "play"], ["damp", "stop"]]) { const part = Vintage.button(c[id], { symbol, width: 36 }); part.el.dataset.param = id; hands.append(part.el);
@@ -536,14 +539,14 @@ put("tube", { el: hands });
 const sends = cols.map((_, col) => rows.map((_, row) => c[`col${col + 1}_row${row + 1}`]));
 // The sources are neon bars at the foot of their columns: how loud for a sound, and for movement half lit is 0.
 const bars = cols.map(() => Vintage.neon({ height: 180, help: "What this column's source is sending now. For a sound, how loud it is. For movement, half lit is the middle: falling it pulls down, climbing it pushes up" }));
-put("web", Vintage.matrix(sends, { ins: cols, outs: rows, cell: 98, size: 70, sources: bars.map(b => b.el) }), true);
+put("web", Vintage.matrix(sends, { ins: cols, outs: rows, cell: 104, size: 70, sources: bars.map(b => b.el) }), true);
 // What a crossing does: a sound into a place for one passes, anything into a dial moves it, and movement into a place for sound is nothing.
 const slots = [];
 const kindOf = (col, row) => { const from = numberOf(`col${col + 1}_source`), to = numberOf(`row${row + 1}_target`); return from === sources.length - 1 || to === targets.length - 1 ? "none" : to >= SOUNDS ? "moves" : from < SOUNDS ? "passes" : "none"; };
 document.querySelectorAll("#web .v-cross").forEach((cross, k) => {
   const col = Math.floor(k / rows.length), row = k % rows.length, state = sends[col][row], kind = { passes: SOUND_LIT, moves: MOVES_LIT, none: NOT_LIT };
-  const slot = ring(state, 98, 40.5, () => kind[kindOf(col, row)]);
-  cross.replaceChildren(pointer(state, 70), slot.el, attenuverter(state.id, 38, 71, 71));
+  const slot = ring(state, 104, 40.5, () => kind[kindOf(col, row)]);
+  cross.replaceChildren(pointer(state, 70), slot.el, attenuverter(state.id, 34, 85, 85));
   cross.dataset.param = state.id;
   slots.push(slot);
 });
