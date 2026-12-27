@@ -1,4 +1,4 @@
-# Draws the dungeon and writes its layers: python3 draw.py broken, then python3 draw.py. Needs numpy, Pillow, and dungeon-small.png (the first still) beside it.
+# Draws the dungeon and writes its layers: python3 draw.py broken, then python3 draw.py, then rename layers3.json to ../layers.json. Needs numpy, Pillow, and dungeon-small.png (the first still) beside it.
 import numpy as np,sys
 BROKEN='broken' in sys.argv
 from PIL import Image
@@ -28,13 +28,14 @@ def put(m,a,n,p,s=0,e=None,o=1.0,outline=True):
     if outline: nid[0]+=1; ids[m]=nid[0]
 STONE=np.array([.43,.45,.56])
 # --- back wall
+sid=np.zeros((H,W),int); sn=[0]
 h=np.zeros((H,W)); tint=np.ones((H,W)); warm=np.zeros((H,W)); y=-5
 while y<B:
     rh=R.randint(12,18); rh=B-y if B-(y+rh)<9 else rh; x=-R.randint(0,20)
     while x<W:
         w=R.randint(17,35); d=np.minimum.reduce([xx-x,x+w-1-xx,yy-y,y+rh-1-yy]); c=np.minimum(xx-x,x+w-1-xx)+np.minimum(yy-y,y+rh-1-yy)
         d=np.where(c<3,np.minimum(d,c-2),d); m=(xx>=x)&(xx<x+w)&(yy>=y)&(yy<y+rh)
-        h[m]=np.clip(d,0,3)[m]/3*1.5; tint[m]=R.uniform(.74,1.12); warm[m]=R.uniform(-.04,.05)
+        h[m]=np.clip(d,0,3)[m]/3*1.5; sn[0]+=1; sid[m]=sn[0]; tint[m]=R.uniform(.74,1.12); warm[m]=R.uniform(-.04,.05)
         if R.rand()<.12: h[m]*=.4
         x+=w
     y+=rh
@@ -60,6 +61,7 @@ r=np.hypot((xx-192)/112,(yy-183)/29)
 for lo,hi in((.955,1.0),(.86,.88)):
     m=(r>lo)&(r<hi); fa[m]=np.array([.62,.44,.20])*(.6+.6*n1[m])[:,None]
 floor=yy>=B
+fk=(row*40+col).astype(int); u_,inv=np.unique(fk[floor],return_inverse=True); sid[floor]=sn[0]+1+inv; sid[floor&(ed<1)]=0; sid[wall&mort]=0
 put(floor,fa,relief(fh,True),Pf,.10,o=np.clip(.45+.55*sm(0,12,yy-B),0,1),outline=False)
 # --- puddle
 pd=np.hypot((xx-292)/34,(yy-176)/7)+.35*(noise(12,9)-.5); pudd=pd<-9
@@ -140,8 +142,8 @@ cr&=(yy<B-4)
 edge=np.zeros_like(cr); edge[1:,1:]=cr[:-1,:-1]; edge&=~cr; alb[edge]=np.minimum(alb[edge]*1.9,.9)
 alb[cr]=0.02; ids[cr]=0
 gl=(hole|line(pts,.3,1.3,1))&(yy<B-4); lv=np.clip(1.15-np.hypot((xx-316)/9,(yy-82)/30),.12,1)
-emi[gl]=(np.array([.16,.72,.80])*lv[...,None]*(.45+.9*noise(4,31))[...,None])[gl]
-hot=hole&(np.hypot((xx-316)/5,(yy-81)/7)<1); emi[hot]+=np.array([.35,.38,.30])
+crackl=np.zeros((H,W,3)); crackl[gl]=(np.array([.16,.72,.80])*lv[...,None]*(.45+.9*noise(4,31))[...,None])[gl]
+hot=hole&(np.hypot((xx-316)/5,(yy-81)/7)<1); crackl[hot]+=np.array([.35,.38,.30])
 rag=noise(9,71)-.5; hole2=(np.hypot((xx-317)/27,(yy-84)/41)+.55*rag<1)&(yy<B)&(yy>30)
 if BROKEN:
     dep=np.clip((yy-44)/78,0,1); f=noise(7,72); cave=np.array([.010,.045,.075])*(1.6-dep)[...,None]+np.array([.02,.16,.19])*(np.exp(-(np.hypot((xx-322)/20,(yy-96)/16))**2)*(.6+.6*f))[...,None]
@@ -189,8 +191,7 @@ def cable(p,c):
         X,Y=int(round(X)),int(round(Y)); occ[min(Y+1,H-1),X]*=.6
     for X,Y in curve(p):
         X,Y=int(round(X)),int(round(Y)); alb[Y,X]=c; N[Y,X]=(0,.9,.4); alb[Y+1,X]=np.array(c)*.45; ids[Y,X]=0; spec[Y,X]=.3
-cable([(140,176),(108,180),(118,140),(134,121)],(.70,.26,.16)); cable([(246,176),(280,168),(236,146),(251,121)],(.74,.55,.22)); cable([(243,178),(290,186),(262,140),(306,126)],(.24,.52,.55))
-cable([(143,179),(96,196),(78,150),(66,124)],(.46,.50,.30))
+before=nid[0]
 # --- desk
 def shadow(x,y,rx,ry,k): m=np.hypot((xx-x)/rx,(yy-y)/ry); occ[:]=occ*(1-k*np.clip(1.5-1.5*m,0,1)*(yy>B))
 shadow(192,187,74,13,.95); shadow(192,203,30,8,.9)
@@ -221,6 +222,7 @@ for i in range(5):
 for x in(140,149,158,223,232,241):
     m=(abs(xx-x)<=2.4)&(yy>=135)&(yy<143)&~((yy<136)&(abs(xx-x)>1.4)); put(m,[.26,.26,.30],norm(np.dstack([(xx-x)/3,xx*0+.2,xx*0+.6])),Pd,.9,e=[.20,.09,.03])
     emi[137:142,x]=(1.,.55,.16); emi[138:141,x-1]=(.75,.3,.07); emi[136,x-1]=(.6,.6,.6)
+front=(ids>before)
 # --- the player, from behind
 px=192; Pp=base(203)
 rob=np.array([.46,.17,.34]); fold=.5+.5*np.sin((xx-px)*(1.25-.006*(yy-150))+np.sin(yy*.13)*.9)
@@ -259,9 +261,10 @@ for c0,sg in((6,1),(378,-1)):
     bump=relief(n1*2.4); put(m,pa,norm(np.dstack([nx,xx*0+.05,np.sqrt(1-nx**2)])+bump*[.8,.8,0]),np.dstack([xx,H-yy+0.,150+np.sqrt(np.maximum(r_**2-d0**2,0))]),.06,o=.75)
     rl=m&(np.abs(d0)>r_-3)&(np.sign(d0)==sg); emi[rl]+=np.array([.075,.035,.02])
 # ================= light, each kept apart
-still=[((316,42,8),(.14,.62,.72),1.7,26),((192,22,95),(1.,.55,.22),1.15,30),((192,70,120),(.40,.36,.55),.20,90),((192,150,-10),(.25,.36,.62),.7,80)]
+crl=[((316,42,8),(.14,.62,.72),1.7,26)]
+still=[((192,22,95),(1.,.55,.22),1.15,30),((192,70,120),(.40,.36,.55),.20,90),((192,150,-10),(.25,.36,.62),.7,80)]
 can=[((112,8,150),(1.,.6,.2),1.0,18),((274,8,150),(1.,.6,.2),.9,18)]
-if BROKEN: still[0]=((317,40,14),(.16,.70,.85),3.2,34)
+if BROKEN: still.append(((317,40,14),(.16,.70,.85),3.2,34))
 tor=[((TL[k][0],B-TL[k][1]+10,20),(1.,.50,.17),2.5,40) for k in(0,1)]
 vg=(1-.38*np.clip(np.hypot((xx-192)/215,(yy-104)/135)-.45,0,1))[...,None]
 def halo(x,y,rad,c,k): return np.array(c)*(k*np.exp(-(np.hypot(xx-x,yy-y)/rad)**1.25))[...,None]
@@ -278,11 +281,11 @@ def layers(G):
     o=np.zeros((H,W),bool)
     for ax,sgn in((0,1),(0,-1),(1,1),(1,-1)): q=np.roll(Id,sgn,ax); o|=(Id>q)&(Id>0)
     o[:,0]=o[:,-1]=False; o[0]=o[-1]=False; k=np.where(o,.38,1)[...,None]
-    base=(A*np.array([.085,.095,.185])*1.5*Oc[...,None]+lit(still))*k+Em+(halo(316,81,34 if BROKEN else 20,(.1,.55,.65),.34)+halo(192,150,40,(1,.45,.15),.05))*away
+    base=(A*np.array([.085,.095,.185])*1.5*Oc[...,None]+lit(still))*k+Em+((halo(316,81,34,(.1,.55,.65),.34) if BROKEN else 0)+halo(192,150,40,(1,.45,.15),.05))*away
     out=[base]+[lit([tor[j]])*k+halo(TL[j][0],TL[j][1]-9,24,(1.,.42,.12),.42)*away for j in(0,1)]
-    out.append(lit(can)*k)
+    out.append(lit(can)*k); out.append(lit(crl)*k+crackl*(Id==0)[...,None]+halo(316,81,20,(.1,.55,.65),.34)*away)
     rim=np.array([.42,.19,.09])
-    out=[np.where(rimm[...,None],l*.4+rim*w,l) for l,w in zip(out,(.4,.3,.3,0))]
+    out=[np.where(rimm[...,None],l*.4+rim*w,l) for l,w in zip(out,(.4,.3,.3,0,0))]
     return [l*vg for l in out]
 base0=dict(alb=alb,N=N,P=P,spec=spec,emi=emi,occ=occ,ids=ids)
 import json,base64,io
@@ -347,5 +350,28 @@ k_=np.where(o_,.4,1)[...,None]; low=np.clip(1.15-Y/110,.4,1)[...,None]
 def lt(d,c): return A*np.array(c)*np.clip((Nn*norm(np.array(d,float))).sum(-1)*.9+.08,0,1)[...,None]*k_*low
 beast=[A*np.array([.10,.11,.20])*1.1*k_+lt((-.3,.9,.5),(.10,.13,.24)),lt((.95,.35,.45),(1.,.50,.17))*2.4]
 bmask=(M*255).astype('uint8')[...,None].repeat(3,2)
-data=dict(beast=png(np.concatenate(beast,0)*1.0),beastMask=raw(bmask),candle=png(L0[3]),cracks=raw(crk),**json.load(open('wall.json')),w=W,h=H,top=TOP,base=png(L0[0]),torch=[png(L0[1]),png(L0[2])],stone=png(alb*vg),flags=raw(flags),bell=png(sheet),bellMask=raw(bf),box=[X0,Y0,X1-X0,Y1-Y0],runes=[[float(a),float(b)] for a,b,_ in RP],glyphs=G_,palette=C.tolist())
-json.dump(data,open('layers2.json','w')); print({k:len(json.dumps(v)) for k,v in data.items()})
+import heapq
+seen=(ids==0)&wall; cost=np.where(seen&mort,1.,np.where(seen,7.,60.)); ro=np.hypot(xx-192,yy-66); rimo=((abs(ro-61)<1.2)&(yy<=66))|((abs(abs(xx-192)-61)<1.2)&(yy>66)&(yy<B)); cost[rimo]=1.2; cost[(ids>0)&~rimo&wall]=40; cost[yy>=B]=99; cost[inn]=99; cost[(xx<30)|(xx>353)]=99
+def way(a,b):
+    D={a:0};F={};Q=[(0,a)]
+    while Q:
+        d,c=heapq.heappop(Q)
+        if c==b: break
+        if d>D[c]: continue
+        for dx_,dy_ in((1,0),(-1,0),(0,1),(0,-1)):
+            n=(c[0]+dx_,c[1]+dy_)
+            if 0<=n[0]<W and 0<=n[1]<B and d+cost[n[1],n[0]]<D.get(n,1e9): D[n]=d+cost[n[1],n[0]]; F[n]=c; heapq.heappush(Q,(D[n],n))
+    p=[b]
+    while p[-1]!=a: p.append(F[p[-1]])
+    return [int(y*W+x) for x,y in p[::-1]]
+starts=((131,121),(91,121),(253,121),(303,119)); ends=((118,97),(266,97),(192,5),(306,62),(62,48),(80,12),(330,12),(131,66),(253,66))
+ways=[[way(a,b) for b in ends] for a in starts]
+st=np.zeros((H,W,3),'uint8'); use=np.where(ids==0,sid,0); use[inn&(ids==0)]=sid[inn&(ids==0)]; st[...,0]=use%256; st[...,1]=use//256; st[...,2]=front*255
+print('stones',use.max(),'ways',sum(len(w) for a in ways for w in a))
+vw=Image.fromarray((np.clip(L0[0]+.5*(L0[1]+L0[2]),0,1)**.6*255).astype('uint8')); vp=np.array(vw)
+for a in ways:
+    for w in a:
+        for i_ in w: vp[i_//W,i_%W]=(255,120,40)
+Image.fromarray(vp).resize((W*4,H*4),0).save('ways.png')
+data=dict(stones=raw(st),crack=png(L0[4]),ways=ways,beast=png(np.concatenate(beast,0)*1.0),beastMask=raw(bmask),candle=png(L0[3]),cracks=raw(crk),**json.load(open('wall.json')),w=W,h=H,top=TOP,base=png(L0[0]),torch=[png(L0[1]),png(L0[2])],stone=png(alb*vg),flags=raw(flags),bell=png(sheet),bellMask=raw(bf),box=[X0,Y0,X1-X0,Y1-Y0],runes=[[float(a),float(b)] for a,b,_ in RP],glyphs=G_,palette=C.tolist())
+json.dump(data,open('layers3.json','w')); print({k:len(json.dumps(v)) for k,v in data.items()})

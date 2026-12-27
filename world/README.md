@@ -29,21 +29,20 @@ The controls come from every plugin with this in it. The rest is the capsule's o
 
 ## What plays what in the dungeon
 
+Nothing is laid over the room: the light is in its stones, cables and fires. Things answer when something changes, and get used to it if it goes on.
+
 | In the picture | Played by |
 |---|---|
-| Bell | Strike, by hand or from the grid |
-| Horned one | Strikes wake him, then stand him up, then bring him out. Left alone he goes back to sleep |
+| Stones | Each has a note of its own. The floor is the bass, row by row and left to right, and the walls go up to the highest. Only the strongest few at any moment light up. Space is how long they hold it, Sift is what they can't hear |
+| Cables | One for each of the grid's columns. They shake with the wave in the tube, the one to the crack most, by Strain |
+| Signals in the mortar | The grid. Each time a column moves far enough it sends one along each row it is turned up in, down its cable and through the wall to what it moves, in the source's colour |
+| Bell | Strike, by hand or from the grid. It sends a ring of light out over the stones |
+| Horned one | Strikes wake him, then stand him up, then bring him out. Left alone he goes back to sleep. He looks where you Listen |
 | Cracked wall | Strain, while the tube rings hard. Crack after crack, until it falls. It stays down until the page is loaded again |
-| The wave across the room | The wave in the tube. Length is how wide, Strain heats it from blue to amber to red, the Tube fader is how bright, Ends puts walls on it |
-| Blue wisp | Listen |
-| Torches | The beating. Fold turns them violet and splits the flame, the Tones fader is their size |
-| Runes | Memory. Hold down makes them tremble |
-| Circle on the floor | Shines when Pitch is in step with the tube. The orange light is Pitch, the blue one Interval |
-| Fireflies | The overtones, low on the left. Sift drops them to the floor |
-| Mist | Space is how much, Room its colour and the room's, Drift the wind |
+| Torches | The beating. Fold turns them violet, the Tones fader is their size |
+| Runes | Memory. Bright only while the grid uses it. Gold when a step is rewritten. Hold down makes them tremble |
+| Circle on the floor | Chimes when Pitch comes into step with the tube. Moving Pitch or Interval lights part of it |
 | Candles | Ring is how tall. Damp snuffs them |
 | Skull | A voice coming in |
 | Desk: eye, needle, bars | Drift, output level, the four columns and Coupling |
-| Cables | The four columns |
-| Streams of light | The grid: from each source to what it moves, in the source's colour |
-| How light it all is | Output level |
+| How light it all is | Output level, tinted a little by Room |
