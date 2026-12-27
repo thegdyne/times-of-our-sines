@@ -247,6 +247,11 @@
   .gate-lamp i { width: 28px; height: 28px; border-radius: 50%; background: #3a1d10; box-shadow: 0 0 0 3px #0d0b08, 0 0 0 5px #6b5c42; }
   .gate-lamp.shining i { background: #ff8a2e; box-shadow: 0 0 0 3px #0d0b08, 0 0 0 5px #6b5c42, 0 0 16px 5px rgba(255,130,40,0.75); }
   .choosing-source [data-source] { outline: 4px solid #ffb53a; outline-offset: 2px; cursor: crosshair; }
+  /* While patching, amber is what can be picked and green is what it is patched to now. The green is a box round the whole control as
+     well as another colour, so it doesn't rely on telling the two apart. */
+  .panel .is-now { outline: 5px solid #35e06f !important; outline-offset: 4px; border-radius: 8px; box-shadow: 0 0 26px 8px rgba(40,230,110,0.55); }
+  .panel [data-target].is-now .v-face:has(.v-moves), .panel [data-target].is-now .fader-track, .panel [data-target].is-now .glows, .panel [data-target].is-now.glows { box-shadow: 0 0 0 3px #35e06f, 0 0 14px 4px rgba(40,230,110,0.8) !important; }
+  .panel.choosing-source .pane.is-now { outline-offset: 2px; border-radius: 0; }
   /* What can be picked is never greyed out while it is being patched. */
   .panel.patching .idle-ctrl { opacity: 1; transition: none; }
   .controls.levels { gap: 0; width: 192px; }
@@ -520,6 +525,8 @@ document.querySelectorAll(".pane").forEach(pane => Vintage.screws(pane, { size: 
 // From the controller: the row's encoder pushed, then the control moved. A column's encoder steps through the sources.
 const rowNames = [...document.querySelectorAll("#web .v-out .v-name")], colNames = [...document.querySelectorAll("#web .v-in .v-name")], feet = [...document.querySelectorAll("#web .v-foot")], panel = document.getElementById("panel");
 let playing = false;
+// Marks what a row or a column is patched to now, in green, while it waits for something else to be picked.
+const mark = els => { document.querySelectorAll(".is-now").forEach(el => el.classList.remove("is-now")); els.forEach(el => el.classList.add("is-now")); };
 const patchedTo = row => targets[c[`row${row + 1}_target`].getScaledValue()];
 const follows = col => sources[c[`col${col + 1}_source`].getScaledValue()];
 let choosing = -1;            // the column waiting for a source
@@ -564,12 +571,14 @@ function choose(col) {
   choosing = col;
   colNames.forEach((el, i) => el.classList.toggle("on", i === col));
   panel.classList.toggle("choosing-source", col >= 0);
+  mark(col >= 0 ? [...document.querySelectorAll(`[data-source="${follows(col)[0]}"]`)] : []);
   if (!playing) drawScreen(null);
 }
 function patch(row) {
   if (row >= 0) choose(-1);
   patching = row;
   panel.classList.toggle("patching", row >= 0);
+  mark(row >= 0 ? [moving[patchedTo(row)[0]].el] : []);
   rowNames.forEach((el, i) => el.classList.toggle("on", i === row));
   for (const [id] of targets) settled[id] = c[id].getNormalisedValue();
   if (!playing) drawScreen(null);
@@ -712,7 +721,7 @@ const amber = "#ffb53a", pale = "#f2ebd9", dim = "rgba(242,235,217,0.62)", cyan 
 function drawScreen(t) {
   const g = screen, W = 1740, H = g.canvas.height;
   g.fillStyle = "#11120e"; g.fillRect(0, 0, W, H);
-  const asking = patching >= 0 ? `Row ${patching + 1}: now click what it should move` : choosing >= 0 ? `Column ${choosing + 1}: now click the display, or the panel, it should follow` : "", recent = asking || performance.now() - saidAt < 2200;
+  const asking = patching >= 0 ? `Row ${patching + 1} moves ${patchedTo(patching)[1]} ${c[patchedTo(patching)[0]].name}, in green. Click what it should move` : choosing >= 0 ? `Column ${choosing + 1} follows ${follows(choosing)[1]} ${follows(choosing)[2]}, in green. Click what it should follow` : "", recent = asking || performance.now() - saidAt < 2200;
   if (!t) {
     print(g, "Press Test voice at the top to switch it on. Stop ends the voice and leaves the tones running", 40, 60, amber, 32);
     if (recent) print(g, asking || said, W - 40, 110, asking ? amber : pale, 32, "right");
@@ -748,7 +757,8 @@ function drawScreen(t) {
   if (used.includes("tube")) { g.fillStyle = red; g.beginPath(); g.arc(x0 + 20, mid - wall + 26, 8, 0, 7); g.fill(); }
   if (choosing >= 0) for (const id in homes) {
     const [left, right, top, bottom] = boxOf(id, H);
-    g.shadowColor = amber; g.shadowBlur = 18; g.strokeStyle = amber; g.lineWidth = 4;
+    const now = follows(choosing)[0] === id, colour = now ? "#35e06f" : amber;
+    g.shadowColor = colour; g.shadowBlur = now ? 30 : 18; g.strokeStyle = colour; g.lineWidth = now ? 9 : 4;
     g.beginPath(); g.roundRect(left - 14, top, right - left + 28, bottom - top, 10); g.stroke(); g.shadowBlur = 0;
   }
   // The tones, two turns of them, after Fold.
