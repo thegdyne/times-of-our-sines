@@ -507,16 +507,21 @@ const room = put("reverb", Vintage.slide(c.space, { width: 82 })).el, roomNames 
 room.dataset.param = "space";
 target("space", room, v => { const at = Math.round(v * (roomNames.length - 1)); roomNames.forEach((el, i) => el.classList.toggle("went", i === at && at !== c.space.getScaledValue())); }, room.querySelector(".v-face"));
 
-put("tonesHead", Lab.resets(c, [{ id: "tones_reset", knobs: ["pitch", "interval", "beat", "fold"] }]));
-put("stepsHead", Lab.resets(c, [{ id: "steps_reset", knobs: ["rate", "hold"] }]));
-put("tubeHead", Lab.resets(c, [{ id: "tube_reset", knobs: ["length", "place", "ring", "strain"] }]));
+// The library's Reset buttons only answer to a click. These answer to their CC as well.
+const resetsFor = list => {
+  for (const { id, knobs } of list) c[id].valueChangedEvent.addListener(() => { if (c[id].isOn()) knobs.forEach(knob => c[knob].reset()); });
+  return Lab.resets(c, list);
+};
+put("tonesHead", resetsFor([{ id: "tones_reset", knobs: ["pitch", "interval", "beat", "fold"] }]));
+put("stepsHead", resetsFor([{ id: "steps_reset", knobs: ["rate", "hold"] }]));
+put("tubeHead", resetsFor([{ id: "tube_reset", knobs: ["length", "place", "ring", "strain"] }]));
 const all = sends.flat().map(s => s.id), patches = [...rows.map((_, row) => `row${row + 1}_target`), ...cols.map((_, col) => `col${col + 1}_source`)];
-put("webHead", Lab.resets(c, [{ id: "web_reset", knobs: [...all, ...patches, "coupling"] }]));
+put("webHead", resetsFor([{ id: "web_reset", knobs: [...all, ...patches, "coupling"] }]));
 const multi = Lab.button(c.multi);
 multi.el.dataset.param = "multi";
 document.querySelector("#webHead .resets").prepend(multi.el);
-put("heardHead", Lab.resets(c, [{ id: "heard_reset", knobs: ["sift"] }]));
-put("delayHead", Lab.resets(c, [{ id: "delay_reset", knobs: ["delay_1", "delay_2", "delay_3", "delay_feedback", "delay_cross", "delay_grit"] }]));
+put("heardHead", resetsFor([{ id: "heard_reset", knobs: ["sift"] }]));
+put("delayHead", resetsFor([{ id: "delay_reset", knobs: ["delay_1", "delay_2", "delay_3", "delay_feedback", "delay_cross", "delay_grit"] }]));
 // The three movers.
 const slide = (row, id, part) => { put(row, part).el.dataset.param = id; };
 knob("lfo", "lfo_rate", 84, "bar");
@@ -561,9 +566,9 @@ empty.dataset.source = "none";
 empty.style.gridArea = `${rows.length + 1} / ${cols.length + 1}`;
 document.querySelector("#web .v-matrix").append(empty);
 target("none", empty, () => {}, hole);
-put("lfoHead", Lab.resets(c, [{ id: "lfo_reset", knobs: ["lfo_rate", "lfo_skew"] }]));
-put("envHead", Lab.resets(c, [{ id: "env_reset", knobs: ["env_rise", "env_fall", "env_curve"] }]));
-put("followHead", Lab.resets(c, [{ id: "follow_reset", knobs: ["follow_rise", "follow_fall", "gate_at"] }]));
+put("lfoHead", resetsFor([{ id: "lfo_reset", knobs: ["lfo_rate", "lfo_skew"] }]));
+put("envHead", resetsFor([{ id: "env_reset", knobs: ["env_rise", "env_fall", "env_curve"] }]));
+put("followHead", resetsFor([{ id: "follow_reset", knobs: ["follow_rise", "follow_fall", "gate_at"] }]));
 document.querySelectorAll(".pane").forEach(pane => Vintage.screws(pane, { size: 15 }));
 
 // ---- patching: press a row, then the control it should move, or a column, then the display it should follow.
@@ -825,7 +830,7 @@ function drawScreen(t) {
   const own = 343 / (2 * t.length), half = t.ends === 1 ? 0.5 : 0, mode = Math.max(1, Math.round(t.pitch / own + half)), note = own * (mode - half);
   const cents = 1200 * Math.log2(t.pitch / note), near = Math.abs(cents) < 12;
   print(g, `${t.pitch.toFixed(1)} Hz in ${t.length.toFixed(2)} m`, x0, 44, pale, 34);
-  print(g, asking || (recent ? said : near ? "In step: the tube is ringing with it" : `${Math.abs(cents).toFixed(0)} cents ${cents > 0 ? "above" : "below"} the tube's own nearest note, ${note.toFixed(1)} Hz`), x1, 44, asking ? amber : recent ? pale : near ? amber : dim, 34, "right");
+  print(g, asking || (recent ? said : !fed("tube_in") ? "Nothing is going into the tube" : near ? "In step: the tube is ringing with it" : `${Math.abs(cents).toFixed(0)} cents ${cents > 0 ? "above" : "below"} the tube's own nearest note, ${note.toFixed(1)} Hz`), x1, 44, asking ? amber : recent ? pale : near && fed("tube_in") ? amber : dim, 34, "right");
 
   // Each display's name, in orange when a column follows it, and a frame round them all while one is being chosen.
   const used = cols.map((_, col) => follows(col)[0]);
