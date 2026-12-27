@@ -239,6 +239,25 @@ public:
         send ("reading", shownReading);
     }
 
+    // For other programs, over OSC (engine/OscFeed.h), on its thread.
+    //   beating  the first two tones: 1 together, -1 cancelling
+    //   memory   steps taken (0 to 255, then round again), the eight bits as a number, then what they were 1 to 6 steps ago
+    //   strike   how many hits so far, how hard the last was (0 to 1), and how loud it still rings (1 is just hit)
+    //   sounding 1 while the host is running the sound, 0 when it has stopped
+    template <typename Out>
+    void feed (Out&& out)
+    {
+        const auto one = [] (const std::atomic<float>& v) { return v.load (std::memory_order_relaxed); };
+        const auto story = fedMemory.load (std::memory_order_relaxed);
+        std::array<float, 8> memory { static_cast<float> (story >> 56) };
+        for (std::size_t i = 0; i < 7; ++i)
+            memory[i + 1] = static_cast<float> ((story >> (8 * i)) & 255u);
+        out ("sounding", std::array { fedLately.exchange (0.0f, std::memory_order_relaxed) });
+        out ("beating", std::array { one (fedBeating) });
+        out ("memory", memory);
+        out ("strike", std::array { one (fedStrikes), one (fedForce), one (fedRing) });
+    }
+
 private:
     template <std::size_t count>
     using Shown = std::array<std::atomic<float>, count>;
@@ -266,6 +285,12 @@ private:
                                                             static_cast<double> (sound->memoryNow()), sound->stepNow(), sound->loudness(), drift[0], drift[1],
                                                             static_cast<double> (loudIn), sound->sending()[fromBrightness] });
         loudIn = 0.0f;
+        fedBeating.store (static_cast<float> (sound->sending()[fromBeating]), std::memory_order_relaxed);
+        fedMemory.store (sound->memoryStory(), std::memory_order_relaxed);
+        fedForce.store (static_cast<float> (sound->strikeForce()), std::memory_order_relaxed);
+        fedRing.store (static_cast<float> (sound->strikeRings()), std::memory_order_relaxed);
+        fedStrikes.store (static_cast<float> (sound->strikes()), std::memory_order_relaxed);
+        fedLately.store (1.0f, std::memory_order_relaxed);
     }
 
     void press (const Settings& settings) noexcept
@@ -314,5 +339,7 @@ private:
     Shown<targetCount> shownPlaces {};
     Shown<columnCount> shownTurned {};
     Shown<readings> shownReading {};
+    std::atomic<float> fedBeating { 0.0f }, fedForce { 0.0f }, fedRing { 0.0f }, fedStrikes { 0.0f }, fedLately { 0.0f };
+    std::atomic<std::uint64_t> fedMemory { 0 };
 };
 }

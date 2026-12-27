@@ -4,6 +4,7 @@
 #include "engine/DebugLog.h"
 #include "engine/DryDelay.h"
 #include "engine/MidiLearn.h"
+#include "engine/OscFeed.h"
 #include <juce_audio_processors/juce_audio_processors.h>
 
 class PluginProcessor : public juce::AudioProcessor,
@@ -97,6 +98,7 @@ private:
     capsule::Capsule dsp;
     engine::DryDelay dry;
     engine::MidiLearn learn;
+    std::unique_ptr<engine::OscFeed> oscFeed;   // after what it reads, so it stops first
 #ifdef PLUGIN_DEBUG_LOG
     std::unique_ptr<engine::DebugLog> debugLog;   // last, so it goes before what it reads
 #endif

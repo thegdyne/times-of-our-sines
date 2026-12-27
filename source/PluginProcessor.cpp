@@ -184,6 +184,8 @@ namespace
 //   void takeMoves (out)                         calls out (parameter, value) after each process, for
 //                                                  controls the capsule moves itself
 //   void live (out)                                calls out (name, span of floats) for its page
+//   void feed (out)                                calls out (name, span of floats) for other programs, over OSC
+//                                                  (engine/OscFeed.h), on that thread: read only atomics
 //   void saveData (std::vector<std::uint8_t>&) const   its own data, saved with the project after the
 //                                                  parameters (engine/StateData.h): on the message thread
 //   void loadData (std::span<const std::uint8_t>)  given that back when a project opens (empty if it
@@ -211,6 +213,8 @@ template <typename C>
 concept MovesControls = requires (C& c) { c.takeMoves ([] (const auto&, float) {}); };
 template <typename C>
 concept ShowsLive = requires (C& c) { c.live ([] (const char*, std::span<const float>) {}); };
+template <typename C>
+concept Feeds = requires (C& c) { c.feed ([] (const char*, std::span<const float>) {}); };
 template <typename C>
 concept KeepsData = requires (C& c, const C& k, std::vector<std::uint8_t>& out) {
     k.saveData (out);
@@ -374,6 +378,15 @@ void collectLive (C& c, PluginProcessor::LiveValues& values)
         juce::ignoreUnused (c, values);
 }
 
+template <typename C>
+void collectFeed (C& c, const engine::OscFeed::Out& out)
+{
+    if constexpr (Feeds<C>)
+        c.feed (out);
+    else
+        juce::ignoreUnused (c, out);
+}
+
 #ifdef PLUGIN_DEBUG_LOG
 template <typename C>
 concept Debugs = requires (C& c) { c.debug ([] (const char*, auto) {}); };
@@ -418,6 +431,7 @@ PluginProcessor::PluginProcessor()
         },
         [this] { return debugReadings (dsp); });
 #endif
+    oscFeed = std::make_unique<engine::OscFeed> (*this, [this] (const engine::OscFeed::Out& out) { collectFeed (dsp, out); });
     startTimer (10);
 }
 

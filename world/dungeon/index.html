@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Dungeon</title>
+<link rel="icon" href="data:,">
+<style>
+  html, body { margin: 0; height: 100%; background: #05060d; overflow: hidden; }
+  body { display: grid; place-items: center; }
+  #dungeon { image-rendering: pixelated; display: block; }
+  #dungeonSays { position: fixed; left: 0; right: 0; bottom: 7%; text-align: center; color: #f2ebd9; font: 600 22px/1.4 sans-serif; text-shadow: 0 2px 6px #000, 0 0 12px #000; pointer-events: none; }
+</style>
+</head>
+<body>
+<canvas id="dungeon"></canvas>
+<div id="dungeonSays"></div>
+<script type="module">
+  import { dungeon } from "./dungeon.js";
+  import { listen } from "/feed.js";
+  const room = dungeon(await (await fetch("layers.json")).json());
+  listen("sine-of-our-times", room);
+</script>
+</body>
+</html>

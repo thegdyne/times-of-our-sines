@@ -222,6 +222,13 @@ public:
     double placeNow() const noexcept { return place; }
     int memoryNow() const noexcept { return static_cast<int> (memory); }
     double stepNow() const noexcept { return stepShown; }
+    // For the feed (Capsule.h): counted and kept here, and used by nothing that is heard.
+    // The memory, what it was for the six steps before (the newest lowest), and on top how many steps it has taken, to 255.
+    std::uint64_t memoryStory() const noexcept { return (static_cast<std::uint64_t> (stepsTaken & 255u) << 56) | (memoryBefore << 8) | memory; }
+    int strikes() const noexcept { return strikesTaken; }
+    double strikeForce() const noexcept { return lastForce; }
+    // How loud that strike alone still is: the voice rings the bell as well.
+    double strikeRings() const noexcept { return strikeRing; }
 
 private:
     static constexpr double pi = std::numbers::pi, twoPi = 2.0 * std::numbers::pi, soundSpeed = 343.0;
@@ -282,6 +289,8 @@ private:
     {
         const auto here = std::abs (rightLine[(at - 1) & lineMask]) * 977.3 + (phase3 + 3.0 * phase1) * 1.618, dice = here - std::floor (here);
         const auto last = (memory >> 7) & 1u, flip = dice < 0.5 * (1.0 - hold) * (1.0 - hold) ? 1u : 0u;
+        memoryBefore = ((memoryBefore << 8) | memory) & 0xffffffffffffu;
+        ++stepsTaken;
         memory = ((memory << 1) | (last ^ flip)) & 255u;
         if (hold < 1.0 && (memory == 0u || memory == 255u))
             memory ^= 1u;
@@ -454,6 +463,8 @@ private:
         if (blown > 0.0)
         {
             blowForce = blown;
+            ++strikesTaken;
+            lastForce = strikeRing = blown;
             blowAt = 0;
             blowLong = std::max (1, static_cast<int> (std::lround (Bell::contact * (1.35 - 0.5 * blown) * rate / 1000.0)));
             bellBend = Bell::bend * blown;
@@ -470,6 +481,8 @@ private:
             const auto f = lowest * Bell::ratios[k] * (1.0 + bellBend);
             // Higher partials die sooner, as they do in anything solid.
             const auto lasts = now[toRing] * std::pow (1.0 + f / 400.0, -2.0 * Bell::fall) * (1.0 - now[toDamp]) + 0.06;
+            if (k == 1)
+                strikeRing *= std::pow (10.0, -3.0 * seconds / lasts);
             const auto keep = f < 9000.0 ? std::pow (10.0, -3.0 / (lasts * rate)) : 0.0;
             for (std::size_t p = 0; p < 2; ++p)
             {
@@ -861,6 +874,10 @@ private:
     bool knowsMiddle = false, ready = true;
     double turnedAt = 0.0, flash = 0.0, beatWas = 0.0, turn = 0.0, step = 0.4, stepShown = 0.4;
     unsigned memory = 0b10110100u;
+    std::uint64_t memoryBefore = 0;
+    unsigned stepsTaken = 0;
+    int strikesTaken = 0;
+    double lastForce = 0.0, strikeRing = 0.0;
 
     // Sift, and the room after it.
     Line inLeft, inRight, outLeft, outRight, re, im, window, cosine, sine, gain;
