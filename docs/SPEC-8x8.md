@@ -58,7 +58,7 @@ Agreed with Gareth, 27 December 2026, as he patches his matrix mixer. In the ske
   the Tube, the Delay and the Reverb, and each comes back in as a column. So any of them can feed itself, or another.
 - **Sources:** Input, Tones, Tube, Delay, Reverb (sounds), then LFO, Envelope, Drift, Memory, Follower, Gate (movement), and Nothing.
 - **Targets:** Output, Tube, Delay, Reverb, Follower (places for a sound), then every dial, and Nothing.
-- **It opens on** Input, Tones, Tube, Delay, Reverb, LFO, Envelope, Drift, and Output, Tube, Delay, Reverb, Follower, Pitch, Fold, Length.
+- **It opens on, and Reset goes back to,** Input into Output at noon, with every other row and column on Nothing and every other knob down.
 - **A sound into a place for one passes through.** 1.5 times the knob squared, so about 80% is as loud as it came.
 - **Anything into a dial moves it,** as far as Coupling lets it. A sound does too, roughly: for smooth movement it goes into the
   follower. Coupling does nothing to the sounds passing through.
