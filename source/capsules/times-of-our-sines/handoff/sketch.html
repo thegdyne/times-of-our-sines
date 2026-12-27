@@ -214,7 +214,6 @@
   .aiming .att:not(.used) { box-shadow: 0 0 0 1px #17140f, 0 0 0 3px #ffb53a; }
   .aiming .att.mine { box-shadow: 0 0 0 1px #17140f, 0 0 0 4px #35e06f, 0 0 7px 4px rgba(40,230,110,0.55); } .aiming .att.mine::after { opacity: 0; }
   .jack[data-source] .glows.owned, .gate-lamp i.owned { box-shadow: 0 0 0 1px #17140f, 0 0 0 4px var(--whose); }
-  #web .v-out .v-name.long-name { white-space: nowrap; letter-spacing: -0.035em; padding-left: 5px; padding-right: 0; } #web .v-out .v-name.long-name i { margin-right: 3px; }
   .patch-slots { display: flex; align-items: center; gap: 7px; margin: 0 18px 0 auto; font: 600 19.2px/21px "Barlow Semi Condensed", sans-serif; } .patch-slots .pill-btn { width: 42px; height: 29px; font-size: 19.2px; position: relative; overflow: hidden; }
   .patch-slots .pill-btn::before { content: ""; position: absolute; inset: 0; background: rgba(255,181,58,0.75); transform: scaleX(0); transform-origin: left; } .patch-slots .is-saving::before { transform: scaleX(1); transition: transform 0.9s linear; }
   .patch-slots .is-loaded { background: var(--lit); color: #2a1605; text-shadow: none; box-shadow: var(--glow); }
@@ -324,7 +323,7 @@
     </div>
     <div class="side">
       <section class="pane cream" data-source="tones"><div class="head" id="tonesHead"><h2>Tones</h2><div class="jacks" id="tonesJacks"></div></div><canvas class="peek" id="tonesPeek"></canvas><div class="pane-row" id="tones"></div></section>
-      <section class="pane metal" data-source="tube"><div class="head" id="tubeHead"><h2>Listening Tube</h2><div class="jacks" id="tubeJacks"></div></div><div class="pane-row" id="tube"></div></section>
+      <section class="pane metal" data-source="tube"><div class="head" id="tubeHead"><h2>Pipe</h2><div class="jacks" id="tubeJacks"></div></div><div class="pane-row" id="tube"></div></section>
       <section class="pane brown" data-source="delay"><div class="head" id="delayHead"><h2>Delay</h2><div class="jacks" id="delayJacks"></div></div><div class="pane-row" id="delay"></div></section>
       <section class="pane dark" data-source="reverb"><div class="head" id="reverbHead"><h2>Reverb</h2><div class="jacks" id="reverbJacks"></div></div><div class="pane-row" id="reverb"></div></section>
       <div class="hot">
@@ -359,7 +358,7 @@ if (libraryMissing()) document.body.insertAdjacentHTML("afterbegin", `<div style
 // id, section, what of it, and that said in full.
 const sources = [["input", "Input", "dry", "The sound coming in: a test sound, a file or the microphone here, the track in the plugin"],
   ["tones", "Tones", "out", "The three tones, after Fold"],
-  ["tube", "Listening Tube", "out", "What the listening tube makes of whatever is sent into it: a hollow pipe that rings, with a microphone in it"],
+  ["tube", "Pipe", "out", "What the pipe makes of whatever is sent into it: a hollow thing that rings, with a microphone in it"],
   ["delay", "Delay", "out", "The repeats, without the sound that went in"],
   ["reverb", "Reverb", "out", "The room, without the sound that went in"],
   ["heat", "Heat", "out", "What comes in, driven and broken"],
@@ -373,9 +372,9 @@ const sources = [["input", "Input", "dry", "The sound coming in: a test sound, a
 // It opens on Gareth's own start, and Reset goes back to it: the input to the output at noon, and everything else unplugged and down.
 const cols = ["input", ...Array(7).fill("none")];   // what the eight start on
 // What a row can go into. The first six are places a sound can go, the rest are dials. In the sound's order: see TARGETS there.
-const targets = [["output_in", "Output"], ["tube_in", "Listening Tube"], ["delay_in", "Delay"], ["reverb_in", "Reverb"], ["follow_in", "Follower"], ["heat_in", "Heat"],
-  ["pitch", "Tones"], ["interval", "Tones"], ["beat", "Tones"], ["fold", "Tones"], ["length", "Listening Tube"], ["place", "Listening Tube"], ["ring", "Listening Tube"], ["strain", "Listening Tube"],
-  ["rate", "Memory"], ["hold", "Memory"], ["sift", "Output"], ["coupling", "Grid"], ["space", "Reverb"], ["rev_size", "Reverb"], ["rev_decay", "Reverb"], ["rev_bright", "Reverb"], ["strike", "Listening Tube"], ["damp", "Listening Tube"],
+const targets = [["output_in", "Output"], ["tube_in", "Pipe"], ["delay_in", "Delay"], ["reverb_in", "Reverb"], ["follow_in", "Follower"], ["heat_in", "Heat"],
+  ["pitch", "Tones"], ["interval", "Tones"], ["beat", "Tones"], ["fold", "Tones"], ["length", "Pipe"], ["place", "Pipe"], ["ring", "Pipe"], ["strain", "Pipe"],
+  ["rate", "Memory"], ["hold", "Memory"], ["sift", "Output"], ["coupling", "Grid"], ["space", "Reverb"], ["rev_size", "Reverb"], ["rev_decay", "Reverb"], ["rev_bright", "Reverb"], ["strike", "Pipe"], ["damp", "Pipe"],
   ["lfo_rate", "LFO"], ["env_rise", "Envelope"], ["env_fall", "Envelope"],
   ["delay_1", "Delay"], ["delay_2", "Delay"], ["delay_3", "Delay"], ["delay_feedback", "Delay"], ["delay_cross", "Delay"], ["delay_grit", "Delay"], ["drift_speed", "Drift"], ["heat_drive", "Heat"], ["heat_break", "Heat"], ["none", "Nothing"]];
 const rows = ["output_in", ...Array(7).fill("none")];   // what the eight start on
@@ -394,20 +393,20 @@ const crossings = cols.flatMap((_, col) => rows.map((_, row) => `col${col + 1}_r
 
 const c = Lab.controls([
   { id: "input_level", name: "Input", min: -24, max: 12, def: 0, unit: "dB", cc: 43 },
-  { id: "input_mute",  name: "Mute",  kind: "toggle", cc: 86, help: "Shuts the input off. The tones and the listening tube carry on" },
+  { id: "input_mute",  name: "Mute",  kind: "toggle", cc: 86, help: "Shuts the input off. The tones and the pipe carry on" },
 
-  { id: "pitch",    name: "Pitch",    min: 32, max: 440, def: 82.4, unit: "Hz", cc: 21, skew: 0.3, help: "The first tone, and the note nearest to it. A MIDI keyboard plays it, and it stays on the last note played. The listening tube only rings loudly when this lands near one of its own notes" },
+  { id: "pitch",    name: "Pitch",    min: 32, max: 440, def: 82.4, unit: "Hz", cc: 21, skew: 0.3, help: "The first tone, and the note nearest to it. A MIDI keyboard plays it, and it stays on the last note played. The pipe only rings loudly when this lands near one of its own notes" },
   { id: "interval", name: "Interval", min: 1, max: 4, def: 1.5, unit: "x", cc: 22, skew: 0.6, help: "The third tone, as a multiple of Pitch. 1.5 is a fifth, 2 an octave" },
   { id: "beat",     name: "Beat",     min: 0.02, max: 18, def: 0.55, unit: "Hz", cc: 23, skew: 0.3, help: "How far the second tone is from the first. They swell against each other this many times a second" },
   { id: "fold",     name: "Fold",     min: 0, max: 1, def: 0, unit: "%", cc: 45, help: "Folds the tops of the tones back down on themselves, then back up again, up to four times. You see it at the bottom left of the screen, and it is in everything the tones are sent to" },
 
-  { id: "length",   name: "Length",   min: 0.3, max: 8.5, def: 4.16, unit: "m", cc: 24, skew: 0.45, help: "How long the listening tube is, in metres. Longer rings lower" },
-  { id: "place",    name: "Listen",    min: 0.02, max: 0.98, def: 0.21, unit: "%", cc: 25, help: "Where along the listening tube the microphone is: the blue line on the screen, which you can drag as well. Each place hears different overtones" },
-  { id: "ring",     name: "Ring",     min: 0.1, max: 30, def: 4, unit: "s", cc: 26, skew: 0.35, help: "How long the listening tube goes on ringing" },
-  { id: "strain",   name: "Strain",   min: 0, max: 1, def: 0.3, unit: "%", cc: 27, help: "How far the wave bends and folds inside the listening tube, more the louder it rings. Past 70% the tube feeds itself" },
+  { id: "length",   name: "Length",   min: 0.3, max: 8.5, def: 4.16, unit: "m", cc: 24, skew: 0.45, help: "How long the pipe is, in metres. Longer rings lower" },
+  { id: "place",    name: "Listen",    min: 0.02, max: 0.98, def: 0.21, unit: "%", cc: 25, help: "Where along the pipe the microphone is: the blue line on the screen, which you can drag as well. Each place hears different overtones" },
+  { id: "ring",     name: "Ring",     min: 0.1, max: 30, def: 4, unit: "s", cc: 26, skew: 0.35, help: "How long the pipe goes on ringing" },
+  { id: "strain",   name: "Strain",   min: 0, max: 1, def: 0.3, unit: "%", cc: 27, help: "How far the wave bends and folds inside the pipe, more the louder it rings. Past 70% the pipe feeds itself" },
   { id: "ends",     name: "Ends",     labels: ["Open", "Half", "Shut"], cc: 81, help: "Open and Shut ring at every overtone, heard from different places. Half, one end shut, rings an octave lower with only the odd ones" },
-  { id: "strike",   name: "Strike",   kind: "trigger", cc: 82, help: "Hits the listening tube like a bell, and what is in the tube gives way to it. Length and Ends tune it, Ring is how long it lasts, Beat makes it swell and Damp chokes it" },
-  { id: "damp",     name: "Damp",     kind: "trigger", cc: 83, help: "A hand on the listening tube, for as long as it is held. It chokes a strike too" },
+  { id: "strike",   name: "Strike",   kind: "trigger", cc: 82, help: "Hits the pipe like a bell, and what is in the pipe gives way to it. Length and Ends tune it, Ring is how long it lasts, Beat makes it swell and Damp chokes it" },
+  { id: "damp",     name: "Damp",     kind: "trigger", cc: 83, help: "A hand on the pipe, for as long as it is held. It chokes a strike too" },
 
   { id: "rate",     name: "Rate",     min: 0.1, max: 12, def: 1.5, unit: "Hz", cc: 41, skew: 0.4, help: "Steps a second, when Step by is on Rate" },
   { id: "hold",     name: "Hold",     min: 0, max: 1, def: 0.8, unit: "%", cc: 42, help: "The memory is a loop of eight steps, for a column of the matrix to follow. Fully up, the same loop repeats for ever. Turn it down and new steps get written over the old ones" },
@@ -442,8 +441,8 @@ const c = Lab.controls([
 
   { id: "tones_reset", name: "Reset", kind: "trigger", cc: 101, help: "Puts Pitch, Interval, Beat and Fold back where they start" },
   { id: "steps_reset", name: "Reset", kind: "trigger", cc: 102, help: "Puts Rate and Hold back where they start" },
-  { id: "tube_reset",  name: "Reset", kind: "trigger", cc: 103, help: "Puts the listening tube's dials back where they start" },
-  ...[["a drone, wandering"], ["the input through the listening tube, the delay and the reverb"], ["the input into a delay and a reverb that feed each other"], ["a drone that pulses and echoes"]].map(([what], i) => ({ id: `patch_${i + 1}`, name: `Patch ${i + 1}`, kind: "trigger",
+  { id: "tube_reset",  name: "Reset", kind: "trigger", cc: 103, help: "Puts the pipe's dials back where they start" },
+  ...[["a drone, wandering"], ["the input through the pipe, the delay and the reverb"], ["the input into a delay and a reverb that feed each other"], ["a drone that pulses and echoes"]].map(([what], i) => ({ id: `patch_${i + 1}`, name: `Patch ${i + 1}`, kind: "trigger",
     help: `Click to load it, hold for a second to save over it. It keeps the whole matrix, every small knob and Coupling, and leaves the dials alone. It starts as ${what}` })),
   { id: "multi", name: "Multi", kind: "toggle", help: "For plugging several rows, or several columns, into one thing at once. While it is lit, press each name you want: they stay lit, and a second press takes one off. Then click what they should all have, or Nothing. Holding Shift as you press the names does the same" },
   { id: "web_reset",   name: "Reset", kind: "trigger", cc: 104, help: "Clears the matrix to start a new patch: the input goes to the output at noon, and every other row and column is unplugged with its knobs down. Nothing moves anything, and Coupling goes back to All" },
@@ -587,8 +586,8 @@ for (const id of ["heat_drive", "heat_break"]) pot("heat", id, 58);
 pot("heard", "sift", 54);
 const meter = put("heard", Vintage.meter({ size: 74, help: "How loud the whole thing is. Around 0 is a good level. Well into the red it is too hot: turn Volume down" }));
 put("heard", Vintage.knob(c.volume, { size: 72, kind: "amp" })).el.dataset.param = "volume";
-const surface = { Tones: "#d0ae6c", "Listening Tube": "#b4b6b8", ...Object.fromEntries(movers.slice(1).map(([, name, colour]) => [name, colour])), Input: "#7a4a28", Output: "#2c271f", Grid: "#d9d1bf", Delay: "#a8543c", Reverb: "#5c6f8a", Heat: "#d8c23a", Nothing: "transparent" };
-const call = (el, section, what, help) => { const long = section === "Listening Tube"; el.classList.toggle("long-name", long); el.innerHTML = `<i style="background:${surface[section]}"></i>${long ? "Listening" : section}<small>${long ? "tube " + what.toLowerCase() : what}</small>`; el.title = help; };
+const surface = { Tones: "#d0ae6c", "Pipe": "#b4b6b8", ...Object.fromEntries(movers.slice(1).map(([, name, colour]) => [name, colour])), Input: "#7a4a28", Output: "#2c271f", Grid: "#d9d1bf", Delay: "#a8543c", Reverb: "#5c6f8a", Heat: "#d8c23a", Nothing: "transparent" };
+const call = (el, section, what, help) => { el.innerHTML = `<i style="background:${surface[section]}"></i>${section}<small>${what}</small>`; el.title = help; };
 Lab.crossfader(document.getElementById("coupling"), c.coupling);
 const wentBar = Object.assign(document.createElement("div"), { className: "went-bar" });
 document.querySelector("#coupling .xfader-track").append(wentBar);
@@ -645,7 +644,7 @@ const jack = (id, name, title, { into, from }) => {
 };
 const TO = "To send something here, press the name of a row in the matrix, at its right, then this", OUT = "To use it, press the name of a column in the matrix, at its foot, then this";
 jack("tones", "Out", "The three tones. " + OUT, { from: "tones" });
-for (const [id, name] of [["tube", "listening tube"], ["delay", "delay"], ["reverb", "reverb"], ["heat", "heat"]]) {
+for (const [id, name] of [["tube", "pipe"], ["delay", "delay"], ["reverb", "reverb"], ["heat", "heat"]]) {
   jack(id, "In", `Into the ${name}. ${TO}`, { into: id + "_in" });
   jack(id, "Out", `What comes back from the ${name}. It is heard once its column is turned up on the Output row. ${OUT}`, { from: id });
 }
@@ -956,8 +955,8 @@ function unused(id) {
   const part = partOf[id];
   if (!part) return "";
   if (part === "tones") return cols.some((_, col) => follows(col)[0] === "tones" && rows.some((_, row) => kindOf(col, row) !== "none" && sends[col][row].getScaledValue() > 0.005)) ? "" : "The tones are sent nowhere";
-  if (!fed(part + "_in")) return `Nothing is going into the ${part === "tube" ? "listening tube" : part}`;
-  return cols.some((_, col) => follows(col)[0] === part && rows.some((_, row) => kindOf(col, row) !== "none" && patchedTo(row)[0] !== part + "_in" && sends[col][row].getScaledValue() > 0.005)) ? "" : `The ${part === "tube" ? "listening tube" : part} is sent nowhere, so it isn't heard`;
+  if (!fed(part + "_in")) return `Nothing is going into the ${part === "tube" ? "pipe" : part}`;
+  return cols.some((_, col) => follows(col)[0] === part && rows.some((_, row) => kindOf(col, row) !== "none" && patchedTo(row)[0] !== part + "_in" && sends[col][row].getScaledValue() > 0.005)) ? "" : `The ${part === "tube" ? "pipe" : part} is sent nowhere, so it isn't heard`;
 }
 const still = () => c.coupling.getScaledValue() < 0.005 ? "Coupling is at 0, so nothing in blue moves anything. Slide it to the right" : "";
 const idle = (col, row) => deaf(col) ? isSound(col) ? "Nothing is coming in" : "Nothing is going into the follower" : kindOf(col, row) === "moves" ? still() : "";
@@ -979,10 +978,10 @@ const tip = Object.assign(document.createElement("div"), { className: "tip" });
 document.body.append(tip);
 let tipFor = null, tipTimer = 0;
 // The displays on the screen, each the home of a source: where it is, in the canvas's own dots, and what it shows.
-const homes = { tube: [60, 1300, 0, 0, "Listening Tube", "A hollow pipe that rings, with a microphone in it. This is the wave in the tube, as it is now (the line) and how far it has been swinging at each place (the shaded part). Where it pinches in, the air stands still"],
+const homes = { tube: [60, 1300, 0, 0, "Pipe", "A hollow thing that rings, with a microphone in it. This is the wave in the pipe, as it is now (the line) and how far it has been swinging at each place (the shaded part). Where it pinches in, the air stands still"],
   overtones: [60, 840, 1, 0, "Overtones", "What you hear is made of, low on the left, high on the right. The ones Sift has dropped go dark"],
   input: [900, 1300, 1, 0, "Input", "How loud the sound coming in has been, for the last few seconds. It comes from the test buttons, a file or the microphone here, and from the track in the plugin"] };
-// Its box: the tube has the top, the rest a row along the bottom.
+// Its box: the pipe has the top, the rest a row along the bottom.
 function boxOf(id, H = document.getElementById("screen").height) {
   const [left, right, low] = homes[id], top = H - 256;
   return !low ? [left, right, 58, H - 270] : [left, right, top, H - 6];
@@ -991,7 +990,7 @@ function homeAt(e) {
   const el = document.getElementById("screen"), box = el.getBoundingClientRect(), x = (e.clientX - box.left) / box.width * el.width, y = (e.clientY - box.top) / box.height * el.height;
   return Object.keys(homes).find(id => { const [left, right, top, bottom] = boxOf(id); return x >= left - 14 && x <= right + 14 && y >= top - 4 && y <= bottom + 4; });
 }
-const screenParts = (x, y, e) => { const on = homeAt(e); return on === "tube" && Math.abs(x - (0.0441 + 0.9118 * c.place.getScaledValue())) < 0.02 ? ["Listen", "The microphone. Drag it along the listening tube, or turn the Listen dial. Each place hears different overtones"] : on ? homes[on].slice(4) : ["", ""]; };
+const screenParts = (x, y, e) => { const on = homeAt(e); return on === "tube" && Math.abs(x - (0.0441 + 0.9118 * c.place.getScaledValue())) < 0.02 ? ["Listen", "The microphone. Drag it along the pipe, or turn the Listen dial. Each place hears different overtones"] : on ? homes[on].slice(4) : ["", ""]; };
 function showTip(el, e) {
   let name = "", value = "", text = "", more = "";
   const state = c[el.closest("[data-param]")?.dataset.param];
@@ -1024,7 +1023,7 @@ document.addEventListener("pointermove", e => {
 document.addEventListener("pointerdown", () => { clearTimeout(tipTimer); tip.classList.remove("on"); tipFor = null; }, true);
 document.addEventListener("pointerleave", () => { clearTimeout(tipTimer); tip.classList.remove("on"); tipFor = null; });
 
-// The microphone can be dragged along the tube on the screen.
+// The microphone can be dragged along the pipe on the screen.
 const glass = document.getElementById("screen");
 const along = e => { const box = glass.getBoundingClientRect(); return [(e.clientX - box.left) / box.width, (e.clientY - box.top) / box.height]; };
 const moveEar = e => c.place.setScaledValue(Math.max(0.02, Math.min(0.98, (along(e)[0] - 0.0441) / 0.9118)));
@@ -1050,7 +1049,7 @@ function drawScreen(t) {
     return;
   }
 
-  // The tube: how far the air moves at each place (filled), and the wave this instant (the line).
+  // The pipe: how far the air moves at each place (filled), and the wave this instant (the line).
   const x0 = 60, x1 = W - 60, mid = Math.round(H * 0.352), wall = Math.round(H * 0.27), tall = wall * 0.92, n = t.shape.length, at = i => x0 + (x1 - x0) * i / (n - 1);
   const size = v => tall * Math.tanh(v * 1.1);
   g.beginPath();
@@ -1067,13 +1066,13 @@ function drawScreen(t) {
   g.strokeStyle = cyan; g.lineWidth = 3; g.beginPath(); g.moveTo(ear, mid - wall); g.lineTo(ear, mid + wall); g.stroke();
   print(g, "Listen (drag)", ear + (t.place > 0.8 ? -12 : 12), mid + wall - 14, cyan, 32, t.place > 0.8 ? "right" : "left");
 
-  print(g, "Listening Tube", t.place > 0.6 ? x0 + 14 : x1 - 14, mid + wall - 14, dim, 32, t.place > 0.6 ? "left" : "right");
+  print(g, "Pipe", t.place > 0.6 ? x0 + 14 : x1 - 14, mid + wall - 14, dim, 32, t.place > 0.6 ? "left" : "right");
 
-  // How the pitch sits against the tube's nearest note.
+  // How the pitch sits against the pipe's nearest note.
   const own = 343 / (2 * t.length), half = t.ends === 1 ? 0.5 : 0, mode = Math.max(1, Math.round(t.pitch / own + half)), note = own * (mode - half);
   const cents = 1200 * Math.log2(t.pitch / note), near = Math.abs(cents) < 12;
   print(g, `${t.pitch.toFixed(1)} Hz in ${t.length.toFixed(2)} m`, x0, 44, pale, 34);
-  print(g, asking || (recent ? said : !fed("tube_in") ? "Nothing is going into the listening tube" : near ? "In step: the tube is ringing with it" : `${Math.abs(cents).toFixed(0)} cents ${cents > 0 ? "above" : "below"} the tube's own nearest note, ${note.toFixed(1)} Hz`), x1, 44, asking ? amber : recent ? pale : near && fed("tube_in") ? amber : dim, 34, "right");
+  print(g, asking || (recent ? said : !fed("tube_in") ? "Nothing is going into the pipe" : near ? "In step: the pipe is ringing with it" : `${Math.abs(cents).toFixed(0)} cents ${cents > 0 ? "above" : "below"} the pipe's own nearest note, ${note.toFixed(1)} Hz`), x1, 44, asking ? amber : recent ? pale : near && fed("tube_in") ? amber : dim, 34, "right");
 
   // Each display's name, in orange when a column follows it, and a frame round them all while one is being chosen.
   const used = cols.map((_, col) => follows(col)[0]);
