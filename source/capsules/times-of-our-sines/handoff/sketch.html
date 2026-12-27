@@ -243,6 +243,12 @@
   .panel .v-ctrl, .ends, .under { font-size: 19px !important; line-height: 21px !important; } .panel .v-marks span { font-size: 17px; } #tube .v-marks span, #heard .v-marks span { font-size: 17px; line-height: 16.5px; }
   #web .v-name { font-size: 18px !important; line-height: 19px !important; } #web .v-name small { font-size: 17px !important; } #web .v-in .v-name { font-size: 17px !important; letter-spacing: -0.02em !important; }
   .panel .levels .ctrl-label { font-size: 17px !important; } .input-strip, .input-strip span, .input-strip .input-db, .output-strip, .output-strip span, .subbrand { font-size: 17px !important; } .input-strip .input-db { width: 78px; }
+  .empty-socket { align-self: center; justify-self: center; display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 8px 10px; border-radius: 6px; font: 600 19px/21px "Barlow Semi Condensed", sans-serif; }
+  .empty-socket .glows { border-radius: 50%; }
+  /* A crossing with nothing plugged in on one side has no knob, and only the line that still goes somewhere. */
+  .unplugged > * { visibility: hidden; pointer-events: none; }
+  #web .v-name.free { border-style: dashed; background: rgba(255,252,240,0.18); box-shadow: none; } #web .v-out .v-name.free i { display: none; } #web .v-in .v-name.free i { visibility: hidden; } #web .v-foot.unplugged { background: none; }
+  #web .v-name.free.on { background: #ffb53a; }
   .gate-lamp { display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 4px; border-radius: 6px; color: inherit; font: 600 19px/21px "Barlow Semi Condensed", sans-serif; }
   .gate-lamp i { width: 28px; height: 28px; border-radius: 50%; background: #3a1d10; box-shadow: 0 0 0 3px #0d0b08, 0 0 0 5px #6b5c42; }
   .gate-lamp.shining i { background: #ff8a2e; box-shadow: 0 0 0 3px #0d0b08, 0 0 0 5px #6b5c42, 0 0 16px 5px rgba(255,130,40,0.75); }
@@ -327,12 +333,13 @@ const sources = [["beat", "Tones", "beating", "The first two tones swelling and 
   ["lfo", "LFO", "wave", "A wave going round, as fast as its Rate, or in time"],
   ["env", "Envelope", "level", "Up and back down once for each trigger, or round and round on Cycle"],
   ["follow", "Follower", "level", "How loud the sound it takes is, against the loudest that sound has been lately"],
-  ["gate", "Gate", "on / off", "The follower's gate: on while the sound it takes is loud enough, off when it isn't"]];
+  ["gate", "Gate", "on / off", "The follower's gate: on while the sound it takes is loud enough, off when it isn't"],
+  ["none", "Nothing", "", "Nothing is plugged in here"]];
 const cols = ["beat", "tube", "steps", "drift", "lfo", "env", "follow", "overtones"];   // what the eight start on: none needs anything coming in
 // What a row can be patched to, by section. In the sound's order: see TARGETS there.
 const targets = [["pitch", "Tones"], ["interval", "Tones"], ["beat", "Tones"], ["fold", "Tones"], ["drive", "Tube"], ["tube_input", "Tube"], ["length", "Tube"], ["place", "Tube"], ["ring", "Tube"], ["strain", "Tube"],
   ["rate", "Memory"], ["hold", "Memory"], ["sift", "Output"], ["tones_level", "Output"], ["tube_level", "Output"], ["space_level", "Output"], ["coupling", "Grid"], ["space", "Output"], ["strike", "Tube"], ["damp", "Tube"],
-  ["lfo_rate", "LFO"], ["env_rise", "Envelope"], ["env_fall", "Envelope"]];
+  ["lfo_rate", "LFO"], ["env_rise", "Envelope"], ["env_fall", "Envelope"], ["none", "Nothing"]];
 const rows = ["pitch", "fold", "length", "strain", "sift", "place", "beat", "space_level"];   // what the eight start on
 // The grid starts at 0. This is what the Example button sets it to.
 const example = [[0, 0, 0, 0.5, 0, 0, 0, 0], [0.25, 0, 0, 0, 0.5, 0, 0, 0], [0, 0, 0.45, 0, 0.3, 0, 0, 0], [0, 0, 0.3, 0.5, 0, 0, 0, 0],
@@ -399,6 +406,8 @@ const c = Lab.controls([
   { id: "follow_fall", name: "Fall", min: 0.001, max: 60, def: 0.15, unit: "s", cc: 72, skew: 0.2, help: "The quickest it can come all the way down" },
   { id: "gate_at",   name: "Gate at", min: 0.05, max: 1, def: 0.8, unit: "%", cc: 73, help: "How loud the sound has to be for the gate to open: the dashed line on its screen" },
   { id: "follow_reset", name: "Reset", kind: "trigger", help: "Puts Rise, Fall and Gate at back where they start" },
+  // What a row patched to nothing moves. It is on no panel and changes no sound; the plugin has no need of it.
+  { id: "none",      name: "Nothing", min: 0, max: 1, def: 0 },
   { id: "fine",        name: "Fine",  kind: "toggle", cc: 99 }
 ]);
 </script>
@@ -471,7 +480,7 @@ document.querySelectorAll("#web .v-cross").forEach((cross, k) => {
 const meter = put("volume", Vintage.meter({ size: 108, help: "How loud the whole thing is. Around 0 is a good level. Well into the red it is too hot: turn Volume down" }));
 dial("volume", c.voice_mix, 88, "bar");
 put("volume", Vintage.knob(c.volume, { size: 108, kind: "amp" })).el.dataset.param = "volume";
-const surface = { Tones: "#d0ae6c", Tube: "#b4b6b8", Memory: "#7d4030", Input: "#7a4a28", Output: "#2c271f", Grid: "#d9d1bf", Overtones: "#ffb53a", Drift: "#3d93a6", LFO: "#7fc4a8", Envelope: "#8f7fc4", Follower: "#c9a24a", Gate: "#ff8a2e" };
+const surface = { Tones: "#d0ae6c", Tube: "#b4b6b8", Memory: "#7d4030", Input: "#7a4a28", Output: "#2c271f", Grid: "#d9d1bf", Overtones: "#ffb53a", Drift: "#3d93a6", LFO: "#7fc4a8", Envelope: "#8f7fc4", Follower: "#c9a24a", Gate: "#ff8a2e", Nothing: "transparent" };
 const call = (el, section, what, help) => { el.innerHTML = `<i style="background:${surface[section]}"></i>${section}<small>${what}</small>`; el.title = help; };
 document.querySelectorAll("#web .v-cross").forEach((el, k) => { el.dataset.param = sends[Math.floor(k / rows.length)][k % rows.length].id; });
 Lab.crossfader(document.getElementById("coupling"), c.coupling);
@@ -515,6 +524,16 @@ const lamp = Object.assign(document.createElement("div"), { className: "gate-lam
 lamp.dataset.source = "gate";
 lamp.append(document.createElement("i"), "Gate");
 put("follow", { el: lamp });
+// Nothing, to plug a row or a column into: an empty socket in the grid's free corner, for both. What is plugged into it leaves the panel.
+const empty = Object.assign(document.createElement("div"), { className: "empty-socket", title: "Nothing. Press a row's or a column's name, then this, to unplug it: its knobs leave the grid until you plug it in again, and come back as they were" });
+const hole = Object.assign(document.createElement("div"), { className: "glows" });
+hole.style.width = hole.style.height = "50px";
+Lab.picture(hole, "vintage_socket", 50, 50);
+empty.append(hole, "Nothing");
+empty.dataset.source = "none";
+empty.style.gridArea = `${rows.length + 1} / ${cols.length + 1}`;
+document.querySelector("#web .v-matrix").append(empty);
+target("none", empty, () => {}, hole);
 put("lfoHead", Lab.resets(c, [{ id: "lfo_reset", knobs: ["lfo_rate", "lfo_skew"] }]));
 put("envHead", Lab.resets(c, [{ id: "env_reset", knobs: ["env_rise", "env_fall", "env_curve"] }]));
 put("followHead", Lab.resets(c, [{ id: "follow_reset", knobs: ["follow_rise", "follow_fall", "gate_at"] }]));
@@ -532,7 +551,8 @@ let choosing = -1;            // the column waiting for a source
 let silent = true;            // nothing is coming in
 // Columns on the same source share out the circle evenly, from the left: two are 0 and 180 degrees, four 0, 90, 180 and 270,
 // eight 45 apart. Alone, a column has no angle. The sound works out the same.
-const angle = col => { const same = cols.map((_, k) => k).filter(k => follows(k)[0] === follows(col)[0]); return same.length > 1 ? Math.round(360 * same.indexOf(col) / same.length) : null; };
+const free = { col: col => follows(col)[0] === "none", row: row => patchedTo(row)[0] === "none" };
+const angle = col => { if (free.col(col)) return null; const same = cols.map((_, k) => k).filter(k => follows(k)[0] === follows(col)[0]); return same.length > 1 ? Math.round(360 * same.indexOf(col) / same.length) : null; };
 const deaf = col => silent && (follows(col)[1] === "Input" || (["follow", "gate"].includes(follows(col)[0]) && c.follow_from.getScaledValue() === 0));
 let patching = -1;            // the row waiting for a target
 const settled = {};           // each control as it was, so the move that picks it doesn't also move it
@@ -540,10 +560,11 @@ const held = {};              // one just picked by moving it: kept still until 
 function patched() {
   rowNames.forEach((el, row) => {
     const [id, section] = patchedTo(row);
-    call(el, section, c[id].name, "");
+    el.classList.toggle("free", id === "none");
+    call(el, section, id === "none" ? "plug in" : c[id].name, "");
     el.dataset.param = `row${row + 1}_patch`;
-    c[`row${row + 1}_patch`].name = `Row ${row + 1} > ${section} ${c[id].name}`;
-    c[`row${row + 1}_patch`].help = `This row moves ${c[id].name} in ${section}. To patch it to something else, press here, then click the dial or fader you want`;
+    c[`row${row + 1}_patch`].name = id === "none" ? `Row ${row + 1} > Nothing` : `Row ${row + 1} > ${section} ${c[id].name}`;
+    c[`row${row + 1}_patch`].help = id === "none" ? "This row is plugged into nothing, so its knobs are off the panel. To use it, press here, then click the dial or fader it should move" : `This row moves ${c[id].name} in ${section}. To patch it to something else, press here, then click the dial or fader you want, or Nothing to unplug it`;
     cols.forEach((_, col) => {
       const [, from, what, full] = follows(col), send = sends[col][row];
       send.name = `${from} ${what} > ${section} ${c[id].name}`;
@@ -554,12 +575,22 @@ function patched() {
   cols.forEach((_, col) => {
     const [, section, what, full] = follows(col), state = c[`col${col + 1}_patch`];
     const turned = angle(col);
-    call(colNames[col], section, deaf(col) ? "no input" : turned === null ? what : turned + "°", "");
+    colNames[col].classList.toggle("free", free.col(col));
+    call(colNames[col], section, free.col(col) ? "plug in" : deaf(col) ? "no input" : turned === null ? what : turned + "°", "");
     colNames[col].dataset.param = state.id;
     feet[col].classList.toggle("deaf", deaf(col));
     state.name = `Column ${col + 1} > ${section} ${what}${turned === null ? "" : " at " + turned + "°"}`;
-    state.help = `${full}.${turned === null ? "" : " Another column follows this too, so they are spread round the circle: " + (section === "Memory" ? "each reads the eight steps from a different place, like a canon" : "at 180° one goes up as the other goes down, and in between they take turns") + "."} To follow something else, press here, then click one of the displays on the screen, or the LFO, Envelope, Follower or Gate`;
+    if (free.col(col)) { state.name = `Column ${col + 1} > Nothing`; state.help = "Nothing is plugged in here, so this column's knobs are off the panel. To use it, press here, then click what it should follow"; return; }
+    state.help = `${full}.${turned === null ? "" : " Another column follows this too, so they are spread round the circle: " + (section === "Memory" ? "each reads the eight steps from a different place, like a canon" : "at 180° one goes up as the other goes down, and in between they take turns") + "."} To follow something else, press here, then click one of the displays on the screen, or a panel at the left, or Nothing to unplug it`;
   });
+  // The knobs and lines that are left. A line runs from the first thing plugged in, through any gaps, to its name.
+  document.querySelectorAll("#web .v-cross").forEach((cross, k) => {
+    const col = Math.floor(k / rows.length), row = k % rows.length, noCol = free.col(col), noRow = free.row(row);
+    const left = cols.some((_, i) => i < col && !free.col(i)), above = rows.some((_, i) => i < row && !free.row(i));
+    cross.classList.toggle("unplugged", noCol || noRow);
+    cross.style.background = [!noRow && (left || !noCol) ? `var(--line) right center / ${left ? 100 : 50}% 4px no-repeat` : "", !noCol && (above || !noRow) ? `var(--line) center bottom / 4px ${above ? 100 : 50}% no-repeat` : ""].filter(Boolean).join(", ") || "none";
+  });
+  feet.forEach((foot, col) => { foot.classList.toggle("unplugged", free.col(col)); });
   const used = rows.map((_, row) => patchedTo(row)[0]);
   for (const id in moving) { moving[id].el.classList.toggle("patched", used.includes(id)); if (!used.includes(id)) moving[id].moved(c[id].getNormalisedValue()); }
 }
@@ -586,7 +617,7 @@ function connect(id) {
   const row = patching;
   patch(-1);
   c[`row${row + 1}_target`].setScaledValue(targets.findIndex(t => t[0] === id));
-  said = `Row ${row + 1} now moves ${c[id].name}`; saidAt = performance.now();
+  said = id === "none" ? `Row ${row + 1} is unplugged` : `Row ${row + 1} now moves ${c[id].name}`; saidAt = performance.now();
 }
 rows.forEach((_, row) => {
   const state = c[`row${row + 1}_patch`];
@@ -596,7 +627,7 @@ rows.forEach((_, row) => {
 function follow(col, source) {
   choose(-1);
   c[`col${col + 1}_source`].setScaledValue(source);
-  said = `Column ${col + 1} now follows ${sources[source][1]} ${sources[source][2]}`; saidAt = performance.now();
+  said = sources[source][0] === "none" ? `Column ${col + 1} is unplugged` : `Column ${col + 1} now follows ${sources[source][1]} ${sources[source][2]}`; saidAt = performance.now();
 }
 // The rest of a click that patched something would work the control under it as well.
 function swallowClick() {
@@ -634,6 +665,7 @@ document.addEventListener("pointerdown", e => {
   if (on) swallowClick();
   if (on || e.target.id === "screen") { e.preventDefault(); e.stopImmediatePropagation(); }
 }, true);
+empty.addEventListener("click", () => { said = "Press a row's or a column's name first, then Nothing, to unplug it"; saidAt = performance.now(); if (!playing) drawScreen(null); });
 document.addEventListener("keydown", e => { if (e.key !== "Escape") return; if (patching >= 0) patch(-1); if (choosing >= 0) choose(-1); });
 
 // The value of what was moved last, on the screen, as the dials have only their scale.
@@ -720,7 +752,7 @@ const amber = "#ffb53a", pale = "#f2ebd9", dim = "rgba(242,235,217,0.62)", cyan 
 function drawScreen(t) {
   const g = screen, W = 1740, H = g.canvas.height;
   g.fillStyle = "#11120e"; g.fillRect(0, 0, W, H);
-  const asking = patching >= 0 ? `Row ${patching + 1} moves ${patchedTo(patching)[1]} ${c[patchedTo(patching)[0]].name}, in green. Click what it should move` : choosing >= 0 ? `Column ${choosing + 1} follows ${follows(choosing)[1]} ${follows(choosing)[2]}, in green. Click what it should follow` : "", recent = asking || performance.now() - saidAt < 2200;
+  const asking = free.row(Math.max(0, patching)) && patching >= 0 ? `Row ${patching + 1} is empty. Click what it should move` : patching >= 0 ? `Row ${patching + 1} moves ${patchedTo(patching)[1]} ${c[patchedTo(patching)[0]].name}, in green. Click what it should move` : choosing >= 0 && free.col(choosing) ? `Column ${choosing + 1} is empty. Click what it should follow` : choosing >= 0 ? `Column ${choosing + 1} follows ${follows(choosing)[1]} ${follows(choosing)[2]}, in green. Click what it should follow` : "", recent = asking || performance.now() - saidAt < 2200;
   if (!t) {
     print(g, "Press Test voice at the top to switch it on. Stop ends the voice and leaves the tones running", 40, 60, amber, 32);
     if (recent) print(g, asking || said, W - 40, 110, asking ? amber : pale, 32, "right");
@@ -919,7 +951,7 @@ function setup(lab, rate) {
     deep: 0.25, folding: 0, pitch: 82.4, length: 4.16, strain: 0.3, place: 0.21, drive: 0, damp: 0, tones: 0, tube: 0, lastIn: 0, hit: 0, blown: 0, struck: false,
     body: { re: new Float64Array(2 * PARTIALS), im: new Float64Array(2 * PARTIALS), cos: new Float64Array(2 * PARTIALS), sin: new Float64Array(2 * PARTIALS), left: new Float64Array(PARTIALS), right: new Float64Array(PARTIALS), takes: new Float64Array(PARTIALS), force: 0, at: 1e9, long: 1, bend: 0, surge: 0, duck: 0, duckTo: 0, loud: 0 },
     level: 0, usual: 0, volume: 1, power: 0, v: null, push: new Float32Array(TARGETS.length), places: new Float32Array(TARGETS.length), much: 0,
-    chaos: lab.lorenz(), drift: new Float32Array(2), sending: new Float32Array(11), turned: new Float32Array(8), stepOf: new Float32Array(8), movers: makeMovers(rate), takesNow: new Float32Array(128), behind: Array.from({ length: 11 }, () => new Float32Array(Math.round(0.3 * rate / 128))), behindAt: 0, middle: 0, usualMiddle: null, low: 0, hissing: 0, whole: 0, voice: 0, even: 0.5, offL: 0, offR: 0, beatWas: 0, turn: 0, memory: 0b10110100, step: 0.4, stepNow: 0.4, sift: 0,
+    chaos: lab.lorenz(), drift: new Float32Array(2), sending: new Float32Array(12), turned: new Float32Array(8), stepOf: new Float32Array(8), movers: makeMovers(rate), takesNow: new Float32Array(128), behind: Array.from({ length: 12 }, () => new Float32Array(Math.round(0.3 * rate / 128))), behindAt: 0, middle: 0, usualMiddle: null, low: 0, hissing: 0, whole: 0, voice: 0, even: 0.5, offL: 0, offR: 0, beatWas: 0, turn: 0, memory: 0b10110100, step: 0.4, stepNow: 0.4, sift: 0,
     inL: new Float32Array(SIZE), inR: new Float32Array(SIZE), outL: new Float32Array(SIZE), outR: new Float32Array(SIZE),
     re: new Float32Array(SIZE), im: new Float32Array(SIZE), gain: new Float32Array(SIZE / 2 + 1).fill(1), top: 0, busAt: 0, since: 0,
     swing: new Float32Array(POINTS), shape: new Float32Array(POINTS), bars: new Array(BARS).fill(-90), open: new Array(BARS).fill(1), seed: 20261224
@@ -1094,7 +1126,7 @@ const TARGETS = [by("pitch", 32, 440, 0.3, 7 / 12, 0, 20, 1200), by("interval", 
   by("drive", 0, 1, 1, 0, 0.6), by("tube_input", 0, 1, 1, 0, 0.6), by("length", 0.3, 8.5, 0.45, 0.8, 0, 0.2, 14), by("place", 0.02, 0.98, 1, 0, 0.4), by("ring", 0.1, 30, 0.35, 2.5, 0), by("strain", 0, 1, 1, 0, 0.55),
   by("rate", 0.1, 12, 0.4, 2, 0, 0.05, 24), by("hold", 0, 1, 1, 0, 0.5), by("sift", 0, 1, 1, 0, 0.7), by("tones_level", 0, 1, 1, 0, 0.6), by("tube_level", 0, 1, 1, 0, 0.6), by("space_level", 0, 1, 1, 0, 0.6),
   by("coupling", 0, 1, 1, 0, 0.6), by("space", 0, 6, 1, 0, 0.6), by("strike", 0, 1, 1, 0, 0), by("damp", 0, 1, 1, 0, 1),
-  by("lfo_rate", 0.002, 20, 0.25, 3, 0, 0.0008, 60), by("env_rise", 0.001, 60, 0.2, 3, 0), by("env_fall", 0.001, 60, 0.2, 3, 0)];
+  by("lfo_rate", 0.002, 20, 0.25, 3, 0, 0.0008, 60), by("env_rise", 0.001, 60, 0.2, 3, 0), by("env_fall", 0.001, 60, 0.2, 3, 0), by("none", 0, 1, 1, 0, 0)];   // the last source and the last target are nothing
 const COUPLING = 16, SPACE = 17, STRIKE = 18;
 const EIGHT = [1, 2, 3, 4, 5, 6, 7, 8], COLS = EIGHT.map(k => `col${k}_source`), ROWS = EIGHT.map(k => ({ target: `row${k}_target`, sends: EIGHT.map(col => `col${col}_row${k}`) }));
 function noise(s) { let x = s.seed; x ^= x << 13; x ^= x >>> 17; x ^= x << 5; s.seed = x >>> 0; return s.seed / 2147483648 - 1; }
@@ -1231,7 +1263,7 @@ function process(s, c, input, output, n) {
     const aside = source === 0 ? -Math.sin(s.ph2 - s.ph1) : source === 3 ? chaos.q[2] : s.behind[source][s.behindAt];
     s.turned[col] = part === 0 ? now : source === 4 ? s.stepOf[col] : source === 7 ? lfoAt(movers, c, part) : Math.max(-1, Math.min(1, now * Math.cos(round) + aside * Math.sin(round)));
   }
-  for (let k = 0; k < 11; k++) s.behind[k][s.behindAt] = sending[k];
+  for (let k = 0; k < 12; k++) s.behind[k][s.behindAt] = sending[k];
 
   // The grid: each of the eight columns moves what its row is patched to as far as its knob, and all of it as far as Coupling.
   // Rows patched to the same thing add up.
@@ -1447,7 +1479,8 @@ function process(s, c, input, output, n) {
 
 <!-- ===== NOTES =====
   Times of Our Sines, stage 1 (docs/SPEC-8x8.md): Sine of Our Times' finished sketch with an 8 x 8 grid, an LFO, an envelope and
-  a follower with a gate. The sound engine is untouched. Source and target numbers 0 to 10 and 0 to 22 are in the lists' order.
+  a follower with a gate. The sound engine is untouched. Source and target numbers 0 to 11 and 0 to 23 are in the lists' order.
+  The last of each is Nothing: a row or a column plugged into it does nothing, and its knobs leave the panel, keeping what they were set to.
   What the plugin must do that this sketch can't: Every goes by the host's tempo; no OSC here, so it can't play the dungeon.
   Undecided: whether 8 x 8 is too much to follow, and whether eight sources on one control need taming.
 -->

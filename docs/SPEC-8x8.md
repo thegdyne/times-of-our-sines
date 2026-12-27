@@ -42,6 +42,8 @@ Sources, the new ones after the old so their numbers don't change:
 - **Columns open on** Tones beating, Tube level, Memory, Drift, LFO, Envelope, Follower, Overtones bright. All eight differ.
 - **Rows open on** Pitch, Fold, Length, Strain, Sift, Listen, Beat, Space.
 - **New targets, after the present 20:** LFO Rate, Envelope Rise, Envelope Fall. So one movement can change another.
+- **Nothing** is a source and a target too, the last of each list: one empty socket for both. A row or a column plugged into it does
+  nothing and its knobs leave the panel, so a small patch looks small. They come back as they were when it is plugged in again.
 - Every knob in the grid opens at 0. Coupling opens at halfway, as now.
 - The grid is the library's `PatchGrid.h` at 8 x 8, in place of this plugin's own copy.
 - With only the old sources and targets patched, it sounds the same as 0.2.0, measured.
