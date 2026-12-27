@@ -173,15 +173,15 @@
 <head>
 <meta charset="UTF-8">
 <title>Times of Our Sines</title>
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/thegdyne/open-starter@556fb8609d299c7a274c47223cd0296c6cbf9990/source/library/rumination-lab/page/lab.css">
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/thegdyne/open-starter@556fb8609d299c7a274c47223cd0296c6cbf9990/source/library/rumination-lab/sketch/sketch.css">
-<script src="https://cdn.jsdelivr.net/gh/thegdyne/open-starter@556fb8609d299c7a274c47223cd0296c6cbf9990/source/library/rumination-lab/page/parts/strips.js"></script>
-<script src="https://cdn.jsdelivr.net/gh/thegdyne/open-starter@556fb8609d299c7a274c47223cd0296c6cbf9990/source/library/rumination-lab/page/lab.js"></script>
-<script src="https://cdn.jsdelivr.net/gh/thegdyne/open-starter@556fb8609d299c7a274c47223cd0296c6cbf9990/source/library/rumination-lab/sketch/sound.js"></script>
-<script src="https://cdn.jsdelivr.net/gh/thegdyne/open-starter@556fb8609d299c7a274c47223cd0296c6cbf9990/source/library/rumination-lab/sketch/lab-sketch.js"></script>
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/thegdyne/open-starter@556fb8609d299c7a274c47223cd0296c6cbf9990/source/library/rumination-lab/vintage/vintage.css">
-<script src="https://cdn.jsdelivr.net/gh/thegdyne/open-starter@556fb8609d299c7a274c47223cd0296c6cbf9990/source/library/rumination-lab/vintage/strips.js"></script>
-<script src="https://cdn.jsdelivr.net/gh/thegdyne/open-starter@556fb8609d299c7a274c47223cd0296c6cbf9990/source/library/rumination-lab/vintage/vintage.js"></script>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/thegdyne/open-starter@9609233f5005ec6d1af9063ae68a25be765448fe/source/library/rumination-lab/page/lab.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/thegdyne/open-starter@9609233f5005ec6d1af9063ae68a25be765448fe/source/library/rumination-lab/sketch/sketch.css">
+<script src="https://cdn.jsdelivr.net/gh/thegdyne/open-starter@9609233f5005ec6d1af9063ae68a25be765448fe/source/library/rumination-lab/page/parts/strips.js"></script>
+<script src="https://cdn.jsdelivr.net/gh/thegdyne/open-starter@9609233f5005ec6d1af9063ae68a25be765448fe/source/library/rumination-lab/page/lab.js"></script>
+<script src="https://cdn.jsdelivr.net/gh/thegdyne/open-starter@9609233f5005ec6d1af9063ae68a25be765448fe/source/library/rumination-lab/sketch/sound.js"></script>
+<script src="https://cdn.jsdelivr.net/gh/thegdyne/open-starter@9609233f5005ec6d1af9063ae68a25be765448fe/source/library/rumination-lab/sketch/lab-sketch.js"></script>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/thegdyne/open-starter@9609233f5005ec6d1af9063ae68a25be765448fe/source/library/rumination-lab/vintage/vintage.css">
+<script src="https://cdn.jsdelivr.net/gh/thegdyne/open-starter@9609233f5005ec6d1af9063ae68a25be765448fe/source/library/rumination-lab/vintage/strips.js"></script>
+<script src="https://cdn.jsdelivr.net/gh/thegdyne/open-starter@9609233f5005ec6d1af9063ae68a25be765448fe/source/library/rumination-lab/vintage/vintage.js"></script>
 </head>
 <body>
 <style>
@@ -430,6 +430,9 @@ const c = Lab.controls([
   { id: "rev_reset",  name: "Reset", kind: "trigger", help: "Puts the reverb's dials back where they start, with nothing moving them. A tail that is running away dies down" },
 
   { id: "delay_time",  name: "Time", min: 20, max: 2500, def: 360, unit: "ms", cc: 51, skew: 0.4, help: "How long before it comes back. Turning it bends what is in there, as tape does" },
+  // The same knob, while Time is in time. Each keeps where it was left, and CC 51 works whichever is showing.
+  { id: "delay_note", name: "Time", labels: ["1/16", "1/8 trip", "1/8", "1/4 trip", "1/8 dot", "1/4", "1/4 dot", "1/2"], def: 5, cc: 51, help: "How long before it comes back, as a note at the song's tempo. The small knob beside it pulls it off the beat, and at 0 it is exact" },
+  { id: "delay_sync", name: "Time is", labels: ["Free", "In time"], def: 1, help: "In time, Time is a note length and follows the song, as Melody does. Free, it is in milliseconds" },
   { id: "delay_feedback", name: "Feedback", min: 0, max: 1, def: 0.35, unit: "%", cc: 44, help: "How much of each repeat goes round again. At the top it builds up and hangs on. Sending the delay into itself in the matrix adds to this" },
   { id: "delay_tone", name: "Tone", min: 0, max: 1, def: 0.8, unit: "%", cc: 48, help: "Turned down, every repeat is duller than the one before" },
   { id: "delay_reset", name: "Reset", kind: "trigger", help: "Puts the delay's dials back where they start" },
@@ -462,7 +465,7 @@ const c = Lab.controls([
   { id: "mel_seed",   name: "Riff", min: 0, max: 1048575, def: 247 },     // which riff: on no panel. The sound throws the dice and says what came up
   { id: "mel_throw",  name: "Throws", min: 0, max: 100000, def: 0 },      // how many times Dice has been pressed
   { id: "tones_as",   name: "Tones as", labels: ["Drone", "Notes"], def: 1, help: "While Melody plays. Notes: the Envelope opens the tones for each note and closes them after it. Drone: they never stop, and the melody slides them about. With Melody stopped they always drone" },
-  { id: "tempo",      name: "Tempo", min: 40, max: 200, def: 90, unit: "BPM", help: "Only in this sketch: it stands in for your DAW's tempo. Melody and the LFO's Every go by it. The test drums stay at 90" },
+  { id: "tempo",      name: "Tempo", min: 40, max: 200, def: 90, unit: "BPM", help: "Only in this sketch: it stands in for your DAW's tempo. Melody, the delay and the LFO's Every go by it. The test drums stay at 90" },
 
   { id: "tones_reset", name: "Reset", kind: "trigger", cc: 101, help: "Puts Pitch, Interval, Beat and Fold back where they start" },
   { id: "steps_reset", name: "Reset", kind: "trigger", cc: 102, help: "Puts Rate and Hold back where they start" },
@@ -582,7 +585,23 @@ for (const id of ["rate", "hold"]) pot("steps", id, 54);
 pot("drift", "drift_speed", 54);
 put("steps", Vintage.rocker(c.clock, { width: 44 })).el.dataset.param = "clock";
 for (const id of ["length", "place", "ring", "strain"]) pot("tube", id, 64);
-for (const id of ["delay_time", "delay_feedback", "delay_tone"]) pot("delay", id, 76);
+pot("delay", "delay_time", 76);
+// Time's knob is two in one place: milliseconds while it is free, and note lengths in time. The small knob and the slot serve both.
+const delayInTime = () => numberOf("delay_sync") === 1;
+{
+  const el = document.querySelector('#delay .pot'), face = el.querySelector(".pot-face"), free = [face.children[0], face.children[1]], out = el.querySelector("output");
+  const slot = ring(c.delay_note, Math.round(76 * 1.34), 76 * 0.575, () => DIAL_LIT), front = pointer(c.delay_note, 76), freeSlot = pots.delay_time, note = [front, slot.el];
+  Object.assign(front.style, { left: free[0].style.left, top: free[0].style.top }); front.classList.add("glows");
+  face.insertBefore(slot.el, face.children[2]); face.insertBefore(front, slot.el);
+  const to = v => { freeSlot.to(delayInTime() ? null : v); slot.to(delayInTime() ? v : null); };
+  pots.delay_time = { to, show() { freeSlot.show(); slot.show(); } }; moving.delay_time.moved = to;
+  const swap = () => { const on = delayInTime(); free.forEach(e => { e.style.display = on ? "none" : ""; }); note.forEach(e => { e.style.display = on ? "" : "none"; });
+    el.dataset.param = on ? "delay_note" : "delay_time"; el.title = c[el.dataset.param].help; c.delay_time.cc = on ? null : 51; c.delay_note.cc = on ? 51 : null; out.textContent = c[el.dataset.param].text(); };
+  for (const id of ["delay_sync", "delay_note", "delay_time"]) c[id].valueChangedEvent.addListener(swap);
+  swap(); slot.show();
+}
+slide("delay", "delay_sync", Vintage.toggle(c.delay_sync, { width: 46 }));
+for (const id of ["delay_feedback", "delay_tone"]) pot("delay", id, 76);
 put("tube", Vintage.toggle(c.ends, { width: 50 })).el.dataset.param = "ends";
 const hands = Object.assign(document.createElement("div"), { className: "buttons" });
 for (const [id, symbol] of [["strike", "play"], ["damp", "stop"]]) { const part = Vintage.button(c[id], { symbol, width: 36 }); part.el.dataset.param = id; hands.append(part.el);
@@ -645,7 +664,7 @@ document.querySelector("#webHead .resets").prepend(multi.el);
 put("heatHead", resetsFor([{ id: "heat_reset", knobs: ["heat_drive", "heat_break"] }]));
 put("reverbHead", resetsFor([{ id: "rev_reset", knobs: ["wash_size", "wash_dense", "wash_regen", "wash_tone", "wash_move"] }]));
 put("heardHead", resetsFor([{ id: "heard_reset", knobs: ["sift"] }]));
-put("delayHead", resetsFor([{ id: "delay_reset", knobs: ["delay_time", "delay_feedback", "delay_tone"] }]));
+put("delayHead", resetsFor([{ id: "delay_reset", knobs: ["delay_time", "delay_note", "delay_feedback", "delay_tone"] }]));
 // The melody. Style is two keys in the heading, as Drone and Notes are in the tones'.
 const choice = state => { const el = Object.assign(document.createElement("div"), { className: "choice" }), keys = state.labels.map((text, i) => { const key = Object.assign(document.createElement("button"), { type: "button", className: "pill-btn", textContent: text, title: state.help }); key.addEventListener("click", () => state.setScaledValue(i)); el.append(key); return key; });
   const show = () => keys.forEach((key, i) => { key.classList.toggle("is-loaded", state.getScaledValue() === i); key.setAttribute("aria-pressed", state.getScaledValue() === i); });
@@ -1004,7 +1023,7 @@ light();
 let said = "", saidAt = -1e9;
 for (const s of Object.values(c)) if (s.kind === "continuous" && !s.id.endsWith("_amt") && !["mel_seed", "mel_throw"].includes(s.id)) s.valueChangedEvent.addListener(() => { const at = /^col(\d)_row(\d)/.exec(s.id), why = at ? loose(at[1] - 1, at[2] - 1) || idle(at[1] - 1, at[2] - 1) : unused(s.id); said = s.name + "  " + s.text() + (why ? ".  " + why : ""); saidAt = performance.now(); });
 // Why a dial changes nothing just now, for want of a knob turned up in the matrix. "" when it does.
-const partOf = Object.fromEntries([["tones", ["pitch", "interval", "beat", "fold"]], ["tube", ["length", "place", "ring", "strain"]], ["delay", ["delay_time", "delay_feedback", "delay_tone"]], ["heat", ["heat_type", "heat_drive", "heat_break"]], ["reverb", ["wash_size", "wash_dense", "wash_regen", "wash_tone", "wash_move", "wash_tail", "wash_hold"]]].flatMap(([part, ids]) => ids.map(id => [id, part])));
+const partOf = Object.fromEntries([["tones", ["pitch", "interval", "beat", "fold"]], ["tube", ["length", "place", "ring", "strain"]], ["delay", ["delay_time", "delay_note", "delay_sync", "delay_feedback", "delay_tone"]], ["heat", ["heat_type", "heat_drive", "heat_break"]], ["reverb", ["wash_size", "wash_dense", "wash_regen", "wash_tone", "wash_move", "wash_tail", "wash_hold"]]].flatMap(([part, ids]) => ids.map(id => [id, part])));
 function unused(id) {
   const part = partOf[id];
   if (id === "pitch" && c.mel_play.isOn() && !unused("interval")) return "Melody is playing the notes, so Pitch waits until it stops";
@@ -1024,6 +1043,12 @@ const whys = { ...Object.fromEntries(Object.keys(partOf).map(id => [id, () => un
   env_from: () => c.env_cycle.getScaledValue() ? "Cycle is on, so the trigger does nothing" : numberOf("env_from") === 4 && !c.mel_play.isOn() ? "Melody isn't playing, so nothing sets it off" : "" };
 let hushed = 0;   // loading a patch moves many knobs at once, and none of them is what to talk about
 const works = Lab.working(c, { notes: Object.fromEntries(sends.flatMap((column, col) => column.map((s, row) => [s.id, () => loose(col, row)]))), idle: { ...Object.fromEntries(sends.flatMap((column, col) => column.map((s, row) => [s.id, () => idle(col, row)]))), ...whys }, say: text => { if (performance.now() < hushed) return; said = text; saidAt = performance.now(); } });
+let noteWas = numberOf("delay_note");
+c.delay_note.valueChangedEvent.addListener(() => {
+  if (patching >= 0) { const was = noteWas; connect("delay_time"); c.delay_note.setScaledValue(was); return; }
+  noteWas = numberOf("delay_note");
+  const why = unused("delay_note"); said = `Delay Time  ${c.delay_note.text()} at ${Math.round(numberOf("tempo"))} BPM${why ? ".  " + why : ""}`; saidAt = performance.now();
+});
 for (const id of ["clock", "lfo_every", "lfo_shape", "env_cycle", "env_from", "mel_play"]) c[id].valueChangedEvent.addListener(works.show);
 c.coupling.valueChangedEvent.addListener(works.show);
 patches.forEach(id => c[id].valueChangedEvent.addListener(works.show));
@@ -1468,7 +1493,8 @@ const TARGETS = [place("output_in"), place("tube_in"), place("delay_in"), place(
 // Whether a column has anything plugged in: the knobs of one that hasn't count for nothing.
 const NOTHING = 12, plugged = (c, col) => Math.round(c[COLS[col]]) !== NOTHING;
 const AMOUNTS = TARGETS.map(({ id }) => [id + "_amt", id + "_by"]);   // a dial without an attenuverter has neither, and is never moved by one
-const nth = id => TARGETS.findIndex(t => t.id === id), COUPLING = nth("coupling"), STRIKE = nth("strike"), SIFT = nth("sift");
+const LENGTHS = [11, 10, 9, 8, 7, 6, 5, 4], LONG = [1 / 4, 1 / 3, 1 / 2, 2 / 3, 3 / 4, 1, 3 / 2, 2];   // Time's notes: places in the library's Division, and in quarter notes
+const nth = id => TARGETS.findIndex(t => t.id === id), TIME = nth("delay_time"), COUPLING = nth("coupling"), STRIKE = nth("strike"), SIFT = nth("sift");
 // The first six sources are sounds and the first six targets are places for one: a knob between two of them lets the sound through.
 // A knob is its own square, so the low end is easy to set, and is as loud as it came at about 80%.
 const SOUNDS = 6, OUTPUT = 0, TUBE = 1, DELAY = 2, REVERB = 3, FOLLOW = 4, HEAT = 5,
@@ -1782,9 +1808,13 @@ function process(s, c, input, output, n) {
   const made = s.crush.set({ hz: 26000 * Math.pow(0.07, broken), bits: 10 - 6.8 * broken, hiss: 0, tone: 1, mix: Math.min(1, broken * 25) }).run(hot);
   lines[5].set(made.left);
 
-  // The delay: the library's Echo, in the middle. Its own soft clip holds it when Feedback is past what comes back.
+  // The delay: the library's Echo, in the middle. Its own soft clip holds it when Feedback is past what comes back. In time, what moves
+  // Time bends it off its note, an octave (twice or half as long) at full.
   for (let i = 0; i < n; i++) { glideTo(s, DELAY, 0.002); into.left[i] = into.right[i] = ceiling(sent(s, DELAY, i)); }
-  lines[3].set(s.delay.set({ seconds: v.delay_time / 1000, feedback: 1.05 * v.delay_feedback, pingPong: 0, tone: v.delay_tone, flutter: 0 }).run(into).left);
+  const inTime = c.delay_sync >= 0.5;
+  lines[3].set(s.delay.set({ every: inTime ? LENGTHS[Math.round(c.delay_note)] : -1, bend: inTime ? s.push[TIME] : 0, bpm: c.tempo, seconds: v.delay_time / 1000, feedback: 1.05 * v.delay_feedback, pingPong: 0, tone: v.delay_tone, flutter: 0 }).run(into).left);
+  // Where it really is, on a knob marked in those lengths.
+  if (inTime) { const beats = s.delay.seconds() * c.tempo / 60, k = Math.max(1, LONG.findIndex(b => b >= beats - 1e-6)), from = beats > LONG[7] ? 7 : k; s.places[TIME] = unit((from - 1 + unit((beats - LONG[from - 1]) / (LONG[from] - LONG[from - 1]))) / 7); }
 
   // The reverb: the library's Wash, wet only, as the matrix does the mixing. Nothing that stands still goes in. It roars up to 8 dB over
   // full scale, and what it goes into catches that.
@@ -1857,7 +1887,8 @@ function process(s, c, input, output, n) {
   The last source and the last target are Nothing: a row or a column plugged into it does nothing, and its knobs keep what they were set to.
   Gone from Sine: Voice (the drone saying a voice), From tones, From input, the three level faders, and columns that follow Tones, Tube,
   Overtones or Input as levels: send the sound into the follower. Strike quietens only the tube, and not the tones.
-  The delay is the library's Echo, with no Ping-Pong and no Flutter; Feedback at 100% is 1.05.
+  The delay is the library's Echo, with no Ping-Pong and no Flutter; Feedback at 100% is 1.05. In time (delay_sync) its
+  every is the note at delay_note, by the same Tempo, and what moves Time goes to its bend. Free, it goes to its seconds, as before.
   Melody is the library's Melody.h, with its settings as they are: Repeat is always on. Its notes go to the tones alone, never through the
   matrix: the pitch in place of the Pitch dial's, and how hard, over 0.85, to the envelope when its Trigger is on Melody. As Notes, the tones
   are the envelope's level times what they were. In the sketch a note starts on the next 128 samples; the plugin has the exact one.
