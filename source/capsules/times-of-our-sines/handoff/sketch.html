@@ -1127,6 +1127,8 @@ const TARGETS = [by("pitch", 32, 440, 0.3, 7 / 12, 0, 20, 1200), by("interval", 
   by("rate", 0.1, 12, 0.4, 2, 0, 0.05, 24), by("hold", 0, 1, 1, 0, 0.5), by("sift", 0, 1, 1, 0, 0.7), by("tones_level", 0, 1, 1, 0, 0.6), by("tube_level", 0, 1, 1, 0, 0.6), by("space_level", 0, 1, 1, 0, 0.6),
   by("coupling", 0, 1, 1, 0, 0.6), by("space", 0, 6, 1, 0, 0.6), by("strike", 0, 1, 1, 0, 0), by("damp", 0, 1, 1, 0, 1),
   by("lfo_rate", 0.002, 20, 0.25, 3, 0, 0.0008, 60), by("env_rise", 0.001, 60, 0.2, 3, 0), by("env_fall", 0.001, 60, 0.2, 3, 0), by("none", 0, 1, 1, 0, 0)];   // the last source and the last target are nothing
+// Whether a column has anything plugged in: the knobs of one that hasn't count for nothing.
+const NOTHING = 11, plugged = (c, col) => Math.round(c[COLS[col]]) !== NOTHING;
 const COUPLING = 16, SPACE = 17, STRIKE = 18;
 const EIGHT = [1, 2, 3, 4, 5, 6, 7, 8], COLS = EIGHT.map(k => `col${k}_source`), ROWS = EIGHT.map(k => ({ target: `row${k}_target`, sends: EIGHT.map(col => `col${col}_row${k}`) }));
 function noise(s) { let x = s.seed; x ^= x << 13; x ^= x >>> 17; x ^= x << 5; s.seed = x >>> 0; return s.seed / 2147483648 - 1; }
@@ -1273,7 +1275,7 @@ function process(s, c, input, output, n) {
     let sum = 0;
     for (let col = 0; col < 8; col++) sum += c[row.sends[col]] * s.turned[col];
     s.push[Math.round(c[row.target])] += sum;
-    if (Math.round(c[row.target]) === STRIKE) for (let col = 0; col < 8; col++) weight += c[row.sends[col]];
+    if (Math.round(c[row.target]) === STRIKE) for (let col = 0; col < 8; col++) if (plugged(c, col)) weight += c[row.sends[col]];
   }
   // Coupling can be moved too, but only as far as its own slider lets it, so None is always none.
   const coupling = unit(c.coupling + 0.6 * c.coupling * s.push[COUPLING]);
@@ -1316,7 +1318,7 @@ function process(s, c, input, output, n) {
   voiced.hangs = 1 - Math.exp(-1 / ((0.018 + 0.0011 * Math.pow(v.ring, 2.2)) * (1 - 0.9 * damp) * rate));
   const step = twoPi * s.pitch / rate, notes = [0, 0];
   for (let k = 0; k < PARTIALS; k++) { const keep = Math.hypot(body.cos[2 * k], body.sin[2 * k]); body.takes[k] = 1.5 / BELL.gain * Math.sqrt(1 - keep * keep) * voiced.wet; }
-  const sifting = c.sift > 0.002 || (c.coupling > 0 && ROWS.some(row => Math.round(c[row.target]) === 12 && row.sends.some(id => c[id] > 0)));
+  const sifting = c.sift > 0.002 || (c.coupling > 0 && ROWS.some(row => Math.round(c[row.target]) === 12 && row.sends.some((id, col) => c[id] > 0 && plugged(c, col))));
   if (s.sifted === null) s.sifted = sifting ? 1 : 0;
 
   const glide = 1 - Math.exp(-1 / (0.02 * fast)), slow = 1 - Math.exp(-1 / (0.05 * fast)), fade = Math.exp(-1 / (0.0025 * fast));
