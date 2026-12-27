@@ -73,7 +73,8 @@ Agreed with Gareth, 27 December 2026, as he patches his matrix mixer. In the ske
 - **Heat is a sixth sound,** with an In and an Out: the library's `Heat.h` (Type: Tape, Valve, Crunch, Fuzz; Drive), then `Crush.h` as
   Break. Valve is the library's Tube, renamed here so there is only one tube.
 - **Orange is sound and blue is modulation,** on the knobs and on the light bars.
-- **The reverb has Size, Decay and Bright** beside its type.
+- **The reverb is one to play:** the library's `Wash.h`, wet only: Size, Dense, Regen, Tone, Move, a Tail (Clean, Dirty, Octave) and Hold, a
+  button that keeps the tail going and lets nothing new in. Agreed with Gareth, 27 December, in place of `Reverb.h` and its seven rooms.
 - **Movement into a place for sound does nothing,** and the knob says so.
 - **Everything is mono,** with no pan. What goes into the tube, the delay and the reverb is limited, so a loop can howl but not run away.
 - **The delay is a plain one,** the library's `Echo.h`: Time, Feedback and Tone. Gareth, 27 December: three delays weren't needed here.

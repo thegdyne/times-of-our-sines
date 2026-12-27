@@ -864,7 +864,7 @@ const STARTERS = [
   { rows: ["output_in", "tube_in", "ring", "strain", "delay_in", "reverb_in"], cols: ["input", "tube", "delay", "reverb", "lfo", "env"], knobs: { col1_row1: 0.8, col2_row1: 0.75, col3_row1: 0.8, col4_row1: 0.75, col1_row2: 0.95, col5_row3: 0.7, col6_row4: 0.35, col2_row5: 0.65, col3_row6: 0.7 } },
   { rows: ["output_in", "delay_in", "reverb_in"], cols: ["input", "delay", "reverb"], knobs: { col1_row1: 0.6, col1_row2: 0.8, col2_row1: 0.7, col2_row3: 0.6, col3_row1: 0.7, col3_row2: 0.45 }, amounts: { col1_row2: [-0.35, "lfo"], delay_tone: [-0.4, "drift"] } },
   { rows: ["output_in", "delay_in", "reverb_in", "tube_in"], cols: ["tones", "tube", "delay", "reverb"], knobs: { col1_row1: 0.22, col1_row4: 0.63, col2_row1: 0.22, col2_row2: 0.4, col3_row1: 0.5, col3_row3: 0.45, col4_row1: 0.45 }, amounts: { col2_row2: [0.35, "steps"], col2_row1: [0.35, "lfo"], fold: [0.35, "steps"] } }];
-const KEPT_AS = "times-of-our-sines-wash-patches", FROM = "times-of-our-sines-patches",   // a trial: v17's patches come across, and saving here leaves those alone
+const KEPT_AS = "times-of-our-sines-patches", TRIAL = "times-of-our-sines-wash-patches",   // the trial with Wash kept its own: any saved there take over, once
   tidy = v => Math.round(v * 1000) / 1000;
 const taken = () => ({ rows: rows.map((_, row) => patchedTo(row)[0]), cols: cols.map((_, col) => follows(col)[0]), coupling: tidy(numberOf("coupling")),
   knobs: Object.fromEntries(crossings.filter(id => numberOf(id) > 0.0005).map(id => [id, tidy(numberOf(id))])),
@@ -874,7 +874,8 @@ const RENAMED = { delay_1: "delay_time", rev_size: "wash_size", rev_decay: "wash
 const whole = p => ({ rows: rows.map((_, i) => known(targets, p.rows[i])), cols: cols.map((_, i) => known(sources, p.cols[i])), coupling: p.coupling ?? 1, knobs: p.knobs ?? {},
   amounts: Object.fromEntries(Object.entries(p.amounts ?? {}).map(([id, far]) => [RENAMED[id] ?? id, far]).filter(([id]) => atts[id])) });
 let kept = STARTERS.map(whole);
-try { const was = JSON.parse(localStorage.getItem(KEPT_AS) ?? localStorage.getItem(FROM)); if (Array.isArray(was)) kept = kept.map((p, i) => was[i]?.rows ? whole(was[i]) : p); } catch {}
+try { const tried = localStorage.getItem(TRIAL); if (tried) { localStorage.setItem(KEPT_AS, tried); localStorage.removeItem(TRIAL); } } catch {}
+try { const was = JSON.parse(localStorage.getItem(KEPT_AS)); if (Array.isArray(was)) kept = kept.map((p, i) => was[i]?.rows ? whole(was[i]) : p); } catch {}
 // The same settings, whatever order they are in and however the last digit fell.
 const same = (a, b) => { const near = (p, q) => Object.keys({ ...p, ...q }).every(id => { const [x, k] = [p[id] ?? 0].flat(), [y, l] = [q[id] ?? 0].flat(); return Math.abs(x - y) < 0.006 && k === l; });
   return a.rows.join() === b.rows.join() && a.cols.join() === b.cols.join() && near({ c: a.coupling }, { c: b.coupling }) && near(a.knobs, b.knobs) && near(a.amounts, b.amounts); };
@@ -1862,7 +1863,7 @@ function process(s, c, input, output, n) {
   are the envelope's level times what they were. In the sketch a note starts on the next 128 samples; the plugin has the exact one.
   Tempo stands in for the host's: Play starts that song from its top, and Every goes by it. The plugin has neither: the melody plays while
   the host does. The plugin saves the riff's number (mel_seed) with the song; here it goes when the page closes, as the dials do.
-  This is a trial: the reverb is the library's Wash (branch library-playable-reverb), in place of its Reverb. Hold is wash_hold.
+  The reverb is the library's Wash, at Mix 1. Wash.h is on open-starter's branch library-playable-reverb, not on main yet.
   A MIDI note plays Pitch. The top four rows of the matrix have CCs of their own, for a MIDImix: see MIDIMIX.
   Four patches, kept by the browser here and by the song in the plugin: the matrix, every small knob and Coupling, not the dials. The
   four it comes with are the page's own (STARTERS); saving over one replaces it.
