@@ -245,10 +245,10 @@
   .panel .levels .ctrl-label { font-size: 17px !important; } .input-strip, .input-strip span, .input-strip .input-db, .output-strip, .output-strip span, .subbrand { font-size: 17px !important; } .input-strip .input-db { width: 78px; }
   .empty-socket { align-self: center; justify-self: center; display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 8px 10px; border-radius: 6px; font: 600 19px/21px "Barlow Semi Condensed", sans-serif; }
   .empty-socket .glows { border-radius: 50%; }
-  /* A crossing with nothing plugged in on one side has no knob, and only the line that still goes somewhere. */
-  .unplugged > * { visibility: hidden; pointer-events: none; }
-  #web .v-name.free { border-style: dashed; background: rgba(255,252,240,0.18); box-shadow: none; } #web .v-out .v-name.free i { display: none; } #web .v-in .v-name.free i { visibility: hidden; } #web .v-foot.unplugged { background: none; }
-  #web .v-name.free.on { background: #ffb53a; }
+  /* A name with nothing plugged in: the same plate in the same place, with an empty socket where its colour was. Nothing else changes. */
+  #web .v-name.free { color: rgba(40,28,14,0.62); }
+  #web .v-out .v-name.free i { width: 6px; height: 6px; margin-right: 7px; margin-left: 2px; border-radius: 50%; background: #17140f !important; box-shadow: 0 0 0 2px #8d8778, 0 0 0 3px rgba(20,10,4,0.7); }
+  #web .v-in .v-name.free i { width: 5px; border-radius: 50%; background: #17140f !important; box-shadow: 0 0 0 2px #8d8778, 0 0 0 3px rgba(20,10,4,0.7); }
   .gate-lamp { display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 4px; border-radius: 6px; color: inherit; font: 600 19px/21px "Barlow Semi Condensed", sans-serif; }
   .gate-lamp i { width: 28px; height: 28px; border-radius: 50%; background: #3a1d10; box-shadow: 0 0 0 3px #0d0b08, 0 0 0 5px #6b5c42; }
   .gate-lamp.shining i { background: #ff8a2e; box-shadow: 0 0 0 3px #0d0b08, 0 0 0 5px #6b5c42, 0 0 16px 5px rgba(255,130,40,0.75); }
@@ -524,8 +524,8 @@ const lamp = Object.assign(document.createElement("div"), { className: "gate-lam
 lamp.dataset.source = "gate";
 lamp.append(document.createElement("i"), "Gate");
 put("follow", { el: lamp });
-// Nothing, to plug a row or a column into: an empty socket in the grid's free corner, for both. What is plugged into it leaves the panel.
-const empty = Object.assign(document.createElement("div"), { className: "empty-socket", title: "Nothing. Press a row's or a column's name, then this, to unplug it: its knobs leave the grid until you plug it in again, and come back as they were" });
+// Nothing, to plug a row or a column into: an empty socket in the grid's free corner, for both. Only its name changes: the panel stays as it is.
+const empty = Object.assign(document.createElement("div"), { className: "empty-socket", title: "Nothing. Press a row's or a column's name, then this, to unplug it. Its knobs stay as they are, and do nothing until it is plugged in again" });
 const hole = Object.assign(document.createElement("div"), { className: "glows" });
 hole.style.width = hole.style.height = "50px";
 Lab.picture(hole, "vintage_socket", 50, 50);
@@ -561,14 +561,15 @@ function patched() {
   rowNames.forEach((el, row) => {
     const [id, section] = patchedTo(row);
     el.classList.toggle("free", id === "none");
-    call(el, section, id === "none" ? "plug in" : c[id].name, "");
+    call(el, section, id === "none" ? "empty" : c[id].name, "");
     el.dataset.param = `row${row + 1}_patch`;
     c[`row${row + 1}_patch`].name = id === "none" ? `Row ${row + 1} > Nothing` : `Row ${row + 1} > ${section} ${c[id].name}`;
-    c[`row${row + 1}_patch`].help = id === "none" ? "This row is plugged into nothing, so its knobs are off the panel. To use it, press here, then click the dial or fader it should move" : `This row moves ${c[id].name} in ${section}. To patch it to something else, press here, then click the dial or fader you want, or Nothing to unplug it`;
+    c[`row${row + 1}_patch`].help = id === "none" ? "This row is plugged into nothing, so its knobs do nothing. To use it, press here, then click the dial or fader it should move" : `This row moves ${c[id].name} in ${section}. To patch it to something else, press here, then click the dial or fader you want, or Nothing to unplug it`;
     cols.forEach((_, col) => {
       const [, from, what, full] = follows(col), send = sends[col][row];
-      send.name = `${from} ${what} > ${section} ${c[id].name}`;
+      send.name = `${from}${what && " " + what} > ${section}${id === "none" ? "" : " " + c[id].name}`;
       const way = id === "strike" ? `How hard ${from.toLowerCase()} ${what} hits Strike, each time it rises` : `How far ${from.toLowerCase()} ${what} moves ${c[id].name} in ${section}`;
+      if (loose(col, row)) { send.help = "Plug something into its column and its row, and it is how far the one moves the other"; return; }
       send.help = `${way}. It moves the control, no sound goes through here. ${full}`;
     });
   });
@@ -576,21 +577,13 @@ function patched() {
     const [, section, what, full] = follows(col), state = c[`col${col + 1}_patch`];
     const turned = angle(col);
     colNames[col].classList.toggle("free", free.col(col));
-    call(colNames[col], section, free.col(col) ? "plug in" : deaf(col) ? "no input" : turned === null ? what : turned + "°", "");
+    call(colNames[col], section, free.col(col) ? "empty" : deaf(col) ? "no input" : turned === null ? what : turned + "°", "");
     colNames[col].dataset.param = state.id;
     feet[col].classList.toggle("deaf", deaf(col));
     state.name = `Column ${col + 1} > ${section} ${what}${turned === null ? "" : " at " + turned + "°"}`;
-    if (free.col(col)) { state.name = `Column ${col + 1} > Nothing`; state.help = "Nothing is plugged in here, so this column's knobs are off the panel. To use it, press here, then click what it should follow"; return; }
+    if (free.col(col)) { state.name = `Column ${col + 1} > Nothing`; state.help = "Nothing is plugged in here, so this column's knobs do nothing. To use it, press here, then click what it should follow"; return; }
     state.help = `${full}.${turned === null ? "" : " Another column follows this too, so they are spread round the circle: " + (section === "Memory" ? "each reads the eight steps from a different place, like a canon" : "at 180° one goes up as the other goes down, and in between they take turns") + "."} To follow something else, press here, then click one of the displays on the screen, or a panel at the left, or Nothing to unplug it`;
   });
-  // The knobs and lines that are left. A line runs from the first thing plugged in, through any gaps, to its name.
-  document.querySelectorAll("#web .v-cross").forEach((cross, k) => {
-    const col = Math.floor(k / rows.length), row = k % rows.length, noCol = free.col(col), noRow = free.row(row);
-    const left = cols.some((_, i) => i < col && !free.col(i)), above = rows.some((_, i) => i < row && !free.row(i));
-    cross.classList.toggle("unplugged", noCol || noRow);
-    cross.style.background = [!noRow && (left || !noCol) ? `var(--line) right center / ${left ? 100 : 50}% 4px no-repeat` : "", !noCol && (above || !noRow) ? `var(--line) center bottom / 4px ${above ? 100 : 50}% no-repeat` : ""].filter(Boolean).join(", ") || "none";
-  });
-  feet.forEach((foot, col) => { foot.classList.toggle("unplugged", free.col(col)); });
   const used = rows.map((_, row) => patchedTo(row)[0]);
   for (const id in moving) { moving[id].el.classList.toggle("patched", used.includes(id)); if (!used.includes(id)) moving[id].moved(c[id].getNormalisedValue()); }
 }
@@ -674,11 +667,13 @@ for (const s of Object.values(c)) if (s.kind === "continuous") s.valueChangedEve
 const still = () => c.coupling.getScaledValue() < 0.005 ? "Coupling is at 0, so the grid moves nothing yet. Slide it to the right" : "";
 const idle = col => still() || (deaf(col) ? "Nothing is coming in, so this column moves nothing" : "");
 const unheard = () => silent ? "Nothing is coming in, so this does nothing yet" : "";
+// A knob with nothing at one end of it says so when it is turned or pointed at. It isn't greyed out.
+function loose(col, row) { return free.col(col) ? `Nothing is plugged into column ${col + 1}, so this knob does nothing yet` : free.row(row) ? `Row ${row + 1} is plugged into nothing, so this knob does nothing yet` : ""; }
 const whys = { rate: () => c.clock.getScaledValue() === 0 ? "" : "Step by is on " + c.clock.text() + ", so Rate does nothing",
   lfo_rate: () => c.lfo_every.getScaledValue() === 0 ? "" : "Every is on " + c.lfo_every.text() + ", so Rate does nothing",
   lfo_skew: () => c.lfo_shape.getScaledValue() === 3 ? "Wave is on Random, so Skew does nothing" : "",
   env_from: () => c.env_cycle.getScaledValue() ? "Cycle is on, so the trigger does nothing" : "" };
-const works = Lab.working(c, { idle: { voice_mix: unheard, tube_input: unheard, ...Object.fromEntries(sends.flatMap((column, col) => column.map(s => [s.id, () => idle(col)]))), ...whys }, say: text => { said = text; saidAt = performance.now(); } });
+const works = Lab.working(c, { notes: Object.fromEntries(sends.flatMap((column, col) => column.map((s, row) => [s.id, () => loose(col, row)]))), idle: { voice_mix: unheard, tube_input: unheard, ...Object.fromEntries(sends.flatMap((column, col) => column.map(s => [s.id, () => idle(col)]))), ...whys }, say: text => { said = text; saidAt = performance.now(); } });
 for (const id of ["clock", "lfo_every", "lfo_shape", "env_cycle", "follow_from"]) c[id].valueChangedEvent.addListener(works.show);
 c.coupling.valueChangedEvent.addListener(works.show);
 patches.forEach(id => c[id].valueChangedEvent.addListener(works.show));
@@ -711,7 +706,7 @@ function showTip(el, e) {
   if (el.id === "screen") { const box = el.getBoundingClientRect(); [name, text] = screenParts((e.clientX - box.left) / box.width, (e.clientY - box.top) / box.height, e); }
   else if (state) {
     name = state.name; text = state.help; value = state.kind === "trigger" || state.kind === "toggle" ? "" : state.text();
-    const why = state.id === "voice_mix" || state.id === "tube_input" ? unheard() : whys[state.id]?.() ?? (/^col\d_row/.test(state.id) ? idle(Number(state.id[3]) - 1) : "");
+    const why = state.id === "voice_mix" || state.id === "tube_input" ? unheard() : whys[state.id]?.() ?? (/^col\d_row/.test(state.id) ? loose(state.id[3] - 1, state.id[8] - 1) || idle(Number(state.id[3]) - 1) : "");
     if (why) text = why + ". " + text;
     more = (state.kind === "continuous" ? "Double-click to reset, Shift for fine" : "") + (state.cc != null ? (state.kind === "continuous" ? ". " : "") + "CC " + state.cc : "");
   } else text = el.title || el.dataset.tip || "";
@@ -902,7 +897,7 @@ Lab.sketch(c, (shown, peak) => {
   drawPeeks(moversNow);
   if (shown.sending) {
     const now = shown.sending, loud = now[5];
-    cols.forEach((_, col) => bars[col].show(shown.turned[col]));
+    cols.forEach((_, col) => bars[col].show(free.col(col) ? -1 : shown.turned[col]));
     trail.push([...shown.drift]); if (trail.length > 70) trail.shift();
     heardLately.push([loud, now[6]]); heardLately.shift();
     if (loud > 0.02) quietSince = performance.now();
@@ -1482,7 +1477,7 @@ function process(s, c, input, output, n) {
 <!-- ===== NOTES =====
   Times of Our Sines, stage 1 (docs/SPEC-8x8.md): Sine of Our Times' finished sketch with an 8 x 8 grid, an LFO, an envelope and
   a follower with a gate. The sound engine is untouched. Source and target numbers 0 to 11 and 0 to 23 are in the lists' order.
-  The last of each is Nothing: a row or a column plugged into it does nothing, and its knobs leave the panel, keeping what they were set to.
+  The last of each is Nothing: a row or a column plugged into it does nothing, and its knobs keep what they were set to.
   What the plugin must do that this sketch can't: Every goes by the host's tempo; no OSC here, so it can't play the dungeon.
   Undecided: whether 8 x 8 is too much to follow, and whether eight sources on one control need taming.
 -->
