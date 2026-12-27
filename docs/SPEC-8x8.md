@@ -1,4 +1,6 @@
-# SPEC: the 8 x 8 version
+# SPEC: Times of Our Sines
+
+The 8 x 8 version of Sine of Our Times. The name is Gareth's, 27 December 2026.
 
 A draft to agree, 27 December 2026. Nothing here is built. What the released plugin does is in [SPEC.md](SPEC.md), which this
 doesn't change.
@@ -65,13 +67,14 @@ What it costs:
   pan of each).
 - **The dungeon has to change with it.** It counts 4 columns and 5 rows, and works out what each is patched to by multiplying by 6
   and by 19, the ends of today's two lists. With longer lists it would show the wrong creature.
-- **It also listens for one name, `sine-of-our-times`.** A plugin with another name isn't heard until that changes.
+- **It also listens for one name, `sine-of-our-times`.** It has to listen for `times-of-our-sines` as well.
 - The feed always sends. A release needs a switch for it.
 
 ## A plugin of its own
 
 The released one's controls are fixed: longer lists of sources and targets would change what saved projects are patched to. So this
-gets its own name, bundle and code, and both can be installed.
+is its own plugin, and both can be installed. Name Times of Our Sines, bundle `com.ruminationlab.timesofoursines`, code `Tsin`
+(maker `Rmlb`). Its OSC addresses start `/times-of-our-sines`. The bundle and code can change until it is released, then never.
 
 ## The panel
 
@@ -83,8 +86,7 @@ gets its own name, bundle and code, and both can be installed.
 
 ## To decide
 
-1. Its name.
-2. Which effects are on the master bus: Sift and Room as now, or an echo as well?
-3. Is 8 x 8 too much to follow? The library's rule for the matrix mixer is 4 x 4 and no bigger. The stage 1 sketch is where to
+1. Which effects are on the master bus: Sift and Room as now, or an echo as well?
+2. Is 8 x 8 too much to follow? The library's rule for the matrix mixer is 4 x 4 and no bigger. The stage 1 sketch is where to
    find out.
-4. Stage 1 first, or both at once?
+3. Stage 1 first, or both at once?
