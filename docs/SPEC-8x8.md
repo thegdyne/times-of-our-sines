@@ -69,6 +69,9 @@ Agreed with Gareth, 27 December 2026, as he patches his matrix mixer. In the ske
 - **A MIDI note plays Pitch,** and the drone stays on it. Pitch shows its note.
 - **The matrix's top four rows are on a MIDImix,** as they lie on screen (CCs in the sketch's `MIDIMIX`, the layout in rig-ctl).
 - **Four patches:** click to load, hold to save. Each has the matrix, every attenuverter and Coupling, and not the dials.
+- **The tube is called the Listening Tube wherever it is seen,** as it is a hollow pipe that rings with a microphone in it, not a valve. Its ids stay `tube_...`.
+- **Heat is a sixth sound,** with an In and an Out: the library's `Heat.h` (Type: Tape, Valve, Crunch, Fuzz; Drive), then `Crush.h` as
+  Break. Valve is the library's Tube, renamed here so there is only one tube.
 - **Orange is sound and blue is modulation,** on the knobs and on the light bars.
 - **The reverb has Size, Decay and Bright** beside its type.
 - **Movement into a place for sound does nothing,** and the knob says so.
