@@ -343,18 +343,16 @@ const sources = [["input", "Input", "dry", "The sound coming in: a test sound, a
   ["follow", "Follower", "level", "How loud what is sent into the follower is, against the loudest it has been lately"],
   ["gate", "Gate", "on / off", "The follower's gate: on while what is sent into it is loud enough, off when it isn't"],
   ["none", "Nothing", "", "Nothing is plugged in here"]];
-const cols = ["input", "tones", "tube", "delay", "reverb", "lfo", "env", "drift"];   // what the eight start on
+// It opens on Gareth's own start, and Reset goes back to it: the input to the output at noon, and everything else unplugged and down.
+const cols = ["input", ...Array(7).fill("none")];   // what the eight start on
 // What a row can go into. The first five are places a sound can go, the rest are dials. In the sound's order: see TARGETS there.
 const targets = [["output_in", "Output"], ["tube_in", "Tube"], ["delay_in", "Delay"], ["reverb_in", "Reverb"], ["follow_in", "Follower"],
   ["pitch", "Tones"], ["interval", "Tones"], ["beat", "Tones"], ["fold", "Tones"], ["length", "Tube"], ["place", "Tube"], ["ring", "Tube"], ["strain", "Tube"],
   ["rate", "Memory"], ["hold", "Memory"], ["sift", "Output"], ["coupling", "Grid"], ["space", "Reverb"], ["strike", "Tube"], ["damp", "Tube"],
   ["lfo_rate", "LFO"], ["env_rise", "Envelope"], ["env_fall", "Envelope"],
   ["delay_1", "Delay"], ["delay_2", "Delay"], ["delay_3", "Delay"], ["delay_feedback", "Delay"], ["delay_cross", "Delay"], ["delay_grit", "Delay"], ["none", "Nothing"]];
-const rows = ["output_in", "tube_in", "delay_in", "reverb_in", "follow_in", "pitch", "fold", "length"];   // what the eight start on
+const rows = ["output_in", ...Array(7).fill("none")];   // what the eight start on
 const SOUNDS = 5;   // how many of each list, from the start, are sounds and places for one
-// What it opens with, and what Reset goes back to: a row of it for each column. The drone goes into the tube, both are heard, with a
-// little reverb, and what comes in is heard as it is and sent to the follower.
-const opening = [[0.9, 0, 0, 0, 0.7, 0, 0, 0], [0.25, 0.63, 0, 0, 0, 0, 0, 0], [0.45, 0, 0, 0.55, 0, 0, 0, 0], [0.7, 0, 0, 0, 0, 0, 0, 0], [0.55, 0, 0, 0, 0, 0, 0, 0]];
 // What the Example button sets it to: the input into the delay, the delay into the reverb, the reverb back into the delay, and all three moving something.
 const example = [[0.75, 0, 0.9, 0, 0.7, 0, 0, 0], [0.25, 0.63, 0, 0, 0, 0, 0, 0], [0.45, 0, 0.3, 0.45, 0, 0, 0, 0], [0.7, 0, 0, 0.5, 0, 0, 0, 0], [0.6, 0, 0.35, 0, 0, 0, 0, 0],
   [0, 0, 0, 0, 0, 0, 0.4, 0], [0, 0, 0, 0, 0, 0, 0.35, 0], [0, 0, 0, 0, 0, 0.12, 0, 0.3]];
@@ -392,7 +390,7 @@ const c = Lab.controls([
   { id: "delay_reset", name: "Reset", kind: "trigger", help: "Puts the delay's dials back where they start" },
   { id: "coupling", name: "Coupling", min: 0, max: 1, def: 0.5, unit: "%", cc: 59, help: "How far everything that moves a dial moves it, all at once. At the left nothing moves and every dial stays where you set it. The sounds passing through the matrix take no notice" },
   // Their names and help are written by patched(), as they depend on what the row is patched to.
-  ...cols.flatMap((_, col) => rows.map((_, row) => ({ id: `col${col + 1}_row${row + 1}`, min: 0, max: 1, def: opening[col]?.[row] ?? 0, unit: "%" }))),
+  ...cols.flatMap((_, col) => rows.map((_, row) => ({ id: `col${col + 1}_row${row + 1}`, min: 0, max: 1, def: col + row === 0 ? 0.5 : 0, unit: "%" }))),
   ...cols.map((id, col) => ({ id: `col${col + 1}_source`, name: `Column ${col + 1}`, labels: sources.map(t => t[0]), def: sources.findIndex(t => t[0] === id) })),
   ...cols.map((_, col) => ({ id: `col${col + 1}_patch`, name: `Column ${col + 1}`, kind: "trigger", cc: 111 + col })),
   ...rows.map((id, row) => ({ id: `row${row + 1}_target`, name: `Row ${row + 1}`, labels: targets.map(t => t[0]), def: targets.findIndex(t => t[0] === id) })),
@@ -402,7 +400,7 @@ const c = Lab.controls([
   { id: "steps_reset", name: "Reset", kind: "trigger", cc: 102, help: "Puts Rate and Hold back where they start" },
   { id: "tube_reset",  name: "Reset", kind: "trigger", cc: 103, help: "Puts the tube's dials back where they start" },
   { id: "multi", name: "Multi", kind: "toggle", help: "For plugging several rows, or several columns, into one thing at once. While it is lit, press each name you want: they stay lit, and a second press takes one off. Then click what they should all have, or Nothing. Holding Shift as you press the names does the same" },
-  { id: "web_reset",   name: "Reset", kind: "trigger", cc: 104, help: "Puts the matrix back as it was when the page opened: every knob, row, column and Coupling" },
+  { id: "web_reset",   name: "Reset", kind: "trigger", cc: 104, help: "Clears the matrix to start a new patch: the input goes to the output at noon, and every other row and column is unplugged with its knobs down. Coupling goes back to the middle" },
   { id: "web_example", name: "Example", kind: "trigger", cc: 105, help: "Sets the matrix to a patch to start from, with the delay and the reverb feeding each other, replacing what is there. Reset takes it all back" },
   { id: "heard_reset", name: "Reset", kind: "trigger", cc: 106, help: "Puts Sift back where it starts" },
   { id: "volume",      name: "Volume", min: -60, max: 6, def: 0, unit: "dB", cc: 47, skew: 3, help: "How loud all of it is. It comes before the limiter that catches the peaks, so turning it down makes a hot sound cleaner too. All the way down is silent" },
@@ -811,7 +809,7 @@ function drawScreen(t) {
   const into = row => { const [id, section] = patchedTo(row); return targets.findIndex(x => x[0] === id) < SOUNDS ? `goes into ${section}` : `moves ${section} ${c[id].name}`; };
   const asking = rowsOn.length > 1 ? `Rows ${numbers(rowsOn)}: click an In or a dial for them all` : colsOn.length > 1 ? `Columns ${numbers(colsOn)}: click an Out for them all` : patching >= 0 ? free.row(patching) ? `Row ${patching + 1} is empty. Click an In or a dial` : `Row ${patching + 1} ${into(patching)}, in green. Click an In or a dial` : choosing >= 0 ? free.col(choosing) ? `Column ${choosing + 1} is empty. Click an Out` : `Column ${choosing + 1} takes ${follows(choosing)[1]}, in green. Click an Out` : "", recent = asking || performance.now() - saidAt < 2200;
   if (!t) {
-    print(g, "Press Test riff at the top to switch it on. Stop ends the riff and leaves the tones running", 40, 60, amber, 32);
+    print(g, "Press Test riff at the top to switch it on. You hear it as it is until you build a patch", 40, 60, amber, 32);
     if (recent) print(g, asking || said, W - 40, 110, asking ? amber : pale, 32, "right");
     return;
   }
