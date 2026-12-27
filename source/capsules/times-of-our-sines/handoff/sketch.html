@@ -205,9 +205,14 @@
   .pot-face { position: relative; } .pot-face > .v-face { position: absolute; }
   .pot-face .reads, #web .reads { left: 0; top: 0; width: 100%; height: 100%; }
   .att.v-face { position: absolute; border-radius: 50%; z-index: 2; transition: box-shadow 0.12s; }
-  /* Blue: something moves it. While a mover's Out is picked, green is where that goes and amber is where it could go. */
-  .att.used { box-shadow: 0 0 0 1px #17140f, 0 0 0 4px #2aa7e0; }
-  .aiming .att { box-shadow: 0 0 0 1px #17140f, 0 0 0 3px #ffb53a; } .aiming .att.mine { box-shadow: 0 0 0 1px #17140f, 0 0 0 4px #35e06f, 0 0 7px 4px rgba(40,230,110,0.55); }
+  /* The ring is in the colour of what moves it, and glows as that moves. While a mover's Out is picked, green is where that goes, amber is
+     where it could go, and one that something else has keeps that one's colour. */
+  .att::after { content: ""; position: absolute; inset: 0; border-radius: 50%; pointer-events: none; opacity: 0; }
+  .att.used::after { box-shadow: 0 0 0 1px #17140f, 0 0 0 4px var(--whose), 0 0 9px 5px var(--whose); opacity: var(--glow-now, 1); }
+  .att.used { box-shadow: 0 0 0 1px #17140f, 0 0 0 4px color-mix(in srgb, var(--whose) 55%, #17140f); }
+  .aiming .att:not(.used) { box-shadow: 0 0 0 1px #17140f, 0 0 0 3px #ffb53a; }
+  .aiming .att.mine { box-shadow: 0 0 0 1px #17140f, 0 0 0 4px #35e06f, 0 0 7px 4px rgba(40,230,110,0.55); } .aiming .att.mine::after { opacity: 0; }
+  .jack[data-source] .glows.owned, .gate-lamp i.owned { box-shadow: 0 0 0 1px #17140f, 0 0 0 4px var(--whose); }
   .jack.aimed, .gate-lamp.aimed { background: #ffb53a; color: #1c140a !important; box-shadow: 0 0 14px 4px rgba(255,150,40,0.8); }
   .jack[data-source], .gate-lamp { cursor: pointer; }
   #web .v-foot.cool .v-face { filter: hue-rotate(172deg) saturate(1.25) brightness(1.15); }
@@ -267,8 +272,8 @@
   .key { display: flex; justify-content: center; gap: 34px; font: 600 19.2px/22px "Barlow Semi Condensed", sans-serif; letter-spacing: 0.02em; } .key span { display: flex; align-items: center; gap: 9px; }
   .key i { width: 26px; height: 7px; border-radius: 4px; box-shadow: 0 0 0 2px #17140f; }
   .gate-lamp { display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 4px; border-radius: 6px; color: inherit; font: 600 19.2px/21px "Barlow Semi Condensed", sans-serif; }
-  .gate-lamp i { width: 28px; height: 28px; border-radius: 50%; background: #3a1d10; box-shadow: 0 0 0 3px #0d0b08, 0 0 0 5px #6b5c42; }
-  .gate-lamp.shining i { background: #ff8a2e; box-shadow: 0 0 0 3px #0d0b08, 0 0 0 5px #6b5c42, 0 0 16px 5px rgba(255,130,40,0.75); }
+  .gate-lamp i { width: 28px; height: 28px; border-radius: 50%; background: #3a1d10; }
+  .gate-lamp.shining i { background: #ff8a2e; }
   .choosing-source [data-source] { outline: 4px solid #ffb53a; outline-offset: 2px; cursor: crosshair; }
   /* While patching, amber is what can be picked and green is what it is patched to now. The green is a box round the whole control as
      well as another colour, so it doesn't rely on telling the two apart. */
@@ -307,7 +312,7 @@
     <div class="side">
       <section class="pane white" id="webPane"><div class="head" id="webHead"><h2>Matrix</h2></div>
         <div class="pane-row" id="web"></div>
-        <div class="key" id="key"><span><i style="background:#ff9a3c"></i>Sound passes through</span><span><i style="background:#3fb4d6"></i>Moves a dial</span><span>Small knob: click an Out, then turn it</span></div>
+        <div class="key" id="key"><span><i style="background:#ff9a3c"></i>Sound passes through</span><span><i style="background:#3fb4d6"></i>Moves a dial</span><span>Small knob: click an Out, then turn it. Its ring has that Out's colour</span></div>
         <div class="ends"><span>None</span><div id="coupling"></div><span>All</span></div>
         <div class="under">Coupling: how far everything in blue moves</div>
       </section>
@@ -367,7 +372,9 @@ const targets = [["output_in", "Output"], ["tube_in", "Tube"], ["delay_in", "Del
 const rows = ["output_in", ...Array(7).fill("none")];   // what the eight start on
 const SOUNDS = 5;   // how many of each list, from the start, are sounds and places for one
 // What can move an attenuverter, in the sound's order; 0 is nothing yet. Each is a source as well: the same id.
-const movers = [["none", "Nothing"], ["lfo", "LFO"], ["env", "Envelope"], ["drift", "Drift"], ["steps", "Memory"], ["follow", "Follower"], ["gate", "Gate"]];
+// The colour is worn by its Out, its picture and every attenuverter it moves. None is near the green and amber of patching, or sound's orange.
+const movers = [["none", "Nothing", "transparent"], ["lfo", "LFO", "#4c8dff"], ["env", "Envelope", "#b06cff"], ["drift", "Drift", "#ff5cb8"], ["steps", "Memory", "#ffffff"], ["follow", "Follower", "#22d6ea"], ["gate", "Gate", "#ff4438"]];
+const colourOf = Object.fromEntries(movers.map(([id, , colour]) => [id, colour]));
 // The dials that have an attenuverter. So has every knob of the matrix. <id>_amt is how far, and which way, and <id>_by is what moves it.
 const moved = ["pitch", "interval", "beat", "fold", "length", "place", "ring", "strain", "rate", "hold", "sift", "rev_size", "rev_decay", "rev_bright", "lfo_rate", "env_rise", "env_fall",
   "delay_1", "delay_2", "delay_3", "delay_feedback", "delay_cross", "delay_grit", "drift_speed"];
@@ -559,7 +566,7 @@ document.querySelectorAll("#web .v-cross").forEach((cross, k) => {
 pot("heard", "sift", 72);
 const meter = put("heard", Vintage.meter({ size: 92, help: "How loud the whole thing is. Around 0 is a good level. Well into the red it is too hot: turn Volume down" }));
 put("heard", Vintage.knob(c.volume, { size: 84, kind: "amp" })).el.dataset.param = "volume";
-const surface = { Tones: "#d0ae6c", Tube: "#b4b6b8", Memory: "#7d4030", Input: "#7a4a28", Output: "#2c271f", Grid: "#d9d1bf", Delay: "#a8543c", Reverb: "#5c6f8a", Drift: "#3d93a6", LFO: "#7fc4a8", Envelope: "#8f7fc4", Follower: "#c9a24a", Gate: "#ff8a2e", Nothing: "transparent" };
+const surface = { Tones: "#d0ae6c", Tube: "#b4b6b8", ...Object.fromEntries(movers.slice(1).map(([, name, colour]) => [name, colour])), Input: "#7a4a28", Output: "#2c271f", Grid: "#d9d1bf", Delay: "#a8543c", Reverb: "#5c6f8a", Nothing: "transparent" };
 const call = (el, section, what, help) => { el.innerHTML = `<i style="background:${surface[section]}"></i>${section}<small>${what}</small>`; el.title = help; };
 Lab.crossfader(document.getElementById("coupling"), c.coupling);
 const wentBar = Object.assign(document.createElement("div"), { className: "went-bar" });
@@ -602,6 +609,7 @@ for (const id of ["follow_rise", "follow_fall", "gate_at"]) pot("follow", id, 66
 const lamp = Object.assign(document.createElement("div"), { className: "gate-lamp", title: "Lit while the follower's sound is loud enough. It can set the envelope off, or move things itself: click it, then turn any small knob" });
 lamp.dataset.source = "gate";
 lamp.append(document.createElement("i"), "Gate");
+lamp.firstChild.classList.add("owned"); lamp.firstChild.style.setProperty("--whose", colourOf.gate);
 put("follow", { el: lamp });
 // Each part's own sockets. A row is plugged into an In, a column takes from an Out.
 const jack = (id, name, title, { into, from }) => {
@@ -612,6 +620,7 @@ const jack = (id, name, title, { into, from }) => {
   if (from) el.dataset.source = from;
   document.getElementById(id + "Jacks").append(el);
   if (into) target(into, el, () => {}, hole);
+  if (colourOf[from]) { hole.classList.add("owned"); hole.style.setProperty("--whose", colourOf[from]); }
 };
 const TO = "To send something here, press the name of a row in the matrix, at its right, then this", OUT = "To use it, press the name of a column in the matrix, at its foot, then this";
 jack("tones", "Out", "The three tones. " + OUT, { from: "tones" });
@@ -811,7 +820,7 @@ const goes = k => [...Object.keys(atts).filter(id => numberOf(id + "_by") === k 
 const through = k => cols.flatMap((_, col) => follows(col)[0] !== movers[k][0] ? [] : rows.map((_, row) => row).filter(row => kindOf(col, row) === "moves" && sends[col][row].getScaledValue() > 0.005).map(row => patchedTo(row)[0]));
 function light() {
   panel.classList.toggle("aiming", aim > 0);
-  for (const id in atts) { const by = numberOf(id + "_by"), on = numberOf(id + "_amt") !== 0; atts[id].classList.toggle("used", on && by > 0); atts[id].classList.toggle("mine", on && aim > 0 && by === aim); }
+  for (const id in atts) { const by = numberOf(id + "_by"), on = numberOf(id + "_amt") !== 0; atts[id].classList.toggle("used", on && by > 0); atts[id].style.setProperty("--whose", movers[by][2]); atts[id].classList.toggle("mine", on && aim > 0 && by === aim); }
   document.querySelectorAll(".jack[data-source], .gate-lamp").forEach(el => el.classList.toggle("aimed", aim > 0 && el.dataset.source === movers[aim][0]));
   if (aim) mark([...colNames.filter((_, col) => follows(col)[0] === movers[aim][0]), ...through(aim).map(id => moving[id].el)]);
 }
@@ -1031,16 +1040,16 @@ function drawPeeks(m) {
 
   const shape = c.lfo_shape.getScaledValue(), every = c.lfo_every.getScaledValue(), skew = c.lfo_skew.getScaledValue(), hz = m?.hz ?? c.lfo_rate.getScaledValue();
   let box = clear("lfo", every ? "every " + c.lfo_every.text() : hertz(hz), reaches("lfo"), true);
-  if (shape === 3) line(box, lately(past.lfo), "#7fc4a8");
+  if (shape === 3) line(box, lately(past.lfo), colourOf.lfo);
   else {
-    line(box, Array.from({ length: 241 }, (_, i) => [i / 240, waveAt(shape, Math.min(0.99999, i / 240), skew)]), "#7fc4a8");
+    line(box, Array.from({ length: 241 }, (_, i) => [i / 240, waveAt(shape, Math.min(0.99999, i / 240), skew)]), colourOf.lfo);
     if (m && hz < 8) spot(box, m.place, waveAt(shape, m.place, skew));
   }
 
   const rise = m?.rise ?? c.env_rise.getScaledValue(), fall = m?.fall ?? c.env_fall.getScaledValue(), curve = c.env_curve.getScaledValue(), top = rise / (rise + fall), cycling = c.env_cycle.getScaledValue() === 1;
   const slope = p => bent(p < top ? p / top : (1 - p) / (1 - top), curve);
   box = clear("env", cycling ? "round " + hertz(1 / (rise + fall)) : `up ${secs(rise)}, down ${secs(fall)}`, reaches("env"), false);
-  line(box, [...Array.from({ length: 60 }, (_, i) => [top * i / 60, slope(top * i / 60)]), ...Array.from({ length: 121 }, (_, i) => [top + (1 - top) * i / 120, slope(top + (1 - top) * i / 120)])], "#a998e0");
+  line(box, [...Array.from({ length: 60 }, (_, i) => [top * i / 60, slope(top * i / 60)]), ...Array.from({ length: 121 }, (_, i) => [top + (1 - top) * i / 120, slope(top + (1 - top) * i / 120)])], colourOf.env);
   if (m && (m.env > 0.004 || cycling)) spot(box, m.through, slope(m.through));
 
   const deafNow = !fed("follow_in");
@@ -1050,7 +1059,7 @@ function drawPeeks(m) {
   lately(past.gate).forEach(([p, on]) => { if (on > 0.5) g.fillRect(box.x + box.w * p, box.base - box.high, box.w / KEPT + 0.7, box.high); });
   g.strokeStyle = "#ff8a2e"; g.lineWidth = 3; g.setLineDash([12, 9]); g.beginPath(); g.moveTo(box.x, level); g.lineTo(box.x + box.w, level); g.stroke(); g.setLineDash([]);
   line(box, lately(past.heard), "rgba(242,235,217,0.35)", 3);
-  line(box, lately(past.follow), "#e6bd5c");
+  line(box, lately(past.follow), colourOf.follow);
   // The three sines, each on a line of its own with its pitch, then what they make together, after Fold.
   {
     const g = peeks.tones, W = g.canvas.width, H = g.canvas.height, t = m?.tones, pitch = t?.pitch ?? numberOf("pitch"), beat = t?.beat ?? numberOf("beat"), interval = t?.interval ?? numberOf("interval"), second = t?.second ?? 0.6, third = t?.third ?? 0;
@@ -1071,13 +1080,13 @@ function drawPeeks(m) {
     g.fillStyle = "#11120e"; g.fillRect(0, 0, W, H);
     for (let b = 0; b < 8; b++) { g.fillStyle = (bits >> b) & 1 ? (b > 4 ? red : amber) : "rgba(242,235,217,0.16)"; g.beginPath(); g.arc(42 + (b % 4) * (W - 84) / 3, 50 + 62 * Math.floor(b / 4), 17, 0, 7); g.fill(); }
     g.fillStyle = "rgba(242,235,217,0.16)"; g.fillRect(24, H - 52, W - 48, 10);
-    g.fillStyle = red; g.fillRect(24 + (W - 48) * (step * 0.5 + 0.5) - 6, H - 64, 12, 34);
+    g.fillStyle = colourOf.steps; g.fillRect(24 + (W - 48) * (step * 0.5 + 0.5) - 6, H - 64, 12, 34);
   }
   // Drift: where the chaos is, and where it has just been.
   {
     const g = peeks.drift, W = g.canvas.width, H = g.canvas.height;
     g.fillStyle = "#11120e"; g.fillRect(0, 0, W, H);
-    trail.forEach(([px, pz], i) => { g.fillStyle = `rgba(111,207,230,${(0.08 + 0.7 * (i / trail.length) ** 2).toFixed(2)})`; g.beginPath(); g.arc(W / 2 + W * 0.42 * px, H / 2 - H * 0.4 * pz, i === trail.length - 1 ? 12 : 5, 0, 7); g.fill(); });
+    trail.forEach(([px, pz], i) => { g.fillStyle = `rgba(255,92,184,${(0.08 + 0.7 * (i / trail.length) ** 2).toFixed(2)})`; g.beginPath(); g.arc(W / 2 + W * 0.42 * px, H / 2 - H * 0.4 * pz, i === trail.length - 1 ? 12 : 5, 0, 7); g.fill(); });
   }
   lamp.classList.toggle("shining", past.gate.at(-1) > 0.5);
 }
@@ -1118,6 +1127,11 @@ Lab.sketch(c, (shown, peak) => {
   if (shown.places) for (const id in moving) {
     const k = targets.findIndex(t => t[0] === id), byRow = rows.some((_, row) => patchedTo(row)[0] === id);
     if (byRow || (pots[id] && c[id + "_amt"]?.getScaledValue())) moving[id].moved(shown.places[k]); else if (pots[id]) moving[id].moved(null);
+  }
+  // Each ring glows as far as its mover has got: from its lowest to its highest.
+  if (shown.sending) for (const id in atts) if (atts[id].classList.contains("used")) {
+    const by = numberOf(id + "_by"), v = shown.sending[4 + by], glow = (by <= 1 || by === 3 || by === 4 ? 0.5 + 0.5 * v : v).toFixed(2);
+    if (atts[id].dataset.glow !== glow) { atts[id].dataset.glow = glow; atts[id].style.setProperty("--glow-now", glow); }
   }
   if (shown.sends) crossings.forEach((id, k) => slots[k].to(numberOf(id + "_amt") ? shown.sends[k] : null));
 }, { test: ["riff", "voice", "drums"] });
