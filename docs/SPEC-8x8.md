@@ -65,6 +65,10 @@ Agreed with Gareth, 27 December 2026, as he patches his matrix mixer. In the ske
 - **An attenuverter beside every knob of the matrix, and beside the dials, lets something move it.** Click a mover's Out: green is where
   it goes, amber is where it could. Turning a small knob sends it there, right for up and left for down. One mover to each. This is as well
   as the matrix, which carries both sound and modulation.
+- **Each source has its own colour,** worn by its Out and by the ring of every attenuverter it moves, which glows as the source moves.
+- **A MIDI note plays Pitch,** and the drone stays on it. Pitch shows its note.
+- **The matrix's top four rows are on a MIDImix,** as they lie on screen (CCs in the sketch's `MIDIMIX`, the layout in rig-ctl).
+- **Four patches:** click to load, hold to save. Each has the matrix, every attenuverter and Coupling, and not the dials.
 - **Orange is sound and blue is modulation,** on the knobs and on the light bars.
 - **The reverb has Size, Decay and Bright** beside its type.
 - **Movement into a place for sound does nothing,** and the knob says so.

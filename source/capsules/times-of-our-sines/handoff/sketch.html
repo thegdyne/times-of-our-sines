@@ -213,6 +213,9 @@
   .aiming .att:not(.used) { box-shadow: 0 0 0 1px #17140f, 0 0 0 3px #ffb53a; }
   .aiming .att.mine { box-shadow: 0 0 0 1px #17140f, 0 0 0 4px #35e06f, 0 0 7px 4px rgba(40,230,110,0.55); } .aiming .att.mine::after { opacity: 0; }
   .jack[data-source] .glows.owned, .gate-lamp i.owned { box-shadow: 0 0 0 1px #17140f, 0 0 0 4px var(--whose); }
+  .patch-slots { display: flex; align-items: center; gap: 7px; margin: 0 18px 0 auto; font: 600 19.2px/21px "Barlow Semi Condensed", sans-serif; } .patch-slots .pill-btn { width: 42px; height: 29px; font-size: 19.2px; position: relative; overflow: hidden; }
+  .patch-slots .pill-btn::before { content: ""; position: absolute; inset: 0; background: rgba(255,181,58,0.75); transform: scaleX(0); transform-origin: left; } .patch-slots .is-saving::before { transform: scaleX(1); transition: transform 0.9s linear; }
+  .patch-slots .is-loaded { background: var(--lit); color: #2a1605; text-shadow: none; box-shadow: var(--glow); }
   .jack.aimed, .gate-lamp.aimed { background: #ffb53a; color: #1c140a !important; box-shadow: 0 0 14px 4px rgba(255,150,40,0.8); }
   .jack[data-source], .gate-lamp { cursor: pointer; }
   #web .v-foot.cool .v-face { filter: hue-rotate(172deg) saturate(1.25) brightness(1.15); }
@@ -430,6 +433,8 @@ const c = Lab.controls([
   { id: "tones_reset", name: "Reset", kind: "trigger", cc: 101, help: "Puts Pitch, Interval, Beat and Fold back where they start" },
   { id: "steps_reset", name: "Reset", kind: "trigger", cc: 102, help: "Puts Rate and Hold back where they start" },
   { id: "tube_reset",  name: "Reset", kind: "trigger", cc: 103, help: "Puts the tube's dials back where they start" },
+  ...[["a drone, wandering"], ["the input through the tube, the delay and the reverb"], ["the input into a delay and a reverb that feed each other"], ["a drone that pulses and echoes"]].map(([what], i) => ({ id: `patch_${i + 1}`, name: `Patch ${i + 1}`, kind: "trigger",
+    help: `Click to load it, hold for a second to save over it. It keeps the whole matrix, every small knob and Coupling, and leaves the dials alone. It starts as ${what}` })),
   { id: "multi", name: "Multi", kind: "toggle", help: "For plugging several rows, or several columns, into one thing at once. While it is lit, press each name you want: they stay lit, and a second press takes one off. Then click what they should all have, or Nothing. Holding Shift as you press the names does the same" },
   { id: "web_reset",   name: "Reset", kind: "trigger", cc: 104, help: "Clears the matrix to start a new patch: the input goes to the output at noon, and every other row and column is unplugged with its knobs down. Nothing moves anything, and Coupling goes back to All" },
   { id: "heard_reset", name: "Reset", kind: "trigger", cc: 106, help: "Puts Sift back where it starts" },
@@ -592,7 +597,7 @@ put("tonesHead", resetsFor([{ id: "tones_reset", knobs: ["pitch", "interval", "b
 put("stepsHead", resetsFor([{ id: "steps_reset", knobs: ["rate", "hold"] }]));
 put("tubeHead", resetsFor([{ id: "tube_reset", knobs: ["length", "place", "ring", "strain"] }]));
 const all = sends.flat().map(s => s.id), patches = [...rows.map((_, row) => `row${row + 1}_target`), ...cols.map((_, col) => `col${col + 1}_source`)];
-put("webHead", resetsFor([{ id: "web_reset", knobs: [...all, ...patches, "coupling"] }]));
+put("webHead", resetsFor([{ id: "web_reset", knobs: [...all, ...patches, "coupling", ...moved.flatMap(id => [id + "_amt", id + "_by"])] }]));
 const multi = Lab.button(c.multi);
 multi.el.dataset.param = "multi";
 document.querySelector("#webHead .resets").prepend(multi.el);
@@ -791,6 +796,68 @@ document.addEventListener("pointerdown", e => {
 empty.addEventListener("click", () => { said = "Press a row's or a column's name first, then Nothing, to unplug it"; saidAt = performance.now(); if (!playing) drawScreen(null); });
 document.addEventListener("keydown", e => { if (e.key !== "Escape") return; aimAt(0); if (patching >= 0) patch(-1); if (choosing >= 0) choose(-1); });
 
+// ---- patches: four slots, kept by this browser. Each has the matrix's rows, columns and knobs, every small knob and Coupling, by name, so
+// a longer list of sources later doesn't change what one is plugged into. The plugin keeps them with the song.
+const STARTERS = [
+  { rows: ["output_in", "tube_in", "reverb_in"], cols: ["tones", "tube", "reverb"], knobs: { col1_row1: 0.3, col1_row2: 0.63, col2_row1: 0.6, col2_row3: 0.6, col3_row1: 0.65 }, amounts: { place: [0.45, "drift"], strain: [0.3, "lfo"], col1_row1: [0.25, "drift"] } },
+  { rows: ["output_in", "tube_in", "ring", "strain", "delay_in", "reverb_in"], cols: ["input", "tube", "delay", "reverb", "lfo", "env"], knobs: { col1_row1: 0.8, col2_row1: 0.75, col3_row1: 0.8, col4_row1: 0.75, col1_row2: 0.95, col5_row3: 0.7, col6_row4: 0.35, col2_row5: 0.65, col3_row6: 0.7 } },
+  { rows: ["output_in", "delay_in", "reverb_in"], cols: ["input", "delay", "reverb"], knobs: { col1_row1: 0.6, col1_row2: 0.8, col2_row1: 0.7, col2_row3: 0.6, col3_row1: 0.7, col3_row2: 0.45 }, amounts: { col1_row2: [-0.35, "lfo"], delay_grit: [0.4, "drift"] } },
+  { rows: ["output_in", "delay_in", "reverb_in", "tube_in"], cols: ["tones", "tube", "delay", "reverb"], knobs: { col1_row1: 0.22, col1_row4: 0.63, col2_row1: 0.22, col2_row2: 0.4, col3_row1: 0.5, col3_row3: 0.45, col4_row1: 0.45 }, amounts: { col2_row2: [0.35, "steps"], col2_row1: [0.35, "lfo"], fold: [0.35, "steps"] } }];
+const KEPT_AS = "times-of-our-sines-patches", tidy = v => Math.round(v * 1000) / 1000;
+const taken = () => ({ rows: rows.map((_, row) => patchedTo(row)[0]), cols: cols.map((_, col) => follows(col)[0]), coupling: tidy(numberOf("coupling")),
+  knobs: Object.fromEntries(crossings.filter(id => numberOf(id) > 0.0005).map(id => [id, tidy(numberOf(id))])),
+  amounts: Object.fromEntries(Object.keys(atts).filter(id => numberOf(id + "_by") && Math.abs(numberOf(id + "_amt")) > 0.0005).map(id => [id, [tidy(numberOf(id + "_amt")), movers[numberOf(id + "_by")][0]]])) });
+const whole = p => ({ rows: rows.map((_, i) => p.rows[i] ?? "none"), cols: cols.map((_, i) => p.cols[i] ?? "none"), coupling: p.coupling ?? 1, knobs: p.knobs ?? {}, amounts: p.amounts ?? {} });
+let kept = STARTERS.map(whole);
+try { const was = JSON.parse(localStorage.getItem(KEPT_AS)); if (Array.isArray(was)) kept = kept.map((p, i) => was[i]?.rows ? whole(was[i]) : p); } catch {}
+// The same settings, whatever order they are in and however the last digit fell.
+const same = (a, b) => { const near = (p, q) => Object.keys({ ...p, ...q }).every(id => { const [x, k] = [p[id] ?? 0].flat(), [y, l] = [q[id] ?? 0].flat(); return Math.abs(x - y) < 0.006 && k === l; });
+  return a.rows.join() === b.rows.join() && a.cols.join() === b.cols.join() && near({ c: a.coupling }, { c: b.coupling }) && near(a.knobs, b.knobs) && near(a.amounts, b.amounts); };
+function loadPatch(i) {
+  hushed = performance.now() + 600;
+  if (patching >= 0) patch(-1);
+  if (choosing >= 0) choose(-1);
+  aimAt(0);
+  const p = kept[i], place = (list, id) => Math.max(0, list.findIndex(t => t[0] === id));
+  // Every knob down first, so nothing goes somewhere it was never meant to on the way.
+  crossings.forEach(id => c[id].setScaledValue(0));
+  Object.keys(atts).forEach(id => { if (numberOf(id + "_amt")) c[id + "_amt"].setScaledValue(0); });
+  p.rows.forEach((id, row) => c[`row${row + 1}_target`].setScaledValue(place(targets, id)));
+  p.cols.forEach((id, col) => c[`col${col + 1}_source`].setScaledValue(place(sources, id)));
+  for (const id in p.knobs) c[id]?.setScaledValue(p.knobs[id]);
+  for (const id in p.amounts) if (atts[id]) { const [far, by] = p.amounts[id]; c[id + "_by"].setScaledValue(place(movers, by)); c[id + "_amt"].setScaledValue(far); }
+  c.coupling.setScaledValue(p.coupling);
+  light(); lightSlots();
+  said = `Patch ${i + 1}`; saidAt = performance.now();
+  if (!playing) drawScreen(null);
+}
+function savePatch(i) {
+  kept[i] = taken();
+  let ok = true;
+  try { localStorage.setItem(KEPT_AS, JSON.stringify(kept)); } catch { ok = false; }
+  said = ok ? `Saved as patch ${i + 1}` : `Saved as patch ${i + 1}, but this browser will forget it when the page closes`; saidAt = performance.now();
+  lightSlots();
+  if (!playing) drawScreen(null);
+}
+const slotRow = Object.assign(document.createElement("div"), { className: "patch-slots", textContent: "Patch" });
+const slotKeys = kept.map((_, i) => {
+  const key = Object.assign(document.createElement("button"), { type: "button", className: "pill-btn", textContent: i + 1 }), state = c[`patch_${i + 1}`];
+  let timer = 0, done = false;
+  key.dataset.param = state.id; key.title = state.help;
+  const letGo = () => { clearTimeout(timer); key.classList.remove("is-saving"); };
+  key.addEventListener("pointerdown", () => { done = false; key.classList.add("is-saving"); timer = setTimeout(() => { done = true; letGo(); savePatch(i); }, 900); });
+  key.addEventListener("pointerleave", letGo);
+  key.addEventListener("click", () => { letGo(); if (!done) loadPatch(i); done = false; });
+  state.valueChangedEvent.addListener(() => { if (state.isOn()) loadPatch(i); });
+  slotRow.append(key);
+  return key;
+});
+document.querySelector("#webHead h2").after(slotRow);
+// A slot is lit while what is on the panel is what is in it.
+let slotTimer = 0;
+function lightSlots() { clearTimeout(slotTimer); const now = taken(); slotKeys.forEach((key, i) => key.classList.toggle("is-loaded", same(now, kept[i]))); }
+[...crossings, ...Object.keys(atts).map(id => id + "_amt"), ...patches, "coupling"].forEach(id => c[id].valueChangedEvent.addListener(() => { clearTimeout(slotTimer); slotTimer = setTimeout(lightSlots, 120); }));
+
 // ---- notes: a MIDI keyboard plays Pitch, exactly on the note, and the drone stays there. The page's bar only takes controls, so this
 // listens beside it. A note past either end of Pitch comes out an octave or two nearer. The buttons of a MIDImix, a UC4 or a Launchpad
 // send notes too, and those aren't a tune, so they are left out.
@@ -888,7 +955,8 @@ const whys = { ...Object.fromEntries(Object.keys(partOf).map(id => [id, () => un
   lfo_rate: () => c.lfo_every.getScaledValue() === 0 ? "" : "Every is on " + c.lfo_every.text() + ", so Rate does nothing",
   lfo_skew: () => c.lfo_shape.getScaledValue() === 3 ? "Wave is on Random, so Skew does nothing" : "",
   env_from: () => c.env_cycle.getScaledValue() ? "Cycle is on, so the trigger does nothing" : "" };
-const works = Lab.working(c, { notes: Object.fromEntries(sends.flatMap((column, col) => column.map((s, row) => [s.id, () => loose(col, row)]))), idle: { ...Object.fromEntries(sends.flatMap((column, col) => column.map((s, row) => [s.id, () => idle(col, row)]))), ...whys }, say: text => { said = text; saidAt = performance.now(); } });
+let hushed = 0;   // loading a patch moves many knobs at once, and none of them is what to talk about
+const works = Lab.working(c, { notes: Object.fromEntries(sends.flatMap((column, col) => column.map((s, row) => [s.id, () => loose(col, row)]))), idle: { ...Object.fromEntries(sends.flatMap((column, col) => column.map((s, row) => [s.id, () => idle(col, row)]))), ...whys }, say: text => { if (performance.now() < hushed) return; said = text; saidAt = performance.now(); } });
 for (const id of ["clock", "lfo_every", "lfo_shape", "env_cycle"]) c[id].valueChangedEvent.addListener(works.show);
 c.coupling.valueChangedEvent.addListener(works.show);
 patches.forEach(id => c[id].valueChangedEvent.addListener(works.show));
@@ -1665,6 +1733,8 @@ function process(s, c, input, output, n) {
   Overtones or Input as levels: send the sound into the follower. Strike quietens only the tube, and not the tones.
   The delay is the library's DelayNoMore3 on the branch library-delay-no-more-3, worked by its together(), each at 0.8 and mixed to one.
   A MIDI note plays Pitch. The top four rows of the matrix have CCs of their own, for a MIDImix: see MIDIMIX.
+  Four patches, kept by the browser here and by the song in the plugin: the matrix, every small knob and Coupling, not the dials. The
+  four it comes with are the page's own (STARTERS); saving over one replaces it.
   Multi is a control, for MIDI later: no CC yet. With it lit, a row's or a column's push adds that one to those waiting.
   What the plugin must do that this sketch can't: Every goes by the host's tempo; no OSC here, so it can't play the dungeon.
 -->
