@@ -377,7 +377,7 @@ const c = Lab.controls([
   { id: "input_level", name: "Input", min: -24, max: 12, def: 0, unit: "dB", cc: 43 },
   { id: "input_mute",  name: "Mute",  kind: "toggle", cc: 86, help: "Shuts the input off. The tones and the tube carry on" },
 
-  { id: "pitch",    name: "Pitch",    min: 32, max: 440, def: 82.4, unit: "Hz", cc: 21, skew: 0.3, help: "The first tone. The tube only rings loudly when this lands near one of its own notes" },
+  { id: "pitch",    name: "Pitch",    min: 32, max: 440, def: 82.4, unit: "Hz", cc: 21, skew: 0.3, help: "The first tone, and the note nearest to it. A MIDI keyboard plays it, and it stays on the last note played. The tube only rings loudly when this lands near one of its own notes" },
   { id: "interval", name: "Interval", min: 1, max: 4, def: 1.5, unit: "x", cc: 22, skew: 0.6, help: "The third tone, as a multiple of Pitch. 1.5 is a fifth, 2 an octave" },
   { id: "beat",     name: "Beat",     min: 0.02, max: 18, def: 0.55, unit: "Hz", cc: 23, skew: 0.3, help: "How far the second tone is from the first. They swell against each other this many times a second" },
   { id: "fold",     name: "Fold",     min: 0, max: 1, def: 0, unit: "%", cc: 45, help: "Folds the tops of the tones back down on themselves, then back up again, up to four times. You see it at the bottom left of the screen, and it is in everything the tones are sent to" },
@@ -471,6 +471,8 @@ window.RUMINATION_STRIPS.vintage_knob_pointer = { file: "../../../../../../open-
 // v-lively: its shadow is a box's and not a filter, which is much less to draw with this many of them.
 const pointer = (state, size) => { const el = Vintage.knob(state, { size, kind: "pointer" }).el.querySelector(".v-face"); el.classList.add("v-lively"); return el; };
 const numberOf = id => c[id].getScaledValue(), bit = v => Math.max(0, Math.min(1, v));
+// A pitch as a note, the nearest, and how many cents it is from it when that is more than 5.
+const noteOf = hz => { const at = 69 + 12 * Math.log2(hz / 440), near = Math.round(at), off = Math.round(100 * (at - near)); return ["C", "C#", "D", "D#", "E", "F", "F#", "G", "G#", "A", "A#", "B"][(near % 12 + 12) % 12] + (Math.floor(near / 12) - 1) + (Math.abs(off) > 5 ? ` ${off > 0 ? "+" : "-"}${Math.abs(off)}c` : ""); };
 // The slot round a knob, cut in the panel: lit as far as the knob is turned, in its own colour, and in blue from there to where it has been
 // moved. glow() gives the colours, or null for one that does nothing just now.
 const SOUND_LIT = ["rgba(255,130,30,0.45)", "#ff8a1f", "#fff0d2"], MOVES_LIT = ["rgba(40,170,235,0.45)", "#2aa7e0", "#c9f4ff"], DIAL_LIT = ["transparent", "#f0e2c0", "#fffaf0"], NOT_LIT = ["transparent", "#8d8778", "#8d8778"];
@@ -519,7 +521,7 @@ function pot(row, id, size) {
   name.style.marginRight = spare + "px"; name.style.whiteSpace = "nowrap";
   el.append(face, name, value);
   el.dataset.param = id; el.title = state.help ?? "";
-  const say = () => { const v = state.getScaledValue(); value.textContent = state.unit === "s" || /_(rise|fall)$/.test(id) ? v < 0.1 ? `${(1000 * v).toFixed(v < 0.01 ? 1 : 0)} ms` : `${v.toFixed(2)} s` : state.text(); };
+  const say = () => { const v = state.getScaledValue(); value.textContent = state.unit === "s" || /_(rise|fall)$/.test(id) ? v < 0.1 ? `${(1000 * v).toFixed(v < 0.01 ? 1 : 0)} ms` : `${v.toFixed(2)} s` : id === "pitch" ? noteOf(v) : state.text(); };
   state.valueChangedEvent.addListener(say); say(); slot.show();
   put(row, { el });
   pots[id] = slot;
@@ -777,6 +779,30 @@ document.addEventListener("pointerdown", e => {
 empty.addEventListener("click", () => { said = "Press a row's or a column's name first, then Nothing, to unplug it"; saidAt = performance.now(); if (!playing) drawScreen(null); });
 document.addEventListener("keydown", e => { if (e.key !== "Escape") return; aimAt(0); if (patching >= 0) patch(-1); if (choosing >= 0) choose(-1); });
 
+// ---- notes: a MIDI keyboard plays Pitch, exactly on the note, and the drone stays there. The page's bar only takes controls, so this
+// listens beside it. A note past either end of Pitch comes out an octave or two nearer. The buttons of a MIDImix, a UC4 or a Launchpad
+// send notes too, and those aren't a tune, so they are left out.
+function playNote(note) {
+  if (patching >= 0 || choosing >= 0) return;
+  let to = note;
+  while (440 * 2 ** ((to - 69) / 12) < 32) to += 12;
+  while (440 * 2 ** ((to - 69) / 12) > 440.5) to -= 12;
+  c.pitch.setScaledValue(440 * 2 ** ((to - 69) / 12));
+  const name = noteOf(440 * 2 ** ((note - 69) / 12)), played = noteOf(440 * 2 ** ((to - 69) / 12)), why = unused("pitch");
+  said = `Playing ${played}${to === note ? "" : `, as ${name} is past the end of Pitch`}${why ? ".  " + why : ""}`; saidAt = performance.now();
+  if (!playing) drawScreen(null);
+}
+navigator.requestMIDIAccess?.().then(access => {
+  const hears = new Set(), listen = () => access.inputs.forEach(input => {
+    if (hears.has(input.id) || /midi ?mix|uc4|faderfox|launchpad/i.test(input.name ?? "")) return;
+    hears.add(input.id);
+    input.addEventListener("midimessage", ({ data: [status, note, hard] }) => { if ((status & 0xf0) === 0x90 && hard > 0) playNote(note); });
+    input.open?.();
+  });
+  listen();
+  access.addEventListener("statechange", listen);
+}).catch(() => {});
+
 // ---- aiming: click a mover's Out, and every attenuverter shows whether it goes there. Turn one and it does, as far as it is turned: right
 // of the middle pushes up, left pulls down, and the middle is off. Click the Out again, or Escape, to stop.
 const setUp = id => { const cross = /^col(\d)_row(\d)$/.exec(id); if (!cross) { const section = targets.find(t => t[0] === id)[1]; return c[id].name.startsWith(section) ? c[id].name : `${section} ${c[id].name}`; } const [, from, what] = follows(cross[1] - 1), [to, section] = patchedTo(cross[2] - 1); return `${from} into ${section}${targets.findIndex(t => t[0] === to) >= SOUNDS && to !== "none" ? " " + c[to].name : ""}`; };
@@ -1032,8 +1058,8 @@ function drawPeeks(m) {
     const wave = (x, w, y, high, at, colour, wide) => { g.strokeStyle = colour; g.lineWidth = wide; g.beginPath(); for (let i = 0; i <= 240; i++) g.lineTo(x + w * i / 240, y - high * at(i / 240)); g.stroke(); };
     [[pitch, "Pitch", v => Math.sin(6 * Math.PI * v), "#ffb53a"], [pitch + beat, "+ Beat", v => Math.sin(6 * Math.PI * v + second), "#ff8a5c"], [pitch * interval, "x Interval", v => Math.sin(6 * Math.PI * v * interval + third), "#6fcfe6"]].forEach(([hz, from, at, colour], i) => {
       const y = H * (i + 0.5) / 3;
-      print(g, `Sine ${i + 1}`, 22, y + 10, colour, 32); print(g, `${hz.toFixed(1)} Hz`, 134, y + 10, pale, 32); print(g, from, 282, y + 10, dim, 28);
-      wave(420, 330, y, H / 7.5, at, colour, 5);
+      print(g, `Sine ${i + 1}`, 22, y + 10, colour, 32); print(g, `${hz.toFixed(1)} Hz`, 134, y + 10, pale, 32); print(g, noteOf(hz), 270, y + 10, pale, 32); print(g, from, 388, y + 10, dim, 28);
+      wave(510, 260, y, H / 7.5, at, colour, 5);
     });
     g.fillStyle = "rgba(242,235,217,0.18)"; g.fillRect(790, 16, 2, H - 32);
     print(g, "All three", 816, 40, pale, 32);
