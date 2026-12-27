@@ -76,7 +76,14 @@ Agreed with Gareth, 27 December 2026, as he patches his matrix mixer. In the ske
 - **The reverb has Size, Decay and Bright** beside its type.
 - **Movement into a place for sound does nothing,** and the knob says so.
 - **Everything is mono,** with no pan. What goes into the tube, the delay and the reverb is limited, so a loop can howl but not run away.
-- **The delay is `DelayNoMore3.h`,** worked by its `together()`: three times, Feedback, Cross and Grit. That part is still on a branch.
+- **The delay is a plain one,** the library's `Echo.h`: Time, Feedback and Tone. Gareth, 27 December: three delays weren't needed here.
+- **Melody plays the tones:** the library's `Melody.h`, in a box of its own: Play, Dice, Riffs or Rolling, Part, Key, Scale, Octave (an octave
+  down to start), Busy, Change, Bars on, Bars off. The clock goes in and notes come out, to the tones only and never through the matrix.
+  While it plays its note takes the place of Pitch, and whatever moves Pitch moves that. The Pitch dial stays where it was left.
+- **Each note sets off the Envelope,** whose Trigger starts on Melody. A softer note doesn't take it as far up.
+- **Drone or Notes, on the tones,** for while Melody plays. Notes: the Envelope opens and closes them. Drone: they never stop, and the melody
+  slides them about. With Melody stopped they always drone.
+- **Melody and the LFO's Every go by the host's song.** The sketch has a Tempo along the top to stand in for it.
 - **Sift is on the output only.** It is 85 ms late, and in the grid that would make everything late.
 - **Gone from Sine:** Voice, From tones, From input, the Tones, Tube and Space faders, the follower's Takes, and the sources that were
   a sound's level or brightness.
