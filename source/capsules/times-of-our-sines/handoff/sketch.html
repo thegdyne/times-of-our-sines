@@ -237,6 +237,7 @@
   .levels { width: 206px; height: 134px; }
   /* The three that only move things: a small screen each, over its controls. Clicking it patches a column to it, as the big screen's displays do. */
   .peek { display: block; width: 100%; height: 98px; border-radius: 6px; background: #11120e; box-shadow: inset 0 0 0 2px #000, 0 0 0 3px #4a4031; }
+  #web .v-cross { position: relative; } .reads { position: absolute; left: 0; top: 0; width: 70px; height: 70px; pointer-events: none; }
   .movers .pane { padding-left: 24px; padding-right: 24px; }
   .movers .pane-row { gap: 8px; justify-content: space-between; }
   .pane h2 { font-size: 21px; } .pane .resets .pill-btn, .panel-header .pill-btn { font-size: 17px !important; height: 29px !important; }
@@ -437,6 +438,28 @@ const sends = cols.map((_, col) => rows.map((_, row) => c[`col${col + 1}_row${ro
 // The sources are neon bars at the foot of their columns: half lit is 0, where they move nothing.
 const bars = cols.map(() => Vintage.neon({ height: 186, help: "What this column's source is sending now. Half lit it moves nothing, falling it pulls down, climbing it pushes up" }));
 put("web", Vintage.matrix(sends, { ins: cols, outs: rows, cell: 70, size: 54, sources: bars.map(b => b.el) }), true);
+// The grid's knobs, easier to read: their small white dot was lost on the picture's own reflection. The reflection is dulled, a white
+// line points where the knob is, and a ring is lit as far as it is turned. The line and ring are from the library's matrix-mixer sketch.
+document.querySelectorAll("#web .v-cross").forEach((cross, k) => {
+  const state = sends[Math.floor(k / rows.length)][k % rows.length], over = document.createElement("canvas"), g = over.getContext("2d"), SIZE = 70, r = 27, mid = SIZE / 2;
+  over.className = "reads";
+  over.width = over.height = 3 * SIZE;
+  cross.append(over);
+  const turn = v => (-225 + 270 * v) * Math.PI / 180;
+  const show = () => {
+    const v = state.getNormalisedValue(), x = Math.cos(turn(v)), y = Math.sin(turn(v));
+    g.setTransform(3, 0, 0, 3, 0, 0); g.clearRect(0, 0, SIZE, SIZE);
+    const dull = g.createRadialGradient(mid, mid, 0, mid, mid, 21);
+    dull.addColorStop(0, "rgba(24,22,19,0.9)"); dull.addColorStop(0.85, "rgba(24,22,19,0.9)"); dull.addColorStop(1, "rgba(24,22,19,0)");
+    g.fillStyle = dull; g.beginPath(); g.arc(mid, mid, 21, 0, 7); g.fill();
+    const arc = (to, colour) => { g.strokeStyle = colour; g.lineWidth = 5; g.beginPath(); g.arc(mid, mid, r + 1, turn(0), turn(to)); g.stroke(); };
+    arc(1, "#2b2721");
+    if (v > 0.002) arc(v, "#5fd0ea");
+    g.strokeStyle = "#fffaf0"; g.lineWidth = 4.5; g.lineCap = "round"; g.beginPath(); g.moveTo(mid + 7 * x, mid + 7 * y); g.lineTo(mid + 20 * x, mid + 20 * y); g.stroke(); g.lineCap = "butt";
+  };
+  state.valueChangedEvent.addListener(show);
+  show();
+});
 // How loud it is, and the knob for it: numbers on a skirt that turns under the mark.
 const meter = put("volume", Vintage.meter({ size: 108, help: "How loud the whole thing is. Around 0 is a good level. Well into the red it is too hot: turn Volume down" }));
 dial("volume", c.voice_mix, 88, "bar");
