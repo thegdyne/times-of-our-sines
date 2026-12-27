@@ -378,6 +378,9 @@ const colourOf = Object.fromEntries(movers.map(([id, , colour]) => [id, colour])
 // The dials that have an attenuverter. So has every knob of the matrix. <id>_amt is how far, and which way, and <id>_by is what moves it.
 const moved = ["pitch", "interval", "beat", "fold", "length", "place", "ring", "strain", "rate", "hold", "sift", "rev_size", "rev_decay", "rev_bright", "lfo_rate", "env_rise", "env_fall",
   "delay_1", "delay_2", "delay_3", "delay_feedback", "delay_cross", "delay_grit", "drift_speed"];
+// The top four rows are on a MIDImix, as they lie here: its three rows of knobs, then its faders. rig-ctl's layout times-of-our-sines
+// sends these. They are all outside the UC4's own numbers, so the two are played together.
+const MIDIMIX = [[12, 13, 14, 15, 16, 17, 18, 19], [29, 30, 31, 33, 34, 35, 36, 37], [39, 40, 49, 50, 60, 61, 62, 63], [70, 79, 80, 88, 89, 90, 108, 109]];
 const crossings = cols.flatMap((_, col) => rows.map((_, row) => `col${col + 1}_row${row + 1}`));
 
 const c = Lab.controls([
@@ -418,7 +421,7 @@ const c = Lab.controls([
   { id: "coupling", name: "Coupling", min: 0, max: 1, def: 1, unit: "%", cc: 59, help: "How far everything that moves a dial moves it, all at once. At the left nothing moves and every dial stays where you set it. The sounds passing through the matrix take no notice" },
   // Their names and help are written by patched(), as they depend on what the row is patched to.
   ...[...moved, ...crossings].flatMap(id => [{ id: id + "_amt", name: "Amount", min: -1, max: 1, def: 0, unit: "%" }, { id: id + "_by", name: "Moved by", labels: movers.map(m => m[0]), def: 0 }]),
-  ...cols.flatMap((_, col) => rows.map((_, row) => ({ id: `col${col + 1}_row${row + 1}`, min: 0, max: 1, def: col + row === 0 ? 0.5 : 0, unit: "%" }))),
+  ...cols.flatMap((_, col) => rows.map((_, row) => ({ id: `col${col + 1}_row${row + 1}`, min: 0, max: 1, def: col + row === 0 ? 0.5 : 0, unit: "%", cc: MIDIMIX[row]?.[col] }))),
   ...cols.map((id, col) => ({ id: `col${col + 1}_source`, name: `Column ${col + 1}`, labels: sources.map(t => t[0]), def: sources.findIndex(t => t[0] === id) })),
   ...cols.map((_, col) => ({ id: `col${col + 1}_patch`, name: `Column ${col + 1}`, kind: "trigger", cc: 111 + col })),
   ...rows.map((id, row) => ({ id: `row${row + 1}_target`, name: `Row ${row + 1}`, labels: targets.map(t => t[0]), def: targets.findIndex(t => t[0] === id) })),
@@ -1661,6 +1664,7 @@ function process(s, c, input, output, n) {
   Gone from Sine: Voice (the drone saying a voice), From tones, From input, the three level faders, and columns that follow Tones, Tube,
   Overtones or Input as levels: send the sound into the follower. Strike quietens only the tube, and not the tones.
   The delay is the library's DelayNoMore3 on the branch library-delay-no-more-3, worked by its together(), each at 0.8 and mixed to one.
+  A MIDI note plays Pitch. The top four rows of the matrix have CCs of their own, for a MIDImix: see MIDIMIX.
   Multi is a control, for MIDI later: no CC yet. With it lit, a row's or a column's push adds that one to those waiting.
   What the plugin must do that this sketch can't: Every goes by the host's tempo; no OSC here, so it can't play the dungeon.
 -->
