@@ -2,7 +2,8 @@
 
 The 8 x 8 version of Sine of Our Times. The name is Gareth's, 27 December 2026.
 
-A draft to agree, 27 December 2026. Nothing here is built. What the released plugin does is in [SPEC.md](SPEC.md), which this
+A draft to agree, 27 December 2026. Stage 1 is a browser sketch to try,
+`source/capsules/times-of-our-sines/handoff/sketch.html`. No plugin is built. What the released plugin does is in [SPEC.md](SPEC.md), which this
 doesn't change.
 
 ## Why
@@ -35,7 +36,8 @@ Sources, the new ones after the old so their numbers don't change:
 | 9 | Follower | `LevelFollower.h`: Takes, Rise, Fall, Gate at |
 | 10 | Gate | The follower's: on while the sound is loud enough |
 
-- **The follower can take Input, Tones or Tube.** It starts on Tube, so it moves with nothing plugged in.
+- **The follower can take Input, Tones or Tube.** It starts on Tones, which swells with every beat, so it moves with
+  nothing plugged in. (On Tube, measured, it hardly falls and the gate never shuts.) Gate at starts at 80%.
 - **The envelope is triggered by** the follower's gate, Drift, the LFO or a Memory step, or it cycles by itself.
 - **Columns open on** Tones beating, Tube level, Memory, Drift, LFO, Envelope, Follower, Overtones bright. All eight differ.
 - **Rows open on** Pitch, Fold, Length, Strain, Sift, Listen, Beat, Space.
