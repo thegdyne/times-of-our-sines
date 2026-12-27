@@ -353,9 +353,6 @@ const targets = [["output_in", "Output"], ["tube_in", "Tube"], ["delay_in", "Del
   ["delay_1", "Delay"], ["delay_2", "Delay"], ["delay_3", "Delay"], ["delay_feedback", "Delay"], ["delay_cross", "Delay"], ["delay_grit", "Delay"], ["none", "Nothing"]];
 const rows = ["output_in", ...Array(7).fill("none")];   // what the eight start on
 const SOUNDS = 5;   // how many of each list, from the start, are sounds and places for one
-// What the Example button sets it to: the input into the delay, the delay into the reverb, the reverb back into the delay, and all three moving something.
-const example = [[0.75, 0, 0.9, 0, 0.7, 0, 0, 0], [0.25, 0.63, 0, 0, 0, 0, 0, 0], [0.45, 0, 0.3, 0.45, 0, 0, 0, 0], [0.7, 0, 0, 0.5, 0, 0, 0, 0], [0.6, 0, 0.35, 0, 0, 0, 0, 0],
-  [0, 0, 0, 0, 0, 0, 0.4, 0], [0, 0, 0, 0, 0, 0, 0.35, 0], [0, 0, 0, 0, 0, 0.12, 0, 0.3]];
 
 const c = Lab.controls([
   { id: "input_level", name: "Input", min: -24, max: 12, def: 0, unit: "dB", cc: 43 },
@@ -401,7 +398,6 @@ const c = Lab.controls([
   { id: "tube_reset",  name: "Reset", kind: "trigger", cc: 103, help: "Puts the tube's dials back where they start" },
   { id: "multi", name: "Multi", kind: "toggle", help: "For plugging several rows, or several columns, into one thing at once. While it is lit, press each name you want: they stay lit, and a second press takes one off. Then click what they should all have, or Nothing. Holding Shift as you press the names does the same" },
   { id: "web_reset",   name: "Reset", kind: "trigger", cc: 104, help: "Clears the matrix to start a new patch: the input goes to the output at noon, and every other row and column is unplugged with its knobs down. Coupling goes back to the middle" },
-  { id: "web_example", name: "Example", kind: "trigger", cc: 105, help: "Sets the matrix to a patch to start from, with the delay and the reverb feeding each other, replacing what is there. Reset takes it all back" },
   { id: "heard_reset", name: "Reset", kind: "trigger", cc: 106, help: "Puts Sift back where it starts" },
   { id: "volume",      name: "Volume", min: -60, max: 6, def: 0, unit: "dB", cc: 47, skew: 3, help: "How loud all of it is. It comes before the limiter that catches the peaks, so turning it down makes a hot sound cleaner too. All the way down is silent" },
   { id: "lfo_rate",  name: "Rate", min: 0.002, max: 20, def: 0.25, unit: "Hz", cc: 54, skew: 0.25, help: "How often the wave goes round, when Every is on Free. At the bottom, once in eight minutes" },
@@ -515,16 +511,10 @@ put("tonesHead", Lab.resets(c, [{ id: "tones_reset", knobs: ["pitch", "interval"
 put("stepsHead", Lab.resets(c, [{ id: "steps_reset", knobs: ["rate", "hold"] }]));
 put("tubeHead", Lab.resets(c, [{ id: "tube_reset", knobs: ["length", "place", "ring", "strain"] }]));
 const all = sends.flat().map(s => s.id), patches = [...rows.map((_, row) => `row${row + 1}_target`), ...cols.map((_, col) => `col${col + 1}_source`)];
-put("webHead", Lab.resets(c, [{ id: "web_reset", knobs: [...all, ...patches, "coupling"] }, { id: "web_example", knobs: [] }]));
+put("webHead", Lab.resets(c, [{ id: "web_reset", knobs: [...all, ...patches, "coupling"] }]));
 const multi = Lab.button(c.multi);
 multi.el.dataset.param = "multi";
 document.querySelector("#webHead .resets").prepend(multi.el);
-c.web_example.valueChangedEvent.addListener(() => {
-  if (!c.web_example.isOn()) return;
-  patches.forEach(id => c[id].reset());
-  sends.forEach((column, i) => column.forEach((send, o) => send.setScaledValue(example[i][o])));
-  if (c.coupling.getScaledValue() < 0.05) c.coupling.reset();
-});
 put("heardHead", Lab.resets(c, [{ id: "heard_reset", knobs: ["sift"] }]));
 put("delayHead", Lab.resets(c, [{ id: "delay_reset", knobs: ["delay_1", "delay_2", "delay_3", "delay_feedback", "delay_cross", "delay_grit"] }]));
 // The three movers.
