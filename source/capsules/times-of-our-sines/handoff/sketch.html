@@ -249,6 +249,9 @@
   #web .v-name.free { color: rgba(40,28,14,0.62); }
   #web .v-out .v-name.free i { width: 6px; height: 6px; margin-right: 7px; margin-left: 2px; border-radius: 50%; background: #17140f !important; box-shadow: 0 0 0 2px #8d8778, 0 0 0 3px rgba(20,10,4,0.7); }
   #web .v-in .v-name.free i { width: 5px; border-radius: 50%; background: #17140f !important; box-shadow: 0 0 0 2px #8d8778, 0 0 0 3px rgba(20,10,4,0.7); }
+  /* How many things a row moves, when it is more than one: on the plate's corner, so the plate stays the size it is. */
+  #web .v-out .v-name { position: relative; white-space: nowrap; }
+  .how-many { position: absolute; right: -9px; top: -12px; width: 25px; height: 25px; border-radius: 50%; background: #17140f; color: #ffb53a; font: 700 18px/25px "Barlow Semi Condensed", sans-serif; text-align: center; box-shadow: 0 0 0 2px #a3834c, 0 2px 4px rgba(0,0,0,0.5); }
   .gate-lamp { display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 4px; border-radius: 6px; color: inherit; font: 600 19px/21px "Barlow Semi Condensed", sans-serif; }
   .gate-lamp i { width: 28px; height: 28px; border-radius: 50%; background: #3a1d10; box-shadow: 0 0 0 3px #0d0b08, 0 0 0 5px #6b5c42; }
   .gate-lamp.shining i { background: #ff8a2e; box-shadow: 0 0 0 3px #0d0b08, 0 0 0 5px #6b5c42, 0 0 16px 5px rgba(255,130,40,0.75); }
@@ -380,11 +383,14 @@ const c = Lab.controls([
   ...cols.map((id, col) => ({ id: `col${col + 1}_source`, name: `Column ${col + 1}`, labels: sources.map(t => t[0]), def: sources.findIndex(t => t[0] === id) })),
   ...cols.map((_, col) => ({ id: `col${col + 1}_patch`, name: `Column ${col + 1}`, kind: "trigger", cc: 111 + col })),
   ...rows.map((id, row) => ({ id: `row${row + 1}_target`, name: `Row ${row + 1}`, labels: targets.map(t => t[0]), def: targets.findIndex(t => t[0] === id) })),
+  // A row can move up to four things. The rest of them, nothing to start with.
+  ...rows.flatMap((_, row) => [2, 3, 4].map(k => ({ id: `row${row + 1}_target${k}`, name: `Row ${row + 1}, target ${k}`, labels: targets.map(t => t[0]), def: targets.length - 1 }))),
   ...rows.map((_, row) => ({ id: `row${row + 1}_patch`, name: `Row ${row + 1}`, kind: "trigger", cc: 91 + row })),
 
   { id: "tones_reset", name: "Reset", kind: "trigger", cc: 101, help: "Puts Pitch, Interval, Beat and Fold back where they start" },
   { id: "steps_reset", name: "Reset", kind: "trigger", cc: 102, help: "Puts Rate and Hold back where they start" },
   { id: "tube_reset",  name: "Reset", kind: "trigger", cc: 103, help: "Puts the tube's dials back where they start" },
+  { id: "multi", name: "Multi", kind: "toggle", help: "Lets one row move up to four things. While it is lit, press a row's name, then each thing it should move: they go green. Press a green one to take it off. Press the row's name again when you are done. Holding Shift does the same for one click" },
   { id: "web_reset",   name: "Reset", kind: "trigger", cc: 104, help: "Takes every knob in the grid to 0, and puts its rows, columns and Coupling back where they start" },
   { id: "web_example", name: "Example", kind: "trigger", cc: 105, help: "Sets the grid, its rows and its columns to a pattern to start from, replacing what is there. Reset takes it all back" },
   { id: "heard_reset", name: "Reset", kind: "trigger", cc: 106, help: "Puts Sift and the three levels back where they start" },
@@ -499,8 +505,11 @@ target("space", room, v => { const at = Math.round(v * (roomNames.length - 1)); 
 put("tonesHead", Lab.resets(c, [{ id: "tones_reset", knobs: ["pitch", "interval", "beat", "fold"] }]));
 put("stepsHead", Lab.resets(c, [{ id: "steps_reset", knobs: ["rate", "hold"] }]));
 put("tubeHead", Lab.resets(c, [{ id: "tube_reset", knobs: ["drive", "tube_input", "length", "place", "ring", "strain"] }]));
-const all = sends.flat().map(s => s.id), patches = [...rows.map((_, row) => `row${row + 1}_target`), ...cols.map((_, col) => `col${col + 1}_source`)];
+const all = sends.flat().map(s => s.id), slotsOf = row => ["", 2, 3, 4].map(k => `row${row + 1}_target${k}`), patches = [...rows.flatMap((_, row) => slotsOf(row)), ...cols.map((_, col) => `col${col + 1}_source`)];
 put("webHead", Lab.resets(c, [{ id: "web_reset", knobs: [...all, ...patches, "coupling"] }, { id: "web_example", knobs: [] }]));
+const multi = Lab.button(c.multi);
+multi.el.dataset.param = "multi";
+document.querySelector("#webHead .resets").prepend(multi.el);
 c.web_example.valueChangedEvent.addListener(() => {
   if (!c.web_example.isOn()) return;
   patches.forEach(id => c[id].reset());
@@ -545,7 +554,12 @@ const rowNames = [...document.querySelectorAll("#web .v-out .v-name")], colNames
 let playing = false;
 // Marks what a row or a column is patched to now, in green, while it waits for something else to be picked.
 const mark = els => { document.querySelectorAll(".is-now").forEach(el => el.classList.remove("is-now")); els.forEach(el => el.classList.add("is-now")); };
-const patchedTo = row => targets[c[`row${row + 1}_target`].getScaledValue()];
+// What a row moves: up to four targets, or none.
+const allOf = row => [...new Set(slotsOf(row).map(id => c[id].getScaledValue()))].map(k => targets[k]).filter(([id]) => id !== "none");
+const patchedTo = row => allOf(row)[0] ?? targets.at(-1);
+// A control's name, with its section's where that alone wouldn't say which.
+const called = id => ["LFO", "Envelope"].includes(targets.find(t => t[0] === id)[1]) || targets.some(([other]) => other !== id && c[other].name === c[id].name) ? `${targets.find(t => t[0] === id)[1]} ${c[id].name}` : c[id].name;
+const listed = row => allOf(row).map(([id]) => called(id)).join(", ");
 const follows = col => sources[c[`col${col + 1}_source`].getScaledValue()];
 let choosing = -1;            // the column waiting for a source
 let silent = true;            // nothing is coming in
@@ -561,14 +575,16 @@ function patched() {
   rowNames.forEach((el, row) => {
     const [id, section] = patchedTo(row);
     el.classList.toggle("free", id === "none");
+    const many = allOf(row).length;
     call(el, section, id === "none" ? "empty" : c[id].name, "");
+    if (many > 1) el.insertAdjacentHTML("beforeend", `<b class="how-many">${many}</b>`);
     el.dataset.param = `row${row + 1}_patch`;
-    c[`row${row + 1}_patch`].name = id === "none" ? `Row ${row + 1} > Nothing` : `Row ${row + 1} > ${section} ${c[id].name}`;
-    c[`row${row + 1}_patch`].help = id === "none" ? "This row is plugged into nothing, so its knobs do nothing. To use it, press here, then click the dial or fader it should move" : `This row moves ${c[id].name} in ${section}. To patch it to something else, press here, then click the dial or fader you want, or Nothing to unplug it`;
+    c[`row${row + 1}_patch`].name = id === "none" ? `Row ${row + 1} > Nothing` : `Row ${row + 1} > ${many > 1 ? listed(row) : `${section} ${c[id].name}`}`;
+    c[`row${row + 1}_patch`].help = id === "none" ? "This row is plugged into nothing, so its knobs do nothing. To use it, press here, then click the dial or fader it should move" : `This row moves ${many > 1 ? `${listed(row)}, all by the same amount, each over its own range` : `${c[id].name} in ${section}`}. To patch it to something else, press here, then click the dial or fader you want, or Nothing to unplug it. Hold Shift, or light Multi, to have it move more than one`;
     cols.forEach((_, col) => {
       const [, from, what, full] = follows(col), send = sends[col][row];
-      send.name = `${from}${what && " " + what} > ${section}${id === "none" ? "" : " " + c[id].name}`;
-      const way = id === "strike" ? `How hard ${from.toLowerCase()} ${what} hits Strike, each time it rises` : `How far ${from.toLowerCase()} ${what} moves ${c[id].name} in ${section}`;
+      send.name = `${from}${what && " " + what} > ${many > 1 ? "" : section}${id === "none" ? "" : many > 1 ? listed(row) : " " + c[id].name}`;
+      const way = many > 1 ? `How far ${from.toLowerCase()} ${what} moves ${listed(row)}, all at once` : id === "strike" ? `How hard ${from.toLowerCase()} ${what} hits Strike, each time it rises` : `How far ${from.toLowerCase()} ${what} moves ${c[id].name} in ${section}`;
       if (loose(col, row)) { send.help = "Plug something into its column and its row, and it is how far the one moves the other"; return; }
       send.help = `${way}. It moves the control, no sound goes through here. ${full}`;
     });
@@ -584,7 +600,7 @@ function patched() {
     if (free.col(col)) { state.name = `Column ${col + 1} > Nothing`; state.help = "Nothing is plugged in here, so this column's knobs do nothing. To use it, press here, then click what it should follow"; return; }
     state.help = `${full}.${turned === null ? "" : " Another column follows this too, so they are spread round the circle: " + (section === "Memory" ? "each reads the eight steps from a different place, like a canon" : "at 180° one goes up as the other goes down, and in between they take turns") + "."} To follow something else, press here, then click one of the displays on the screen, or a panel at the left, or Nothing to unplug it`;
   });
-  const used = rows.map((_, row) => patchedTo(row)[0]);
+  const used = rows.flatMap((_, row) => allOf(row).length ? allOf(row).map(t => t[0]) : ["none"]);
   for (const id in moving) { moving[id].el.classList.toggle("patched", used.includes(id)); if (!used.includes(id)) moving[id].moved(c[id].getNormalisedValue()); }
 }
 [...patches, "follow_from"].forEach(id => c[id].valueChangedEvent.addListener(patched));
@@ -597,19 +613,36 @@ function choose(col) {
   mark(col >= 0 ? [...document.querySelectorAll(`[data-source="${follows(col)[0]}"]`)] : []);
   if (!playing) drawScreen(null);
 }
+const markRow = () => mark(patching < 0 ? [] : (allOf(patching).length ? allOf(patching) : [["none"]]).map(([id]) => moving[id].el));
 function patch(row) {
   if (row >= 0) choose(-1);
   patching = row;
   panel.classList.toggle("patching", row >= 0);
-  mark(row >= 0 ? [moving[patchedTo(row)[0]].el] : []);
+  markRow();
   rowNames.forEach((el, i) => el.classList.toggle("on", i === row));
   for (const [id] of targets) settled[id] = c[id].getNormalisedValue();
   if (!playing) drawScreen(null);
 }
-function connect(id) {
+// Puts these targets in a row's four places, the first ones first.
+function fill(row, ids) { slotsOf(row).forEach((slot, k) => c[slot].setScaledValue(targets.findIndex(t => t[0] === (ids[k] ?? "none")))); }
+// With more: this one is added to what the row moves, or taken off if it is there, and the row goes on waiting.
+function connect(id, more = false) {
   const row = patching;
+  if (more) {
+    const now = allOf(row).map(t => t[0]), on = now.includes(id);
+    if (id !== "none" && !on && now.length === 4) said = `Row ${row + 1} moves four already. Press a green one to take it off first`;
+    else {
+      fill(row, id === "none" ? [] : on ? now.filter(one => one !== id) : [...now, id]);
+      said = id === "none" ? `Row ${row + 1} is unplugged` : `Row ${row + 1}: ${called(id)} ${on ? "taken off" : "added"}`;
+    }
+    saidAt = performance.now(); toldAt = saidAt;
+    for (const [one] of targets) settled[one] = c[one].getNormalisedValue();
+    markRow();
+    if (!playing) drawScreen(null);
+    return;
+  }
   patch(-1);
-  c[`row${row + 1}_target`].setScaledValue(targets.findIndex(t => t[0] === id));
+  fill(row, [id]);
   said = id === "none" ? `Row ${row + 1} is unplugged` : `Row ${row + 1} now moves ${c[id].name}`; saidAt = performance.now();
 }
 rows.forEach((_, row) => {
@@ -640,9 +673,10 @@ for (const [id] of targets) c[id].valueChangedEvent.addListener(value => {
     still.until = performance.now() + 500;
     c[id].setNormalisedValue(still.value);
   } else if (patching >= 0) {
-    held[id] = { value: settled[id], until: performance.now() + 500 };
-    connect(id);
-    c[id].setNormalisedValue(settled[id]);
+    const was = settled[id];
+    held[id] = { value: was, until: performance.now() + 500 };
+    connect(id, c.multi.isOn());
+    c[id].setNormalisedValue(was);
   }
 });
 document.addEventListener("pointerdown", e => {
@@ -652,9 +686,9 @@ document.addEventListener("pointerdown", e => {
   if (on || e.target.id === "screen") { e.preventDefault(); e.stopImmediatePropagation(); }
 }, true);
 document.addEventListener("pointerdown", e => {
-  if (patching < 0 || rowNames.some(el => el.contains(e.target))) return;
+  if (patching < 0 || rowNames.some(el => el.contains(e.target)) || multi.el.contains(e.target)) return;
   const on = e.target.closest?.("[data-target]");
-  if (on) connect(on.dataset.target); else patch(-1);
+  if (on) connect(on.dataset.target, e.shiftKey || c.multi.isOn()); else patch(-1);
   if (on) swallowClick();
   if (on || e.target.id === "screen") { e.preventDefault(); e.stopImmediatePropagation(); }
 }, true);
@@ -662,7 +696,7 @@ empty.addEventListener("click", () => { said = "Press a row's or a column's name
 document.addEventListener("keydown", e => { if (e.key !== "Escape") return; if (patching >= 0) patch(-1); if (choosing >= 0) choose(-1); });
 
 // The value of what was moved last, on the screen, as the dials have only their scale.
-let said = "", saidAt = -1e9;
+let said = "", saidAt = -1e9, toldAt = -1e9;   // toldAt: something said while a row waits, shown over what it is waiting for
 for (const s of Object.values(c)) if (s.kind === "continuous") s.valueChangedEvent.addListener(() => { said = s.name + "  " + s.text(); saidAt = performance.now(); });
 const still = () => c.coupling.getScaledValue() < 0.005 ? "Coupling is at 0, so the grid moves nothing yet. Slide it to the right" : "";
 const idle = col => still() || (deaf(col) ? "Nothing is coming in, so this column moves nothing" : "");
@@ -747,7 +781,7 @@ const amber = "#ffb53a", pale = "#f2ebd9", dim = "rgba(242,235,217,0.62)", cyan 
 function drawScreen(t) {
   const g = screen, W = 1740, H = g.canvas.height;
   g.fillStyle = "#11120e"; g.fillRect(0, 0, W, H);
-  const asking = free.row(Math.max(0, patching)) && patching >= 0 ? `Row ${patching + 1} is empty. Click what it should move` : patching >= 0 ? `Row ${patching + 1} moves ${patchedTo(patching)[1]} ${c[patchedTo(patching)[0]].name}, in green. Click what it should move` : choosing >= 0 && free.col(choosing) ? `Column ${choosing + 1} is empty. Click what it should follow` : choosing >= 0 ? `Column ${choosing + 1} follows ${follows(choosing)[1]} ${follows(choosing)[2]}, in green. Click what it should follow` : "", recent = asking || performance.now() - saidAt < 2200;
+  const told = patching >= 0 && performance.now() - toldAt < 1500, asking = told ? said : free.row(Math.max(0, patching)) && patching >= 0 ? `Row ${patching + 1} is empty. Click what it should move` : patching >= 0 ? c.multi.isOn() ? `Row ${patching + 1} moves ${listed(patching)}. Click to add or take off` : `Row ${patching + 1} moves ${allOf(patching).length > 1 ? listed(patching) : `${patchedTo(patching)[1]} ${c[patchedTo(patching)[0]].name}`}, in green. Click what it should move` : choosing >= 0 && free.col(choosing) ? `Column ${choosing + 1} is empty. Click what it should follow` : choosing >= 0 ? `Column ${choosing + 1} follows ${follows(choosing)[1]} ${follows(choosing)[2]}, in green. Click what it should follow` : "", recent = asking || performance.now() - saidAt < 2200;
   if (!t) {
     print(g, "Press Test voice at the top to switch it on. Stop ends the voice and leaves the tones running", 40, 60, amber, 32);
     if (recent) print(g, asking || said, W - 40, 110, asking ? amber : pale, 32, "right");
@@ -903,7 +937,7 @@ Lab.sketch(c, (shown, peak) => {
     if (loud > 0.02) quietSince = performance.now();
     if (silent !== performance.now() - quietSince > 1500) { silent = !silent; patched(); works.show(); }
   }
-  if (shown.places) for (let row = 0; row < rows.length; row++) { const [id] = patchedTo(row); moving[id].moved(shown.places[targets.findIndex(t => t[0] === id)]); }
+  if (shown.places) for (let row = 0; row < rows.length; row++) for (const [id] of allOf(row)) { moving[id].moved(shown.places[targets.findIndex(t => t[0] === id)]); }
 }, { test: ["voice", "riff", "drums"] });
 </script>
 
@@ -1124,8 +1158,10 @@ const TARGETS = [by("pitch", 32, 440, 0.3, 7 / 12, 0, 20, 1200), by("interval", 
   by("lfo_rate", 0.002, 20, 0.25, 3, 0, 0.0008, 60), by("env_rise", 0.001, 60, 0.2, 3, 0), by("env_fall", 0.001, 60, 0.2, 3, 0), by("none", 0, 1, 1, 0, 0)];   // the last source and the last target are nothing
 // Whether a column has anything plugged in: the knobs of one that hasn't count for nothing.
 const NOTHING = 11, plugged = (c, col) => Math.round(c[COLS[col]]) !== NOTHING;
+// Whether this place in a row holds a target that no earlier one does, so the same one twice counts once.
+const holds = (c, row, k) => { const to = Math.round(c[row.targets[k]]); for (let i = 0; i < k; i++) if (Math.round(c[row.targets[i]]) === to) return -1; return to; };
 const COUPLING = 16, SPACE = 17, STRIKE = 18;
-const EIGHT = [1, 2, 3, 4, 5, 6, 7, 8], COLS = EIGHT.map(k => `col${k}_source`), ROWS = EIGHT.map(k => ({ target: `row${k}_target`, sends: EIGHT.map(col => `col${col}_row${k}`) }));
+const EIGHT = [1, 2, 3, 4, 5, 6, 7, 8], COLS = EIGHT.map(k => `col${k}_source`), ROWS = EIGHT.map(k => ({ targets: ["", 2, 3, 4].map(n => `row${k}_target${n}`), sends: EIGHT.map(col => `col${col}_row${k}`) }));
 function noise(s) { let x = s.seed; x ^= x << 13; x ^= x >>> 17; x ^= x << 5; s.seed = x >>> 0; return s.seed / 2147483648 - 1; }
 
 // The sound `back` samples ago, between samples too.
@@ -1269,8 +1305,12 @@ function process(s, c, input, output, n) {
   for (const row of ROWS) {
     let sum = 0;
     for (let col = 0; col < 8; col++) sum += c[row.sends[col]] * s.turned[col];
-    s.push[Math.round(c[row.target])] += sum;
-    if (Math.round(c[row.target]) === STRIKE) for (let col = 0; col < 8; col++) if (plugged(c, col)) weight += c[row.sends[col]];
+    for (let k = 0; k < 4; k++) {
+      const to = holds(c, row, k);
+      if (to < 0) continue;
+      s.push[to] += sum;
+      if (to === STRIKE) for (let col = 0; col < 8; col++) if (plugged(c, col)) weight += c[row.sends[col]];
+    }
   }
   // Coupling can be moved too, but only as far as its own slider lets it, so None is always none.
   const coupling = unit(c.coupling + 0.6 * c.coupling * s.push[COUPLING]);
@@ -1313,7 +1353,7 @@ function process(s, c, input, output, n) {
   voiced.hangs = 1 - Math.exp(-1 / ((0.018 + 0.0011 * Math.pow(v.ring, 2.2)) * (1 - 0.9 * damp) * rate));
   const step = twoPi * s.pitch / rate, notes = [0, 0];
   for (let k = 0; k < PARTIALS; k++) { const keep = Math.hypot(body.cos[2 * k], body.sin[2 * k]); body.takes[k] = 1.5 / BELL.gain * Math.sqrt(1 - keep * keep) * voiced.wet; }
-  const sifting = c.sift > 0.002 || (c.coupling > 0 && ROWS.some(row => Math.round(c[row.target]) === 12 && row.sends.some((id, col) => c[id] > 0 && plugged(c, col))));
+  const sifting = c.sift > 0.002 || (c.coupling > 0 && ROWS.some(row => row.targets.some(id => Math.round(c[id]) === 12) && row.sends.some((id, col) => c[id] > 0 && plugged(c, col))));
   if (s.sifted === null) s.sifted = sifting ? 1 : 0;
 
   const glide = 1 - Math.exp(-1 / (0.02 * fast)), slow = 1 - Math.exp(-1 / (0.05 * fast)), fade = Math.exp(-1 / (0.0025 * fast));
@@ -1478,6 +1518,7 @@ function process(s, c, input, output, n) {
   Times of Our Sines, stage 1 (docs/SPEC-8x8.md): Sine of Our Times' finished sketch with an 8 x 8 grid, an LFO, an envelope and
   a follower with a gate. The sound engine is untouched. Source and target numbers 0 to 11 and 0 to 23 are in the lists' order.
   The last of each is Nothing: a row or a column plugged into it does nothing, and its knobs keep what they were set to.
+  A row moves up to four targets (row1_target, then row1_target2 to 4), all by the same push. Multi is a control, for MIDI later: no CC yet.
   What the plugin must do that this sketch can't: Every goes by the host's tempo; no OSC here, so it can't play the dungeon.
   Undecided: whether 8 x 8 is too much to follow, and whether eight sources on one control need taming.
 -->

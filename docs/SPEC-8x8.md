@@ -44,6 +44,9 @@ Sources, the new ones after the old so their numbers don't change:
 - **New targets, after the present 20:** LFO Rate, Envelope Rise, Envelope Fall. So one movement can change another.
 - **Nothing** is a source and a target too, the last of each list: one empty socket for both. A row or a column plugged into it does
   nothing. The panel stays exactly as it is: only the name plate changes, and an empty column's light bar goes dark.
+- **A row can move up to four targets**, all by the same push, each over its own range. The Multi button (a control, so it can have a
+  MIDI number; none yet) or Shift+click adds and takes off. Columns keep one source each. In the plugin that is four choices saved for
+  each row, and the world has to be sent all four.
 - Every knob in the grid opens at 0. Coupling opens at halfway, as now.
 - The grid is the library's `PatchGrid.h` at 8 x 8, in place of this plugin's own copy.
 - With only the old sources and targets patched, it sounds the same as 0.2.0, measured.
