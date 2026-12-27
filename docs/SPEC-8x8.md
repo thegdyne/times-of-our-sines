@@ -16,7 +16,7 @@ seven sources, only Drift is there purely to move things. Two need something com
 1. An 8 x 8 grid: eight columns (what moves), eight rows (what gets moved).
 2. Drift stays. One LFO, one envelope and one envelope follower are added.
 3. The grid carries sound as well as modulation. What a knob does follows from what its column and row are patched to.
-4. Sound comes out of the grid in mono, and each output is panned into a master bus with the effects on it.
+4. One output, the top row of the grid, in mono and sent to both sides. No pan.
 5. OSC out carries on, as on `sine-of-our-times-osc`, which this branch starts from.
 
 ## Two stages
@@ -52,25 +52,30 @@ Sources, the new ones after the old so their numbers don't change:
 
 ### Stage 2: sound through the grid
 
-- The library's `MatrixMixer.h`, which has only been tested at 4 x 4.
-- **Sound sources:** Input, Tones, Tube, and Return (what comes back from the master bus's effects).
-- **Sound targets:** Out A, Out B, Out C and Tube in. So the room can feed the tube, and the tube can feed itself.
-- **Each Out is mono**, with a Level and a Pan. Both are targets, so an LFO can sweep a pan.
-- **Master bus, stereo:** Out A to C panned in, then Sift, Room, Volume and the ceiling.
-- Every sound into and out of the grid is mono. A sound patched to a control moves it by how loud it is.
-- It opens with Tones and Tube going out, so it isn't silent.
+Agreed with Gareth, 27 December 2026, as he patches his matrix mixer. In the sketch. It replaces stage 1's lists of sources and targets.
 
-What it costs:
-- **Tones and Tube lose their own stereo.** Now each side has a slightly different mix and a different place to listen from. After
-  this, width comes from the pans and the room.
-- **Sift stays on the master bus, not in the grid.** It is 85 ms late, and in the grid that would make everything late.
-- **No sound moves a control at audio speed**, so there is no FM through the grid.
+- **Inputs along the bottom, outputs down the right.** The top row is what is heard, and the only way out. The next three are sends to
+  the Tube, the Delay and the Reverb, and each comes back in as a column. So any of them can feed itself, or another.
+- **Sources:** Input, Tones, Tube, Delay, Reverb (sounds), then LFO, Envelope, Drift, Memory, Follower, Gate (movement), and Nothing.
+- **Targets:** Output, Tube, Delay, Reverb, Follower (places for a sound), then every dial, and Nothing.
+- **It opens on** Input, Tones, Tube, Delay, Reverb, LFO, Envelope, Drift, and Output, Tube, Delay, Reverb, Follower, Pitch, Fold, Length.
+- **A sound into a place for one passes through.** 1.5 times the knob squared, so about 80% is as loud as it came.
+- **Anything into a dial moves it,** as far as Coupling lets it. A sound does too, roughly: for smooth movement it goes into the
+  follower. Coupling does nothing to the sounds passing through.
+- **Movement into a place for sound does nothing,** and the knob says so.
+- **Everything is mono,** with no pan. What goes into the tube, the delay and the reverb is limited, so a loop can howl but not run away.
+- **The delay is `DelayNoMore3.h`,** worked by its `together()`: three times, Feedback, Cross and Grit. That part is still on a branch.
+- **Sift is on the output only.** It is 85 ms late, and in the grid that would make everything late.
+- **Gone from Sine:** Voice, From tones, From input, the Tones, Tube and Space faders, the follower's Takes, and the sources that were
+  a sound's level or brightness.
+- What comes back from the delay and the reverb is 128 samples late in the sketch. The plugin has to hold that steady whatever the
+  host's buffer.
+- The tones alone, and the tones in the tube, are the same as Sine's to within 118 dB, measured in mono.
 
 ## OSC and the world
 
-- `sources` grows from 7 numbers to 11, `columns` from 4 to 8, `places` from 20 to 23 or more. New ones go on the end.
-- New: `/lfo` (where in its turn), `/envelope` (level, triggers so far), `/follower` (level, gate). Stage 2 adds `/outs` (level and
-  pan of each).
+- `sources`, `columns` (8) and `places` follow the lists above, so their numbers and their order are not Sine's.
+- New: `/lfo` (where in its turn), `/envelope` (level, triggers so far), `/follower` (level, gate).
 - **The dungeon has to change with it.** It counts 4 columns and 5 rows, and works out what each is patched to by multiplying by 6
   and by 19, the ends of today's two lists. With longer lists it would show the wrong creature.
 - **It also listens for one name, `sine-of-our-times`.** It has to listen for `times-of-our-sines` as well.
@@ -92,7 +97,6 @@ is its own plugin, and both can be installed. Name Times of Our Sines, bundle `c
 
 ## To decide
 
-1. Which effects are on the master bus: Sift and Room as now, or an echo as well?
-2. Is 8 x 8 too much to follow? The library's rule for the matrix mixer is 4 x 4 and no bigger. The stage 1 sketch is where to
-   find out.
-3. Stage 1 first, or both at once?
+1. Is 8 x 8 too much to follow?
+2. Should the reverb be stereo after all, if mono sounds flat?
+3. Could movement into the Output, or into a send, turn it up and down? Now it does nothing there.
