@@ -173,15 +173,15 @@
 <head>
 <meta charset="UTF-8">
 <title>Times of Our Sines</title>
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/thegdyne/open-starter@9609233f5005ec6d1af9063ae68a25be765448fe/source/library/rumination-lab/page/lab.css">
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/thegdyne/open-starter@9609233f5005ec6d1af9063ae68a25be765448fe/source/library/rumination-lab/sketch/sketch.css">
-<script src="https://cdn.jsdelivr.net/gh/thegdyne/open-starter@9609233f5005ec6d1af9063ae68a25be765448fe/source/library/rumination-lab/page/parts/strips.js"></script>
-<script src="https://cdn.jsdelivr.net/gh/thegdyne/open-starter@9609233f5005ec6d1af9063ae68a25be765448fe/source/library/rumination-lab/page/lab.js"></script>
-<script src="https://cdn.jsdelivr.net/gh/thegdyne/open-starter@9609233f5005ec6d1af9063ae68a25be765448fe/source/library/rumination-lab/sketch/sound.js"></script>
-<script src="https://cdn.jsdelivr.net/gh/thegdyne/open-starter@9609233f5005ec6d1af9063ae68a25be765448fe/source/library/rumination-lab/sketch/lab-sketch.js"></script>
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/thegdyne/open-starter@9609233f5005ec6d1af9063ae68a25be765448fe/source/library/rumination-lab/vintage/vintage.css">
-<script src="https://cdn.jsdelivr.net/gh/thegdyne/open-starter@9609233f5005ec6d1af9063ae68a25be765448fe/source/library/rumination-lab/vintage/strips.js"></script>
-<script src="https://cdn.jsdelivr.net/gh/thegdyne/open-starter@9609233f5005ec6d1af9063ae68a25be765448fe/source/library/rumination-lab/vintage/vintage.js"></script>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/thegdyne/open-starter@7b31afb2f23112fc5ab4af40cae032ee79bccb24/source/library/rumination-lab/page/lab.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/thegdyne/open-starter@7b31afb2f23112fc5ab4af40cae032ee79bccb24/source/library/rumination-lab/sketch/sketch.css">
+<script src="https://cdn.jsdelivr.net/gh/thegdyne/open-starter@7b31afb2f23112fc5ab4af40cae032ee79bccb24/source/library/rumination-lab/page/parts/strips.js"></script>
+<script src="https://cdn.jsdelivr.net/gh/thegdyne/open-starter@7b31afb2f23112fc5ab4af40cae032ee79bccb24/source/library/rumination-lab/page/lab.js"></script>
+<script src="https://cdn.jsdelivr.net/gh/thegdyne/open-starter@7b31afb2f23112fc5ab4af40cae032ee79bccb24/source/library/rumination-lab/sketch/sound.js"></script>
+<script src="https://cdn.jsdelivr.net/gh/thegdyne/open-starter@7b31afb2f23112fc5ab4af40cae032ee79bccb24/source/library/rumination-lab/sketch/lab-sketch.js"></script>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/thegdyne/open-starter@6105b8ac62fa6b89647fda450587ba2697ee7de6/source/library/rumination-lab/vintage/vintage.css">
+<script src="https://cdn.jsdelivr.net/gh/thegdyne/open-starter@6105b8ac62fa6b89647fda450587ba2697ee7de6/source/library/rumination-lab/vintage/strips.js"></script>
+<script src="https://cdn.jsdelivr.net/gh/thegdyne/open-starter@6105b8ac62fa6b89647fda450587ba2697ee7de6/source/library/rumination-lab/vintage/vintage.js"></script>
 </head>
 <body>
 <style>
@@ -195,7 +195,7 @@
   .side:last-child > .pane { flex: auto; justify-content: space-between; } .side:first-child > .pane { flex: none; } #webPane { flex: 1; padding-left: 14px; padding-right: 14px; }
   .pane { padding: 12px 26px 12px; gap: 8px; min-width: 0; }
   .pane-row { gap: 18px; }
-  #tube { padding: 0 20px 8px 0; } #webPane .head { padding-left: 14px; } .pane.cream { background-position: 35% 20%; } #reverb { gap: 0 !important; } #tones, #tube, #delay, #reverb { gap: 6px; justify-content: space-evenly; align-items: center; }
+  #tube { padding: 0 20px 8px 0; } #webPane .head { padding-left: 14px; } .pane.cream { background-position: 35% 20%; } #reverb { gap: 0 !important; } #reverbKeys { display: flex; justify-content: space-between; padding: 0 14px; } .named { display: flex; align-items: center; font: 600 19.2px/21px "Barlow Semi Condensed", sans-serif; letter-spacing: 0.03em; } #tones, #tube, #delay, #reverb { gap: 6px; justify-content: space-evenly; align-items: center; }
   .hot { display: grid; grid-template-columns: 390px 1fr; gap: 16px; flex: auto; } .hot .pane { justify-content: space-between; padding-left: 16px; padding-right: 16px; } .hot .jacks { gap: 6px; margin-right: 8px; } #heat { gap: 4px; justify-content: space-between; align-items: center; }
   #heard { gap: 4px; justify-content: space-evenly; align-items: center; }
   #steps { flex: 1; align-items: center; justify-content: space-evenly !important; }
@@ -251,11 +251,11 @@
   #web .v-out .v-name.on, #web .v-in .v-name.on { background: #ffb53a; box-shadow: 0 0 12px 3px rgba(255,150,40,0.85); }
   .v-moves { display: none; } .patched .v-moves { display: block; }
   .fader-ctrl .fader-cap.mod-ghost { opacity: 0; } .fader-ctrl.patched .fader-cap.mod-ghost { opacity: 0.75; box-shadow: 0 0 0 2px #ff7a2e, 0 0 8px 2px rgba(255,90,24,0.7); }
-  .patching [data-target] { cursor: crosshair; } .patching [data-target] * { cursor: crosshair !important; }
-  .patching [data-target] .v-face:has(.v-moves), .patching .fader-ctrl[data-target] .fader-track { box-shadow: 0 0 0 3px #ffb53a, 0 0 16px 5px rgba(255,150,40,0.9); }
-  .patching .v-face:has(.v-moves) { border-radius: 50%; }
+  .v-patching [data-target] { cursor: crosshair; } .v-patching [data-target] * { cursor: crosshair !important; }
+  .v-patching [data-target] .v-face:has(.v-moves), .v-patching .fader-ctrl[data-target] .fader-track { box-shadow: 0 0 0 3px #ffb53a, 0 0 16px 5px rgba(255,150,40,0.9); }
+  .v-patching .v-face:has(.v-moves) { border-radius: 50%; }
   /* The three that aren't dials: Strike and Damp glow as they are worked, Coupling has a bar. */
-  .patching [data-target] .glows { box-shadow: 0 0 0 3px #ffb53a, 0 0 16px 5px rgba(255,150,40,0.9); }
+  .v-patching [data-target] .glows { box-shadow: 0 0 0 3px #ffb53a, 0 0 16px 5px rgba(255,150,40,0.9); }
   .patched .went { color: #ff7a2e !important; opacity: 1 !important; }
   .went-bar { position: absolute; top: 50%; width: 5px; height: 24px; margin: -12px 0 0 -2px; border-radius: 3px; background: #ff7a2e; box-shadow: 0 0 8px 2px rgba(255,90,24,0.8); display: none; pointer-events: none; } .patched .went-bar { display: block; }
   .pane .resets .pill-btn { font-size: 14.2px; height: 25px; }
@@ -278,20 +278,20 @@
   /* A part's own sockets, in its title: In is where the matrix can send to, Out is what it sends back. */
   .jacks { display: flex; gap: 16px; margin: -6px 14px -6px auto; } .jack { display: flex; align-items: center; gap: 7px; padding: 2px 7px 2px 3px; border-radius: 6px; cursor: default; font: 600 19.2px/21px "Barlow Semi Condensed", sans-serif; }
   .jack .glows { border-radius: 50%; } #input { justify-self: start; width: fit-content; }
-  .patching .jack[data-target], .choosing-source .jack[data-source] { outline: 4px solid #ffb53a; outline-offset: 0; }
+  .v-patching .jack[data-target], .v-choosing .jack[data-source] { outline: 4px solid #ffb53a; outline-offset: 0; }
   .key { display: flex; justify-content: center; gap: 34px; font: 600 19.2px/22px "Barlow Semi Condensed", sans-serif; letter-spacing: 0.02em; } .key span { display: flex; align-items: center; gap: 9px; }
   .key i { width: 26px; height: 7px; border-radius: 4px; box-shadow: 0 0 0 2px #17140f; }
   .gate-lamp { display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 4px; border-radius: 6px; color: inherit; font: 600 19.2px/21px "Barlow Semi Condensed", sans-serif; }
   .gate-lamp i { width: 28px; height: 28px; border-radius: 50%; background: #3a1d10; }
   .gate-lamp.shining i { background: #ff8a2e; }
-  .choosing-source [data-source] { outline: 4px solid #ffb53a; outline-offset: 2px; cursor: crosshair; }
+  .v-choosing [data-source] { outline: 4px solid #ffb53a; outline-offset: 2px; cursor: crosshair; }
   /* While patching, amber is what can be picked and green is what it is patched to now. The green is a box round the whole control as
      well as another colour, so it doesn't rely on telling the two apart. */
   .panel .is-now { outline: 5px solid #35e06f !important; outline-offset: 4px; border-radius: 8px; box-shadow: 0 0 26px 8px rgba(40,230,110,0.55); }
   .panel [data-target].is-now .v-face:has(.v-moves), .panel [data-target].is-now .fader-track, .panel [data-target].is-now .glows, .panel [data-target].is-now.glows { box-shadow: 0 0 0 3px #35e06f, 0 0 14px 4px rgba(40,230,110,0.8) !important; }
-  .panel.choosing-source .pane.is-now { outline-offset: 2px; border-radius: 0; }
+  .v-choosing .panel .pane.is-now { outline-offset: 2px; border-radius: 0; }
   /* What can be picked is never greyed out while it is being patched. */
-  .panel.patching .idle-ctrl { opacity: 1; transition: none; }
+  .v-patching .panel .idle-ctrl { opacity: 1; transition: none; }
   .controls.levels { gap: 0; width: 192px; }
   .levels .fader-ctrl { min-width: 0; flex: 1; }
   .panel-header .pill-btn { font-size: 14.2px; }
@@ -332,7 +332,7 @@
       <section class="pane cream" data-source="tones"><div class="head" id="tonesHead"><h2>Tones</h2><div class="jacks" id="tonesJacks"></div></div><canvas class="peek" id="tonesPeek"></canvas><div class="pane-row" id="tones"></div></section>
       <section class="pane metal" data-source="tube"><div class="head" id="tubeHead"><h2>Pipe</h2><div class="jacks" id="tubeJacks"></div></div><div class="pane-row" id="tube"></div></section>
       <section class="pane brown" data-source="delay"><div class="head" id="delayHead"><h2>Delay</h2><div class="jacks" id="delayJacks"></div></div><div class="pane-row" id="delay"></div></section>
-      <section class="pane dark" data-source="reverb"><div class="head" id="reverbHead"><h2>Reverb</h2><div class="jacks" id="reverbJacks"></div></div><div class="pane-row" id="reverb"></div></section>
+      <section class="pane dark" data-source="reverb"><div class="head" id="reverbHead"><h2>Reverb</h2><div class="jacks" id="reverbJacks"></div></div><div class="pane-row" id="reverb"></div><div id="reverbKeys"></div></section>
       <div class="hot">
       <section class="pane brown" data-source="heat"><div class="head" id="heatHead"><h2>Heat</h2><div class="jacks" id="heatJacks"></div></div><div class="pane-row" id="heat"></div></section>
       <section class="pane metal"><div class="head" id="heardHead"><h2>Output</h2><div class="jacks" id="outputJacks"></div></div><div class="pane-row" id="heard"></div></section>
@@ -381,7 +381,7 @@ const cols = ["input", ...Array(7).fill("none")];   // what the eight start on
 // What a row can go into. The first six are places a sound can go, the rest are dials. In the sound's order: see TARGETS there.
 const targets = [["output_in", "Output"], ["tube_in", "Pipe"], ["delay_in", "Delay"], ["reverb_in", "Reverb"], ["follow_in", "Follower"], ["heat_in", "Heat"],
   ["pitch", "Tones"], ["interval", "Tones"], ["beat", "Tones"], ["fold", "Tones"], ["length", "Pipe"], ["place", "Pipe"], ["ring", "Pipe"], ["strain", "Pipe"],
-  ["rate", "Memory"], ["hold", "Memory"], ["sift", "Output"], ["coupling", "Grid"], ["wash_size", "Reverb"], ["wash_dense", "Reverb"], ["wash_regen", "Reverb"], ["wash_tone", "Reverb"], ["wash_move", "Reverb"], ["strike", "Pipe"], ["damp", "Pipe"],
+  ["rate", "Memory"], ["hold", "Memory"], ["sift", "Output"], ["coupling", "Grid"], ["wash_size", "Reverb"], ["wash_dense", "Reverb"], ["wash_regen", "Reverb"], ["wash_tone", "Reverb"], ["wash_move", "Reverb"], ["wash_speed", "Reverb"], ["strike", "Pipe"], ["damp", "Pipe"],
   ["lfo_rate", "LFO"], ["env_rise", "Envelope"], ["env_fall", "Envelope"],
   ["delay_time", "Delay"], ["delay_feedback", "Delay"], ["delay_tone", "Delay"], ["drift_speed", "Drift"], ["heat_drive", "Heat"], ["heat_break", "Heat"], ["none", "Nothing"]];
 const rows = ["output_in", ...Array(7).fill("none")];   // what the eight start on
@@ -391,7 +391,7 @@ const SOUNDS = 6;   // how many of each list, from the start, are sounds and pla
 const movers = [["none", "Nothing", "transparent"], ["lfo", "LFO", "#4c8dff"], ["env", "Envelope", "#b06cff"], ["drift", "Drift", "#ff5cb8"], ["steps", "Memory", "#ffffff"], ["follow", "Follower", "#22d6ea"], ["gate", "Gate", "#ff4438"]];
 const colourOf = Object.fromEntries(movers.map(([id, , colour]) => [id, colour]));
 // The dials that have an attenuverter. So has every knob of the matrix. <id>_amt is how far, and which way, and <id>_by is what moves it.
-const moved = ["pitch", "interval", "beat", "fold", "length", "place", "ring", "strain", "rate", "hold", "sift", "wash_size", "wash_dense", "wash_regen", "wash_tone", "wash_move", "lfo_rate", "env_rise", "env_fall",
+const moved = ["pitch", "interval", "beat", "fold", "length", "place", "ring", "strain", "rate", "hold", "sift", "wash_size", "wash_dense", "wash_regen", "wash_tone", "wash_move", "wash_speed", "lfo_rate", "env_rise", "env_fall",
   "delay_time", "delay_feedback", "delay_tone", "drift_speed", "heat_drive", "heat_break"];
 // The top four rows are on a MIDImix, as they lie here: its three rows of knobs, then its faders. rig-ctl's layout times-of-our-sines
 // sends these. They are all outside the UC4's own numbers, so the two are played together.
@@ -420,13 +420,15 @@ const c = Lab.controls([
   { id: "clock",    name: "Step by",  labels: ["Rate", "Tones", "Input"], cc: 84, help: "What moves the memory on a step. Rate: its own Rate dial. Tones: each time the tones swell. Input: each hit, note or syllable coming in" },
 
   { id: "sift",     name: "Sift",     min: 0, max: 1, def: 0, unit: "%", cc: 28, help: "A filter that goes by loudness: turn it up and the quieter overtones drop out first. Fully up, only the strongest are left" },
-  { id: "wash_size",  name: "Size", min: 0, max: 1, def: 0.55, unit: "%", cc: 74, help: "How far apart the repeats are, 30 ms to 1.5 s. It glides, so turning it bends the whole tail" },
-  { id: "wash_dense", name: "Dense", min: 0, max: 1, def: 0.6, unit: "%", cc: 46, help: "Separate echoes on the left, smeared into a wash on the right" },
-  { id: "wash_regen", name: "Regen", min: 0, max: 1, def: 0.3, unit: "%", cc: 75, help: "How much comes round again. In the middle the tail never fades. Past that it builds, runs away and howls. Past 3 o'clock, new sound knocks it down and it roars back in the gaps" },
+  { id: "wash_size",  name: "Size", min: 0, max: 1, def: 0.55, unit: "%", cc: 74, help: "One step of the echoes, 4 to 336 ms. The first echo comes after two. Blend, Glide or Jump is what the tail does when this moves" },
+  { id: "wash_dense", name: "Dense", min: 0, max: 1, def: 0.6, unit: "%", cc: 46, help: "At the bottom every echo lands on the beat of Size. Up, the same echoes move apart into a reverb. It takes about four seconds to settle" },
+  { id: "wash_regen", name: "Regen", min: 0, max: 1, def: 0.3, unit: "%", cc: 75, help: "How much comes round again. From the middle the tail never fades. Past about two thirds it grows, into a ceiling" },
   { id: "wash_tone",  name: "Tone", min: -1, max: 1, def: 0, unit: "%", cc: 76, help: "Every time round, left takes out highs and right takes out lows. In the middle it takes nothing" },
-  { id: "wash_move",  name: "Move", min: -1, max: 1, def: 0, unit: "%", help: "Bends the tail's pitch: left drifts at random, right sways smoothly, further is more. In the middle it is still" },
-  { id: "wash_tail",  name: "Tail", labels: ["Clean", "Dirty", "Octave"], help: "Dirty roughs it up a little more every time round. Octave makes some of it climb an octave every time round" },
-  { id: "wash_hold",  name: "Hold", kind: "trigger", cc: 85, help: "For as long as it is held, the tail goes round for ever and nothing new gets in. The space bar does it too, so you can turn a knob with the mouse" },
+  { id: "wash_move",  name: "Index", min: -1, max: 1, def: 0, unit: "%", help: "How far the delays move, which bends the tail's pitch: left wanders, right wobbles smoothly. In the middle it is still" },
+  { id: "wash_speed", name: "Speed", min: 0, max: 1, def: 0.25, unit: "%", help: "How fast Index moves the delays. It gets no faster past the middle" },
+  { id: "wash_tail",  name: "Style", labels: ["Limit", "Distort", "Shimmer"], help: "What holds the tail back. Limit keeps it clean, Distort drives it, Shimmer adds an octave up that builds as it goes round" },
+  { id: "wash_change", name: "Change", labels: ["Blend", "Glide", "Jump"], def: 1, help: "What the tail does when Size or Dense moves. Blend crosses over, Glide bends the pitch as tape does, Jump cuts" },
+  { id: "wash_hold",  name: "Hold", kind: "trigger", cc: 85, help: "For as long as it is held, nothing new gets in, a short burst of noise goes in and the feedback is right up. The space bar does it too, so you can turn a knob with the mouse" },
   { id: "rev_reset",  name: "Reset", kind: "trigger", help: "Puts the reverb's dials back where they start, with nothing moving them. A tail that is running away dies down" },
 
   { id: "delay_time",  name: "Time", min: 20, max: 2500, def: 360, unit: "ms", cc: 51, skew: 0.4, help: "How long before it comes back. Turning it bends what is in there, as tape does" },
@@ -637,14 +639,17 @@ const wentBar = Object.assign(document.createElement("div"), { className: "went-
 document.querySelector("#coupling .xfader-track").append(wentBar);
 target("coupling", document.getElementById("coupling"), v => { wentBar.style.left = 100 * v + "%"; }, document.querySelector("#coupling .xfader-track"));
 
-// What the reverb's dials say, as on its own page. secondsOf and feedbackOf are Wash.h's.
+// What the reverb's dials say, as on its own page. The tables are Wash.h's: secondsOf, feedbackOf and wobblesOf.
 const either = (left, right, middle) => v => Math.abs(v) < 0.02 ? middle : `${v < 0 ? left : right} ${Math.round(100 * Math.abs(v))}%`;
-const washSays = { wash_size: v => { const ms = 30 * 50 ** v; return ms < 1000 ? Math.round(ms) + " ms" : (ms / 1000).toFixed(2) + " s"; }, wash_dense: v => v < 0.02 ? "Echoes" : v > 0.98 ? "Wash" : Math.round(100 * v) + "%",
-  wash_regen: v => v >= 0.485 && v <= 0.515 ? "Endless" : Math.round(100 * (v < 0.485 ? 1 - (1 - v / 0.485) ** 2 : 1 + 1.5 * ((v - 0.515) / 0.485) ** 1.6)) + "%",
-  wash_tone: either("Dark", "Thin", "Flat"), wash_move: either("Drift", "Sway", "Still") };
+const onTable = (table, v) => { const x = v * (table.length - 1), i = Math.min(table.length - 2, Math.floor(x)); return table[i] + (table[i + 1] - table[i]) * (x - i); };
+const STEP_MS = [3.81, 4.55, 8.01, 14.06, 22.75, 34.09, 48.09, 65.3, 84.86, 106.7, 131.37, 158.7, 188.67, 222.35, 257.71, 295.72, 336.38],
+  REGEN_DB = [-9.35, -9.3, -8.75, -7.4, -4.85, -1.45, -0.72, -0.37, -0.18, -0.06, 0, 0, 0, 0, 0.17, 0.33, 0.47, 0.57, 0.64, 0.67, 0.68],
+  WOBBLE_HZ = [3.43, 4.39, 5.46, 6.67, 8.03, 9.54, 11.15, 12.83, 14.64, 15.53, 15.53, 15.53, 15.53, 15.53, 15.53, 15.53, 15.53];
+const washSays = { wash_size: v => Math.round(onTable(STEP_MS, v)) + " ms", wash_dense: v => v < 0.01 ? "Echoes" : Math.round(100 * v) + "%",
+  wash_regen: v => { const back = 10 ** (onTable(REGEN_DB, v) / 20); return back > 1.0001 ? "Builds" : back >= 0.9999 ? "Endless" : Math.min(99, Math.round(100 * back)) + "%"; },
+  wash_tone: either("Dark", "Thin", "Flat"), wash_move: either("Wander", "Wobble", "Still"), wash_speed: v => onTable(WOBBLE_HZ, v).toFixed(1) + " Hz" };
 for (const id in washSays) c[id].text = () => washSays[id](numberOf(id));
-for (const id of ["wash_size", "wash_dense", "wash_regen", "wash_tone", "wash_move"]) pot("reverb", id, 56);
-slide("reverb", "wash_tail", Vintage.slide(c.wash_tail, { width: 42 }));
+for (const id of ["wash_size", "wash_dense", "wash_regen", "wash_tone", "wash_move", "wash_speed"]) pot("reverb", id, 56);
 
 // The library's Reset buttons only answer to a click. These answer to their CC as well.
 const resetsFor = list => {
@@ -662,7 +667,7 @@ const multi = Lab.button(c.multi);
 multi.el.dataset.param = "multi";
 document.querySelector("#webHead .resets").prepend(multi.el);
 put("heatHead", resetsFor([{ id: "heat_reset", knobs: ["heat_drive", "heat_break"] }]));
-put("reverbHead", resetsFor([{ id: "rev_reset", knobs: ["wash_size", "wash_dense", "wash_regen", "wash_tone", "wash_move"] }]));
+put("reverbHead", resetsFor([{ id: "rev_reset", knobs: ["wash_size", "wash_dense", "wash_regen", "wash_tone", "wash_move", "wash_speed"] }]));
 put("heardHead", resetsFor([{ id: "heard_reset", knobs: ["sift"] }]));
 put("delayHead", resetsFor([{ id: "delay_reset", knobs: ["delay_time", "delay_note", "delay_feedback", "delay_tone"] }]));
 // The melody. Style is two keys in the heading, as Drone and Notes are in the tones'.
@@ -672,6 +677,10 @@ const choice = state => { const el = Object.assign(document.createElement("div")
 for (const id of ["mel_play", "mel_dice"]) { const key = put("melodyKeys", Lab.button(c[id])).el; key.dataset.param = id; key.title = c[id].help; }
 put("melodyKeys", choice(c.mel_style));
 document.querySelector("#tonesHead h2").after(choice(c.tones_as).el);
+for (const id of ["wash_tail", "wash_change"]) {
+  const keys = choice(c[id]).el, named = Object.assign(document.createElement("div"), { className: "named", textContent: c[id].name });
+  keys.dataset.param = id; named.append(keys); document.getElementById("reverbKeys").append(named);
+}
 for (const id of ["mel_part", "mel_key", "mel_scale", "mel_octave", "mel_busy", "mel_change", "mel_bars", "mel_rest"]) pot("melody", id, 52);
 put("melodyHead", resetsFor([{ id: "mel_reset", knobs: ["mel_busy", "mel_change"] }]));
 // The three movers.
@@ -804,7 +813,7 @@ function choose(one, more = false) {
   colsOn = picks(colsOn, one, more);
   const col = choosing = colsOn[0] ?? -1;
   colNames.forEach((el, i) => el.classList.toggle("on", colsOn.includes(i)));
-  panel.classList.toggle("choosing-source", col >= 0);
+  document.body.classList.toggle("v-choosing", col >= 0);
   mark(colsOn.flatMap(k => [...document.querySelectorAll(`[data-source="${follows(k)[0]}"]`)]));
   if (!playing) drawScreen(null);
 }
@@ -813,7 +822,7 @@ function patch(one, more = false) {
   if (one >= 0) aimAt(0);
   rowsOn = picks(rowsOn, one, more);
   const row = patching = rowsOn[0] ?? -1;
-  panel.classList.toggle("patching", row >= 0);
+  document.body.classList.toggle("v-patching", row >= 0);
   mark(rowsOn.map(k => moving[patchedTo(k)[0]].el));
   rowNames.forEach((el, i) => el.classList.toggle("on", rowsOn.includes(i)));
   for (const [id] of targets) settled[id] = c[id].getNormalisedValue();
@@ -1023,7 +1032,7 @@ light();
 let said = "", saidAt = -1e9;
 for (const s of Object.values(c)) if (s.kind === "continuous" && !s.id.endsWith("_amt") && !["mel_seed", "mel_throw"].includes(s.id)) s.valueChangedEvent.addListener(() => { const at = /^col(\d)_row(\d)/.exec(s.id), why = at ? loose(at[1] - 1, at[2] - 1) || idle(at[1] - 1, at[2] - 1) : unused(s.id); said = s.name + "  " + s.text() + (why ? ".  " + why : ""); saidAt = performance.now(); });
 // Why a dial changes nothing just now, for want of a knob turned up in the matrix. "" when it does.
-const partOf = Object.fromEntries([["tones", ["pitch", "interval", "beat", "fold"]], ["tube", ["length", "place", "ring", "strain"]], ["delay", ["delay_time", "delay_note", "delay_sync", "delay_feedback", "delay_tone"]], ["heat", ["heat_type", "heat_drive", "heat_break"]], ["reverb", ["wash_size", "wash_dense", "wash_regen", "wash_tone", "wash_move", "wash_tail", "wash_hold"]]].flatMap(([part, ids]) => ids.map(id => [id, part])));
+const partOf = Object.fromEntries([["tones", ["pitch", "interval", "beat", "fold"]], ["tube", ["length", "place", "ring", "strain"]], ["delay", ["delay_time", "delay_note", "delay_sync", "delay_feedback", "delay_tone"]], ["heat", ["heat_type", "heat_drive", "heat_break"]], ["reverb", ["wash_size", "wash_dense", "wash_regen", "wash_tone", "wash_move", "wash_speed", "wash_tail", "wash_change", "wash_hold"]]].flatMap(([part, ids]) => ids.map(id => [id, part])));
 function unused(id) {
   const part = partOf[id];
   if (id === "pitch" && c.mel_play.isOn() && !unused("interval")) return "Melody is playing the notes, so Pitch waits until it stops";
@@ -1486,7 +1495,7 @@ const TARGETS = [place("output_in"), place("tube_in"), place("delay_in"), place(
   by("pitch", 32, 440, 0.3, 7 / 12, 0, 20, 1200), by("interval", 1, 4, 0.6, 0.5, 0), by("beat", 0.02, 18, 0.3, 2, 0, 0.005), by("fold", 0, 1, 1, 0, 0.5),
   by("length", 0.3, 8.5, 0.45, 0.8, 0, 0.2, 14), by("place", 0.02, 0.98, 1, 0, 0.4), by("ring", 0.1, 30, 0.35, 2.5, 0), by("strain", 0, 1, 1, 0, 0.55),
   by("rate", 0.1, 12, 0.4, 2, 0, 0.05, 24), by("hold", 0, 1, 1, 0, 0.5), by("sift", 0, 1, 1, 0, 0.7),
-  by("coupling", 0, 1, 1, 0, 0.6), by("wash_size", 0, 1, 1, 0, 0.5), by("wash_dense", 0, 1, 1, 0, 0.6), by("wash_regen", 0, 1, 1, 0, 0.5), by("wash_tone", -1, 1, 1, 0, 0.5), by("wash_move", -1, 1, 1, 0, 0.5), by("strike", 0, 1, 1, 0, 0), by("damp", 0, 1, 1, 0, 1),
+  by("coupling", 0, 1, 1, 0, 0.6), by("wash_size", 0, 1, 1, 0, 0.5), by("wash_dense", 0, 1, 1, 0, 0.6), by("wash_regen", 0, 1, 1, 0, 0.5), by("wash_tone", -1, 1, 1, 0, 0.5), by("wash_move", -1, 1, 1, 0, 0.5), by("wash_speed", 0, 1, 1, 0, 0.5), by("strike", 0, 1, 1, 0, 0), by("damp", 0, 1, 1, 0, 1),
   by("lfo_rate", 0.002, 20, 0.25, 3, 0, 0.0008, 60), by("env_rise", 0.001, 60, 0.2, 3, 0), by("env_fall", 0.001, 60, 0.2, 3, 0),
   by("delay_time", 20, 2500, 0.4, 1, 0), by("delay_feedback", 0, 1, 1, 0, 0.6), by("delay_tone", 0, 1, 1, 0, 0.6),
   by("drift_speed", 0.1, 10, 0.35, 3, 0), by("heat_drive", 0, 1, 1, 0, 0.6), by("heat_break", 0, 1, 1, 0, 0.6), place("none")];   // the last source and the last target are nothing
@@ -1816,10 +1825,10 @@ function process(s, c, input, output, n) {
   // Where it really is, on a knob marked in those lengths.
   if (inTime) { const beats = s.delay.seconds() * c.tempo / 60, k = Math.max(1, LONG.findIndex(b => b >= beats - 1e-6)), from = beats > LONG[7] ? 7 : k; s.places[TIME] = unit((from - 1 + unit((beats - LONG[from - 1]) / (LONG[from] - LONG[from - 1]))) / 7); }
 
-  // The reverb: the library's Wash, wet only, as the matrix does the mixing. Nothing that stands still goes in. It roars up to 8 dB over
-  // full scale, and what it goes into catches that.
+  // The reverb: the library's Wash, wet only, as the matrix does the mixing. Nothing that stands still goes in. It has a
+  // ceiling of its own, and what it goes into catches the rest.
   for (let i = 0; i < n; i++) { glideTo(s, REVERB, 0.002); const x = ceiling(sent(s, REVERB, i)); s.offR2 += (x - s.offR2) * 0.0026; into.left[i] = into.right[i] = x - s.offR2; }
-  const tail = s.wash.set({ size: v.wash_size, dense: v.wash_dense, regen: v.wash_regen, tone: v.wash_tone, move: v.wash_move, mix: 1, tail: Math.round(c.wash_tail), hold: c.wash_hold >= 0.5 }).run(into);
+  const tail = s.wash.set({ size: v.wash_size, dense: v.wash_dense, regen: v.wash_regen, tone: v.wash_tone, index: v.wash_move, speed: v.wash_speed, mix: 1, style: Math.round(c.wash_tail), change: Math.round(c.wash_change), hold: c.wash_hold >= 0.5 }).run(into);
   for (let i = 0; i < n; i++) lines[4][i] = 0.7 * (tail.left[i] + tail.right[i]);
 
   // The top row, and through Sift, 85 ms late, or round it while it is off.
@@ -1876,7 +1885,7 @@ function process(s, c, input, output, n) {
   Times of Our Sines: Sine of Our Times' tones and tube, taken apart, with a delay, a reverb and Heat, all joined by an 8 x 8 matrix of sound and movement.
   Inputs along the bottom, outputs down the right. The top row is what is heard, and the only way out. Everything in the matrix is one
   sound in the middle, sent to both sides at the output. There is no pan.
-  Sources 0 to 12 and targets 0 to 34 are in the lists' order; the first six of each are the sounds and the places for one. A knob
+  Sources 0 to 12 and targets 0 to 35 are in the lists' order; the first six of each are the sounds and the places for one. A knob
   between two of those lets the sound through (1.5 times its square). Any source into a dial moves it, as far as Coupling lets it, and
   a sound does so once every 128 samples, by its middle: the plugin can do it finer. Movement into a place for sound does nothing.
   The delay and the reverb come back into Heat's, the tube's, the delay's and the follower's rows 128 samples late. The rest is at once. The
@@ -1894,7 +1903,7 @@ function process(s, c, input, output, n) {
   are the envelope's level times what they were. In the sketch a note starts on the next 128 samples; the plugin has the exact one.
   Tempo stands in for the host's: Play starts that song from its top, and Every goes by it. The plugin has neither: the melody plays while
   the host does. The plugin saves the riff's number (mel_seed) with the song; here it goes when the page closes, as the dials do.
-  The reverb is the library's Wash, at Mix 1. Wash.h is on open-starter's branch library-playable-reverb, not on main yet.
+  The reverb is the library's Wash, the one built from measurements, at Mix 1. wash_move is its Index, wash_tail its Style, wash_change its Change.
   A MIDI note plays Pitch. The top four rows of the matrix have CCs of their own, for a MIDImix: see MIDIMIX.
   Four patches, kept by the browser here and by the song in the plugin: the matrix, every small knob and Coupling, not the dials. The
   four it comes with are the page's own (STARTERS); saving over one replaces it.
