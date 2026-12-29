@@ -269,9 +269,9 @@
   #web .v-name.free { color: rgba(40,28,14,0.62); }
   #web .v-out .v-name.free i { width: 6px; height: 6px; margin-right: 7px; margin-left: 2px; border-radius: 50%; background: #17140f !important; box-shadow: 0 0 0 2px #8d8778, 0 0 0 3px rgba(20,10,4,0.7); }
   #web .v-in .v-name.free i { width: 5px; border-radius: 50%; background: #17140f !important; box-shadow: 0 0 0 2px #8d8778, 0 0 0 3px rgba(20,10,4,0.7); }
-  /* A part's own sockets, in its title: In is where the matrix can send to, Out is what it sends back. */
+  /* A part's own In and Out, in its title: In is where the matrix can send to, Out is what it sends back. Each is a lamp, lit by what goes through. */
   .jacks { display: flex; gap: 16px; margin: -6px 14px -6px auto; } .jack { display: flex; align-items: center; gap: 7px; padding: 2px 7px 2px 3px; border-radius: 6px; cursor: default; font: 600 19.2px/21px "Barlow Semi Condensed", sans-serif; }
-  .jack .glows { border-radius: 50%; } #input { justify-self: start; width: fit-content; }
+  .jack .signal-lamp { border-radius: 50%; flex: none; } #input { justify-self: start; width: fit-content; }
   .v-patching .jack[data-target], .v-choosing .jack[data-source] { outline: 4px solid #ffb53a; outline-offset: 0; }
   .key { display: flex; justify-content: center; gap: 34px; font: 600 19.2px/22px "Barlow Semi Condensed", sans-serif; letter-spacing: 0.02em; } .key span { display: flex; align-items: center; gap: 9px; }
   .key i { width: 26px; height: 7px; border-radius: 4px; box-shadow: 0 0 0 2px #17140f; }
@@ -329,7 +329,7 @@
       <section class="pane dark" data-source="reverb"><div class="head" id="reverbHead"><h2>Reverb</h2><div class="jacks" id="reverbJacks"></div></div><div class="pane-row" id="reverb"></div><div id="reverbKeys"></div></section>
       <div class="hot">
       <section class="pane brown" data-source="heat"><div class="head" id="heatHead"><h2>Heat</h2><div class="jacks" id="heatJacks"></div></div><div class="pane-row" id="heat"></div></section>
-      <section class="pane metal"><div class="head" id="heardHead"><h2>Output</h2><div class="jacks" id="outputJacks"></div></div><div class="pane-row" id="heard"></div></section>
+      <section class="pane metal"><div class="head" id="outputHead"><h2>Output</h2><div class="jacks" id="outputJacks"></div></div><div class="pane-row" id="heard"></div></section>
       </div>
     </div>
   </div>
@@ -673,7 +673,7 @@ multi.el.dataset.param = "multi";
 document.querySelector("#webHead .resets").prepend(multi.el);
 put("heatHead", resetsFor([{ id: "heat_reset", knobs: ["heat_drive", "heat_break"] }]));
 put("reverbHead", resetsFor([{ id: "rev_reset", knobs: ["wash_size", "wash_dense", "wash_regen", "wash_tone", "wash_move", "wash_speed"] }]));
-put("heardHead", resetsFor([{ id: "heard_reset", knobs: ["sift"] }]));
+put("outputHead", resetsFor([{ id: "heard_reset", knobs: ["sift"] }]));
 put("delayHead", resetsFor([{ id: "delay_reset", knobs: ["delay_time", "delay_note", "delay_feedback", "delay_tone"] }]));
 // The melody. Style is two keys in the heading, as Drone and Notes are in the tones'.
 const choice = state => { const el = Object.assign(document.createElement("div"), { className: "choice" }), keys = state.labels.map((text, i) => { const key = Object.assign(document.createElement("button"), { type: "button", className: "pill-btn", textContent: text, title: state.help }); key.addEventListener("click", () => state.setScaledValue(i)); el.append(key); return key; });
@@ -701,18 +701,17 @@ lamp.dataset.source = "gate";
 lamp.append(document.createElement("i"), "Gate");
 small.out(lamp, "gate"); lamp.title = gateHelp;
 put("follow", { el: lamp });
-// Each part's own sockets. A row is plugged into an In, a column takes from an Out.
+// Each part's own In and Out. A row is plugged into an In, a column takes from an Out.
+// The library's lamp, as bright as what goes through it: amber for sound, blue for movement. The lamp and its word are what is pressed.
 const jack = (id, name, title, { into, from }) => {
-  const el = Object.assign(document.createElement("div"), { className: "jack", title }), hole = Object.assign(document.createElement("div"), { className: "glows" });
-  hole.style.width = hole.style.height = "38px";
-  Lab.picture(hole, "vintage_socket", 38, 38);
-  el.append(hole, name);
-  if (from) el.dataset.source = from;
-  document.getElementById(id + "Jacks").append(el);
-  if (into) target(into, el, () => {}, hole);
-  if (colourOf[from]) small.out(el, from);
-  else if (from) small.sound(el, "This is a sound. Press the name of a column in the matrix, at its foot, then this");
-  el.title = title;
+  const box = document.getElementById(id + "Head").querySelector("h2").textContent, way = into ? "into" : "out", one = Lab.signals(id, box, { [way]: colourOf[from] ? "movement" : "sound", inline: true, size: 32 })[way], glass = one.firstElementChild;
+  one.className = "jack";
+  document.getElementById(id + "Jacks").append(one);
+  if (from) one.dataset.source = from;
+  if (into) target(into, one, () => {}, glass);
+  if (colourOf[from]) small.out(one, from);
+  else if (from) small.sound(one, "This is a sound. Press the name of a column in the matrix, at its foot, then this");
+  one.title = title;
 };
 const TO = "To send something here, press the name of a row in the matrix, at its right, then this", OUT = "To use it, press the name of a column in the matrix, at its foot, then this";
 jack("tones", "Out", "The three tones. " + OUT, { from: "tones" });
@@ -1335,7 +1334,7 @@ function setup(lab, rate) {
   const edge = Array.from({ length: BARS + 1 }, (_, i) => Math.max(1, Math.round(30 * Math.pow(400, i / BARS) * SIZE / rate)));
 
   return {
-    lab, rate, taps, window, cos, sin, reversed, edge, wash: lab.wash(), ready: true, turnAt: 0, flash: 0, ears: lab.freeze({ seconds: 1 }), bus: pair(),
+    lab, rate, taps, window, cos, sin, reversed, edge, wash: lab.wash(), ready: true, turnAt: 0, flash: 0, ears: lab.freeze({ seconds: 1 }), bus: pair(), lamps: pair(),
     duckIn: 1 - Math.exp(-1 / (0.004 * rate)), duckBack: Math.exp(-1 / (0.45 * rate)), loudBack: Math.exp(-1 / (0.12 * rate)),
     sifted: null,
     // The matrix's sounds, a block of each: Input, Tones, Tube, Delay, Reverb, Heat. back is what the delay and the reverb gave last time.
@@ -1463,7 +1462,9 @@ const nth = id => TARGETS.findIndex(t => t.id === id), TIME = nth("delay_time"),
 // A knob is its own square, so the low end is easy to set, and is as loud as it came at about 80%.
 const SOUNDS = 6, OUTPUT = 0, TUBE = 1, DELAY = 2, REVERB = 3, FOLLOW = 4, HEAT = 5,
   LFO = SOUNDS, ENV = LFO + 1, DRIFT = LFO + 2, STEPS = LFO + 3, FOLLOWS = LFO + 4, GATE = LFO + 5,   // the movers, as sources
-  loudness = v => 1.5 * v * v;
+  loudness = v => 1.5 * v * v,
+  // The boxes with a lamp, by those numbers: where a sound goes in, what gives one, and what gives a movement, with where it rests.
+  INTO = ["output", "tube", "delay", "reverb", "follow", "heat"], GIVES = ["input", "tones", "tube", "delay", "reverb", "heat"], MOVES = [["lfo", -1], ["env", 0], ["drift", -1], ["steps", -1], ["follow", 0]];
 const ceiling = x => { const a = Math.abs(x); return a <= 0.7 ? x : Math.sign(x) * (0.7 + 0.28 * Math.tanh((a - 0.7) / 0.28)); };
 // Everything turned up on one row, at this sample.
 const sent = (s, row, i) => { const g = s.gains, l = s.lines, at = row * SOUNDS; return g[at] * l[0][i] + g[at + 1] * l[1][i] + g[at + 2] * l[2][i] + g[at + 3] * l[3][i] + g[at + 4] * l[4][i] + g[at + 5] * l[5][i]; };
@@ -1832,6 +1833,11 @@ function process(s, c, input, output, n) {
   s.lab.show("lately", movers.lately); s.lab.show("readings", movers.count >> 1);
   s.lab.show("sending", sending); s.lab.show("levels", s.levels); s.lab.show("sends", now); s.lab.show("voice", s.voice); s.lab.show("turned", s.turned); s.lab.show("drift", s.drift);
   s.lab.show("tube", { wave: s.wave, second: s.ph2 - s.ph1, third: s.ph3 - s.ph1 * v.interval, beat: v.beat, interval: v.interval, shape: s.shape, swing: s.swing, bars: s.bars, open: s.open, pitch: s.pitch, length: s.length, ends, place: s.place, memory: s.memory, step: s.stepNow });
+  // The lamps: what is sent into each place, and what each gives.
+  const lit = s.lamps;
+  for (const [row, id] of INTO.entries()) { for (let i = 0; i < n; i++) lit.left[i] = lit.right[i] = sent(s, row, i); s.lab.signal(id, "in", lit); }
+  for (const [k, id] of GIVES.entries()) if (k) { lit.left.set(lines[k]); lit.right.set(lines[k]); s.lab.signal(id, "out", lit); }
+  for (const [k, [id, rests]] of MOVES.entries()) s.lab.signal(id, "out", sending[SOUNDS + k], rests);
   s.lab.show("places", s.places);   // where each has got to, in its dial's own travel
 }
 </script>
