@@ -76,7 +76,7 @@ Agreed with Gareth, 27 December 2026, as he patches his matrix mixer. In the ske
 - **The spring is the library's `SpringTank.h`,** wet only: Drive, Feedback and Crash, a kick that needs nothing going in.
 - **The filter is the library's `Whalesong.h`,** one output at a time: Cutoff, Resonance, Drive, and Low, Band, High or Notch. It works both sides;
   here everything is mono, so the plugin should run one.
-- **Complex is the library's `ComplexOscillator.h`,** a sound of its own beside the tones, on the same note: Pitch, a keyboard or Melody. Ratio is its second
+- **Complex is the library's `ComplexOscillator.h`,** a sound of its own beside the tones, with its own Pitch. A keyboard and Melody play both, as far apart as the two Pitches were. Ratio is its second
   oscillator, against the first. Morph, Fold, Modulate, Damp; Push, Stack or Burst; and which one leads. Drone or Notes goes for it too.
 - **The spring, the filter and Complex sleep** ten seconds after they are plugged into nothing. They are the heaviest.
 - **In and Out are lamps,** the library's `Lab.signals`, and what is pressed to patch.

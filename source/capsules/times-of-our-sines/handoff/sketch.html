@@ -197,7 +197,7 @@
   .side:last-child { gap: 13px; } .side:last-child .pane { padding: 8px 14px 8px; gap: 4px; } .side:last-child > .pane { flex: auto; justify-content: space-between; } .side:last-child .hot .pane { padding-left: 12px; padding-right: 12px; } .side:last-child h2 { margin-left: 18px !important; } .side:first-child > .pane { flex: none; } #webPane { flex: 1; padding-left: 14px; padding-right: 14px; }
   .pane { padding: 12px 26px 12px; gap: 8px; min-width: 0; }
   .pane-row { gap: 18px; }
-  #tube { padding: 0 8px 0 0; } #webPane .head { padding-left: 14px; } .pane.cream { background-position: 35% 20%; } #reverb { gap: 0 !important; } #reverbKeys { display: flex; justify-content: space-between; padding: 0 14px; } .named { display: flex; align-items: center; font: 600 19.2px/21px "Barlow Semi Condensed", sans-serif; letter-spacing: 0.03em; } #tones, #complex, #tube, #reverb, #filter { gap: 6px; justify-content: space-evenly; align-items: center; } #delay { gap: 0; justify-content: space-between; align-items: center; }
+  #tube { padding: 0 8px 0 0; } #webPane .head { padding-left: 14px; } .pane.cream { background-position: 35% 20%; } #reverb { gap: 0 !important; } #reverbKeys { display: flex; justify-content: space-between; padding: 0 14px; } .named { display: flex; align-items: center; font: 600 19.2px/21px "Barlow Semi Condensed", sans-serif; letter-spacing: 0.03em; } #tones, #complex, #tube, #reverb, #filter { gap: 6px; justify-content: space-evenly; align-items: center; } #complex { gap: 0; padding-right: 16px; } #delay { gap: 0; justify-content: space-between; align-items: center; }
   .hot { display: grid; grid-template-columns: 358px 1fr; gap: 16px; flex: auto; } .hot.low { grid-template-columns: 424px 1fr; } .hot .pane { justify-content: space-between; padding-left: 12px; padding-right: 12px; } .hot h2 { margin-left: 6px; }
   .hot .jacks { gap: 4px; margin-right: 4px; } #delayJacks { gap: 6px; margin-right: 8px; } #heat, #spring { gap: 4px; justify-content: space-between; align-items: center; } #spring { padding: 0 6px; }
   #heard { padding-right: 12px; gap: 4px; justify-content: space-evenly; align-items: center; }
@@ -371,7 +371,7 @@ const sources = [["input", "Input", "dry", "The sound coming in: a test sound, a
   ["heat", "Heat", "out", "What comes in, driven and broken"],
   ["spring", "Spring", "out", "A real spring tank's drip and jangle, without the sound that went in"],
   ["filter", "Filter", "out", "What comes in, through the filter. Near the top of Resonance it sings by itself"],
-  ["complex", "Complex", "out", "Two oscillators that push, stack or burst, then fold. It plays the same notes as the tones"],
+  ["complex", "Complex", "out", "Two oscillators that push, stack or burst, then fold. It has a Pitch of its own"],
   ["lfo", "LFO", "wave", "A wave going round, as fast as its Rate, or in time"],
   ["env", "Envelope", "level", "Up and back down once for each trigger, or round and round on Cycle"],
   ["drift", "Drift", "wander", "Slow chaos: it wanders for ever and never repeats, with nothing to set it off"],
@@ -386,7 +386,7 @@ const targets = [["output_in", "Output"], ["tube_in", "Pipe"], ["delay_in", "Del
   ["pitch", "Tones"], ["interval", "Tones"], ["beat", "Tones"], ["fold", "Tones"], ["length", "Pipe"], ["place", "Pipe"], ["ring", "Pipe"], ["strain", "Pipe"],
   ["rate", "Memory"], ["hold", "Memory"], ["sift", "Output"], ["coupling", "Grid"], ["wash_size", "Reverb"], ["wash_dense", "Reverb"], ["wash_regen", "Reverb"], ["wash_tone", "Reverb"], ["wash_move", "Reverb"], ["wash_speed", "Reverb"], ["strike", "Pipe"], ["damp", "Pipe"],
   ["lfo_rate", "LFO"], ["env_rise", "Envelope"], ["env_fall", "Envelope"],
-  ["delay_time", "Delay"], ["delay_feedback", "Delay"], ["delay_tone", "Delay"], ["drift_speed", "Drift"], ["heat_drive", "Heat"], ["heat_break", "Heat"], ["spring_drive", "Spring"], ["spring_feedback", "Spring"], ["filter_hz", "Filter"], ["filter_resonance", "Filter"], ["filter_drive", "Filter"], ["cx_ratio", "Complex"], ["cx_morph", "Complex"], ["cx_fold", "Complex"], ["cx_mod", "Complex"], ["cx_damp", "Complex"], ["none", "Nothing"]];
+  ["delay_time", "Delay"], ["delay_feedback", "Delay"], ["delay_tone", "Delay"], ["drift_speed", "Drift"], ["heat_drive", "Heat"], ["heat_break", "Heat"], ["spring_drive", "Spring"], ["spring_feedback", "Spring"], ["filter_hz", "Filter"], ["filter_resonance", "Filter"], ["filter_drive", "Filter"], ["cx_pitch", "Complex"], ["cx_ratio", "Complex"], ["cx_morph", "Complex"], ["cx_fold", "Complex"], ["cx_mod", "Complex"], ["cx_damp", "Complex"], ["none", "Nothing"]];
 const rows = ["output_in", ...Array(7).fill("none")];   // what the eight start on
 const SOUNDS = 9, PLACES = 8;   // how many of the first list, from its start, are sounds, and of the second, places for one
 // What can move a small knob, in the sound's order. Each is a source as well: the same id. The colour, one of the library's, is worn by its
@@ -396,7 +396,7 @@ const movers = [{ id: "lfo", name: "LFO", colour: "lfo" }, { id: "env", name: "E
 const colourOf = Object.fromEntries(movers.map(m => [m.id, Vintage.smallKnobs.colours[m.colour]]));
 // The dials that have a small knob. So has every knob of the matrix. <id>_amt is how far, and which way, and <id>_by is what moves it, 0 for nothing.
 const moved = ["pitch", "interval", "beat", "fold", "length", "place", "ring", "strain", "rate", "hold", "sift", "wash_size", "wash_dense", "wash_regen", "wash_tone", "wash_move", "wash_speed", "lfo_rate", "env_rise", "env_fall",
-  "delay_time", "delay_feedback", "delay_tone", "drift_speed", "heat_drive", "heat_break", "spring_drive", "spring_feedback", "filter_hz", "filter_resonance", "filter_drive", "cx_ratio", "cx_morph", "cx_fold", "cx_mod", "cx_damp"];
+  "delay_time", "delay_feedback", "delay_tone", "drift_speed", "heat_drive", "heat_break", "spring_drive", "spring_feedback", "filter_hz", "filter_resonance", "filter_drive", "cx_pitch", "cx_ratio", "cx_morph", "cx_fold", "cx_mod", "cx_damp"];
 // The top four rows are on a MIDImix, as they lie here: its three rows of knobs, then its faders. rig-ctl's layout times-of-our-sines
 // sends these. They are all outside the UC4's own numbers, so the two are played together.
 const MIDIMIX = [[12, 13, 14, 15, 16, 17, 18, 19], [29, 30, 31, 33, 34, 35, 36, 37], [39, 40, 49, 50, 60, 61, 62, 63], [70, 79, 80, 88, 89, 90, 108, 109]];
@@ -407,7 +407,7 @@ const c = Lab.controls([
   { id: "input_level", name: "Input", min: -24, max: 12, def: 0, unit: "dB", cc: 43 },
   { id: "input_mute",  name: "Mute",  kind: "toggle", cc: 86, help: "Shuts the input off. The tones and the pipe carry on" },
 
-  { id: "pitch",    name: "Pitch",    min: 32, max: 440, def: 82.4, unit: "Hz", cc: 21, skew: 0.3, help: "The first tone, and the note nearest to it. Complex plays it too. A MIDI keyboard plays it, and it stays on the last note played. The pipe only rings loudly when this lands near one of its own notes" },
+  { id: "pitch",    name: "Pitch",    min: 32, max: 440, def: 82.4, unit: "Hz", cc: 21, skew: 0.3, help: "The first tone, and the note nearest to it. Complex has a Pitch of its own. A MIDI keyboard plays it, and it stays on the last note played. The pipe only rings loudly when this lands near one of its own notes" },
   { id: "interval", name: "Interval", min: 1, max: 4, def: 1.5, unit: "x", cc: 22, skew: 0.6, help: "The third tone, as a multiple of Pitch. 1.5 is a fifth, 2 an octave" },
   { id: "beat",     name: "Beat",     min: 0.02, max: 18, def: 0.55, unit: "Hz", cc: 23, skew: 0.3, help: "How far the second tone is from the first. They swell against each other this many times a second" },
   { id: "fold",     name: "Fold",     min: 0, max: 1, def: 0, unit: "%", cc: 45, help: "Folds the tops of the tones back down on themselves, then back up again, up to four times. You see it at the bottom left of the screen, and it is in everything the tones are sent to" },
@@ -456,9 +456,11 @@ const c = Lab.controls([
   { id: "filter_resonance", name: "Resonance", min: 0, max: 1, def: 0.25, unit: "%", help: "How much it rings at the cutoff. From about 90% it sings by itself, with nothing going in. Below 25% it is softer than flat" },
   { id: "filter_drive", name: "Drive", min: 0, max: 1, def: 0, unit: "%", help: "How hard the filter is fed. It growls, and its ringing pulls harmonics out of the sound" },
   { id: "filter_reset", name: "Reset", kind: "trigger", help: "Puts Cutoff, Resonance and Drive back where they start, with nothing moving them" },
-  // The complex oscillator: the library's, built from measurements of a hardware one. A is at Pitch, or the melody's note, and B is Ratio times that.
+  // The complex oscillator: the library's, built from measurements of a hardware one. A is at its own Pitch, and B is Ratio times that. Melody and a
+  // keyboard play both this and the tones, as far apart as the two Pitches were.
   { id: "cx_way",    name: "Way", labels: ["Push", "Stack", "Burst"], help: "How its two oscillators meet. Push: each pushes the other. Stack: a sine with a stack of others above it. Burst: B sets off bursts of A" },
-  { id: "cx_ratio",  name: "Ratio", min: 0.25, max: 8, def: 1.5, unit: "x", skew: 0.5, help: "The second oscillator, as a multiple of the first, which is at Pitch. Whole numbers ring, and in between it clangs" },
+  { id: "cx_pitch",  name: "Pitch", min: 32, max: 1760, def: 82.4, unit: "Hz", skew: 0.3, help: "Its first oscillator. Nothing on Tones changes it. Melody and a keyboard play both, and Complex stays as far above or below the tones as you set it here" },
+  { id: "cx_ratio",  name: "Ratio", min: 0.25, max: 8, def: 1.5, unit: "x", skew: 0.5, help: "The second oscillator, as a multiple of the first. Whole numbers ring, and in between it clangs" },
   { id: "cx_morph",  name: "Morph", min: 0, max: 1, def: 0, unit: "%", help: "Its waves, from a sine through a triangle to a saw" },
   { id: "cx_fold",   name: "Fold", min: 0, max: 1, def: 0, unit: "%", help: "Turns the wave back on itself, for more and more overtones" },
   { id: "cx_mod",    name: "Modulate", min: 0, max: 1, def: 0, unit: "%", help: "How much one oscillator pushes the other. In Push the first quarter does the most, and at the very top it is a plain tone again" },
@@ -598,7 +600,7 @@ function pot(row, id, size) {
   name.style.marginRight = spare + "px"; name.style.whiteSpace = "nowrap";
   el.append(face, name, value);
   el.dataset.param = id; el.title = state.help ?? "";
-  const words = () => { const v = state.getScaledValue(); return state.unit === "s" || /_(rise|fall)$/.test(id) ? v < 0.1 ? `${(1000 * v).toFixed(v < 0.01 ? 1 : 0)} ms` : `${v.toFixed(2)} s` : id === "pitch" ? noteOf(v) : state.text(); }, say = () => { value.textContent = words(); };
+  const words = () => { const v = state.getScaledValue(); return state.unit === "s" || /_(rise|fall)$/.test(id) ? v < 0.1 ? `${(1000 * v).toFixed(v < 0.01 ? 1 : 0)} ms` : `${v.toFixed(2)} s` : /pitch$/.test(id) ? noteOf(v) : state.text(); }, say = () => { value.textContent = words(); };
   state.valueChangedEvent.addListener(say); say(); slot.show(); el.words = words;
   put(row, { el });
   pots[id] = { el, to: slot.to, show: slot.show };
@@ -660,7 +662,7 @@ document.querySelectorAll("#web .v-cross").forEach((cross, k) => {
 // How loud it is, and the knob for it: numbers on a skirt that turns under the mark.
 slide("heat", "heat_type", Vintage.slide(c.heat_type, { width: 39 }));
 for (const id of ["heat_drive", "heat_break"]) pot("heat", id, 54);
-for (const id of ["cx_ratio", "cx_morph", "cx_fold", "cx_mod", "cx_damp"]) pot("complex", id, 56);
+for (const id of ["cx_pitch", "cx_ratio", "cx_morph", "cx_fold", "cx_mod", "cx_damp"]) pot("complex", id, 46);
 slide("complex", "cx_master", Vintage.slide(c.cx_master, { width: 34 }));
 for (const id of ["filter_hz", "filter_resonance", "filter_drive"]) pot("filter", id, 56);
 for (const id of ["spring_drive", "spring_feedback"]) pot("spring", id, 54);
@@ -703,7 +705,7 @@ const multi = Lab.button(c.multi);
 multi.el.dataset.param = "multi";
 document.querySelector("#webHead .resets").prepend(multi.el);
 put("heatHead", resetsFor([{ id: "heat_reset", knobs: ["heat_drive", "heat_break"] }]));
-put("complexHead", resetsFor([{ id: "cx_reset", knobs: ["cx_ratio", "cx_morph", "cx_fold", "cx_mod", "cx_damp"] }]));
+put("complexHead", resetsFor([{ id: "cx_reset", knobs: ["cx_pitch", "cx_ratio", "cx_morph", "cx_fold", "cx_mod", "cx_damp"] }]));
 put("filterHead", resetsFor([{ id: "filter_reset", knobs: ["filter_hz", "filter_resonance", "filter_drive"] }]));
 put("springHead", resetsFor([{ id: "spring_reset", knobs: ["spring_drive", "spring_feedback"] }]));
 put("reverbHead", resetsFor([{ id: "rev_reset", knobs: ["wash_size", "wash_dense", "wash_regen", "wash_tone", "wash_move", "wash_speed"] }]));
@@ -1000,8 +1002,11 @@ function playNote(note) {
   let to = note;
   while (440 * 2 ** ((to - 69) / 12) < 32) to += 12;
   while (440 * 2 ** ((to - 69) / 12) > 440.5) to -= 12;
+  // Complex goes as far as the tones do, so the two stay as far apart. While Melody plays, neither is on its dial.
+  const apart = numberOf("cx_pitch") / numberOf("pitch");
   c.pitch.setScaledValue(440 * 2 ** ((to - 69) / 12));
-  const name = noteOf(440 * 2 ** ((note - 69) / 12)), played = noteOf(440 * 2 ** ((to - 69) / 12)), why = unused("pitch");
+  if (!c.mel_play.isOn()) { let hz = 440 * 2 ** ((to - 69) / 12) * apart; while (hz < 32) hz *= 2; while (hz > 1760) hz /= 2; c.cx_pitch.setScaledValue(hz); }
+  const name = noteOf(440 * 2 ** ((note - 69) / 12)), played = noteOf(440 * 2 ** ((to - 69) / 12)), why = goesOut("complex") && !c.mel_play.isOn() ? "" : unused("pitch");
   said = `Playing ${played}${to === note ? "" : `, as ${name} is past the end of Pitch`}${why ? ".  " + why : ""}`; saidAt = performance.now();
   if (!playing) drawScreen(null);
 }
@@ -1023,18 +1028,19 @@ function through(mover) { return cols.flatMap((_, col) => follows(col)[0] !== mo
 small.ready();
 built = true;
 
+// Complex's note, and how far it is from the tones'.
+function fromTones() { const far = 12 * Math.log2(numberOf("cx_pitch") / numberOf("pitch")), near = Math.round(far * 10) / 10; return `${noteOf(numberOf("cx_pitch"))}, ${near ? `${Math.abs(near)} semitone${Math.abs(near) === 1 ? "" : "s"} ${near > 0 ? "above" : "below"} Tones` : "the same as Tones"}`; }
 // The value of what was moved last, on the screen, as the dials have only their scale.
-for (const s of Object.values(c)) if (s.kind === "continuous" && !s.id.endsWith("_amt") && !["mel_seed", "mel_throw"].includes(s.id)) s.valueChangedEvent.addListener(() => { const at = /^col(\d)_row(\d)/.exec(s.id), why = at ? loose(at[1] - 1, at[2] - 1) || idle(at[1] - 1, at[2] - 1) : unused(s.id); said = s.name + "  " + s.text() + (why ? ".  " + why : ""); saidAt = performance.now(); });
+for (const s of Object.values(c)) if (s.kind === "continuous" && !s.id.endsWith("_amt") && !["mel_seed", "mel_throw"].includes(s.id)) s.valueChangedEvent.addListener(() => { const at = /^col(\d)_row(\d)/.exec(s.id), why = at ? loose(at[1] - 1, at[2] - 1) || idle(at[1] - 1, at[2] - 1) : unused(s.id); said = s.name + "  " + (s.id === "cx_pitch" ? fromTones() : s.text()) + (why ? ".  " + why : ""); saidAt = performance.now(); });
 // Why a dial changes nothing just now, for want of a knob turned up in the matrix. "" when it does.
-const partOf = Object.fromEntries([["tones", ["pitch", "interval", "beat", "fold"]], ["tube", ["length", "place", "ring", "strain"]], ["delay", ["delay_time", "delay_note", "delay_sync", "delay_feedback", "delay_tone"]], ["heat", ["heat_type", "heat_drive", "heat_break"]], ["spring", ["spring_drive", "spring_feedback", "spring_crash"]], ["complex", ["cx_way", "cx_ratio", "cx_morph", "cx_fold", "cx_mod", "cx_damp", "cx_master"]], ["filter", ["filter_type", "filter_hz", "filter_resonance", "filter_drive"]], ["reverb", ["wash_size", "wash_dense", "wash_regen", "wash_tone", "wash_move", "wash_speed", "wash_tail", "wash_change", "wash_hold"]]].flatMap(([part, ids]) => ids.map(id => [id, part])));
+const partOf = Object.fromEntries([["tones", ["pitch", "interval", "beat", "fold"]], ["tube", ["length", "place", "ring", "strain"]], ["delay", ["delay_time", "delay_note", "delay_sync", "delay_feedback", "delay_tone"]], ["heat", ["heat_type", "heat_drive", "heat_break"]], ["spring", ["spring_drive", "spring_feedback", "spring_crash"]], ["complex", ["cx_way", "cx_pitch", "cx_ratio", "cx_morph", "cx_fold", "cx_mod", "cx_damp", "cx_master"]], ["filter", ["filter_type", "filter_hz", "filter_resonance", "filter_drive"]], ["reverb", ["wash_size", "wash_dense", "wash_regen", "wash_tone", "wash_move", "wash_speed", "wash_tail", "wash_change", "wash_hold"]]].flatMap(([part, ids]) => ids.map(id => [id, part])));
 const MAKES_ITS_OWN = id => id === "spring_crash" || (partOf[id] === "filter" && numberOf("filter_resonance") > 0.89);   // heard with nothing going in
-// Whether what an oscillator makes goes anywhere, and whether either of them does: Pitch and Melody play both.
+// Whether what an oscillator makes goes anywhere, and whether either of them does, as Melody plays both.
 const goesOut = id => cols.some((_, col) => follows(col)[0] === id && rows.some((_, row) => kindOf(col, row) !== "none" && sends[col][row].getScaledValue() > 0.005)), sentOn = () => goesOut("tones") || goesOut("complex");
 function unused(id) {
   const part = partOf[id];
-  if (id === "pitch" && c.mel_play.isOn() && sentOn()) return "Melody is playing the notes, so Pitch waits until it stops";
+  if (id === "pitch" && c.mel_play.isOn() && goesOut("tones")) return "Melody is playing the notes, so Pitch waits until it stops";
   if (!part) return "";
-  if (id === "pitch") return sentOn() ? "" : "The tones are sent nowhere";
   if (part === "tones") return goesOut("tones") ? "" : "The tones are sent nowhere";
   if (part === "complex") return goesOut("complex") ? "" : "Complex is sent nowhere, so it isn't heard";
   if (!fed(part + "_in") && !MAKES_ITS_OWN(id)) return `Nothing is going into the ${part === "tube" ? "pipe" : part}`;
@@ -1327,7 +1333,7 @@ const sketchSound = Lab.sketch(c, (shown, peak) => {
   }
   if (shown.places) for (const id in moving) {
     const k = targets.findIndex(t => t[0] === id), byRow = rows.some((_, row) => patchedTo(row)[0] === id);
-    if (byRow || (id === "pitch" && c.mel_play.isOn()) || (pots[id] && c[id + "_amt"]?.getScaledValue())) moving[id].moved(shown.places[k]); else if (pots[id]) moving[id].moved(null);
+    if (byRow || (/^(cx_)?pitch$/.test(id) && c.mel_play.isOn()) || (pots[id] && c[id + "_amt"]?.getScaledValue())) moving[id].moved(shown.places[k]); else if (pots[id]) moving[id].moved(null);
   }
   if (shown.sending) small.show(shown.sending.slice(SOUNDS, SOUNDS + movers.length));
   if (shown.sends) crossings.forEach((id, k) => slots[k].to(numberOf(id + "_amt") ? shown.sends[k] : null));
@@ -1378,7 +1384,7 @@ function setup(lab, rate) {
     sifted: null,
     // The matrix's sounds, a block of each, in the sources' order.
     lines: Array.from({ length: SOUNDS }, () => new Float32Array(128)), levels: new Float32Array(SOUNDS), last: new Float32Array(SOUNDS), gains: null, wanted: new Float32Array(PLACES * SOUNDS),
-    delay: lab.echo(), heat: lab.heat(), crush: lab.crush(), complex: lab.complex(), cxHz: 82.4, cx: new Float32Array(128), filter: lab.whalesong(), feed: 1, spring: lab.spring(), kicked: false, awake: new Float32Array(SOUNDS), sendTo: pair(), lastOther: 0, offR2: 0,
+    delay: lab.echo(), heat: lab.heat(), crush: lab.crush(), complex: lab.complex(), cxHz: 82.4, from: 82.4, cx: new Float32Array(128), filter: lab.whalesong(), feed: 1, spring: lab.spring(), kicked: false, awake: new Float32Array(SOUNDS), sendTo: pair(), lastOther: 0, offR2: 0,
     ph1: 0, ph2: 1.3, ph3: 2.1,
     right: new Float32Array(LINE), left: new Float32Array(LINE), at: 0, low0: 0, low1: 0, dcIn: 0, dcOut: 0,
     micL: new Float32Array(94), micR: new Float32Array(94), micAt: 0,
@@ -1493,7 +1499,7 @@ const TARGETS = [place("output_in"), place("tube_in"), place("delay_in"), place(
   by("delay_time", 20, 2500, 0.4, 1, 0), by("delay_feedback", 0, 1, 1, 0, 0.6), by("delay_tone", 0, 1, 1, 0, 0.6),
   by("drift_speed", 0.1, 10, 0.35, 3, 0), by("heat_drive", 0, 1, 1, 0, 0.6), by("heat_break", 0, 1, 1, 0, 0.6), by("spring_drive", 0, 1, 1, 0, 0.7), by("spring_feedback", 0, 1, 1, 0, 0.6),
   by("filter_hz", 20, 20000, 0.3, 3, 0), by("filter_resonance", 0, 1, 1, 0, 0.6), by("filter_drive", 0, 1, 1, 0, 0.7),
-  by("cx_ratio", 0.25, 8, 0.5, 1, 0, 0.05, 16), by("cx_morph", 0, 1, 1, 0, 0.6), by("cx_fold", 0, 1, 1, 0, 0.6), by("cx_mod", 0, 1, 1, 0, 0.5), by("cx_damp", 0, 1, 1, 0, 0.6), place("none")];   // the last source and the last target are nothing
+  by("cx_pitch", 32, 1760, 0.3, 7 / 12, 0, 20, 4800), by("cx_ratio", 0.25, 8, 0.5, 1, 0, 0.05, 16), by("cx_morph", 0, 1, 1, 0, 0.6), by("cx_fold", 0, 1, 1, 0, 0.6), by("cx_mod", 0, 1, 1, 0, 0.5), by("cx_damp", 0, 1, 1, 0, 0.6), place("none")];   // the last source and the last target are nothing
 // Whether a column has anything plugged in: the knobs of one that hasn't count for nothing.
 const NOTHING = 15, plugged = (c, col) => Math.round(c[COLS[col]]) !== NOTHING;
 const AMOUNTS = TARGETS.map(({ id }) => [id + "_amt", id + "_by"]);   // a dial without a small knob has neither, and is never moved by one
@@ -1612,7 +1618,7 @@ function process(s, c, input, output, n) {
     busy: c.mel_busy, change: c.mel_change, bars: Math.round(c.mel_bars) + 1, rest: Math.round(c.mel_rest), bpm: c.tempo });
   const throws = Math.round(c.mel_throw), playIt = c.mel_play >= 0.5;
   if (throws !== s.threw) { s.threw = throws; s.lab.show("thrown", tune.dice()); }
-  if (playIt !== s.playing) { s.playing = playIt; tune.play(playIt); if (!playIt) s.note = 0; }
+  if (playIt !== s.playing) { s.playing = playIt; s.from = c.pitch; tune.play(playIt); if (!playIt) s.note = 0; }
   const song = tune.run();
   let struck = 0;
   for (const e of song.events) { if (e.isOn) { s.note = e.hz; struck = Math.min(1, e.force / 0.85); } s.sounding = e.isOn ? e.hz : 0; }
@@ -1688,7 +1694,8 @@ function process(s, c, input, output, n) {
   for (let i = 0; i < TARGETS.length; i++) {
     const { id, min, max, skew, octaves, share, low } = TARGETS[i], push = s.push[i];
     // While the melody plays, its note is where Pitch is, and what moves Pitch moves that. It can go higher than the dial.
-    const played = s.note > 0 && id === "pitch", dial = played ? s.note : c[id], high = played ? 2400 : TARGETS[i].high;
+    // Complex goes with it, as far from it as its own Pitch was from the tones' when Play was pressed.
+    const played = s.note > 0 && id === "pitch", dial = played ? s.note : s.note > 0 && id === "cx_pitch" ? s.note * c.cx_pitch / s.from : c[id], high = played ? 2400 : TARGETS[i].high;
     const moved = push === 0 ? dial : octaves ? dial * Math.pow(2, push * octaves) : dial + push * share * (max - min);
     v[id] = Math.max(low, Math.min(high, moved));
     s.places[i] = Math.pow(unit((v[id] - min) / (max - min)), skew);
@@ -1728,8 +1735,8 @@ function process(s, c, input, output, n) {
   // As notes, the tones are as loud as the envelope. As a drone they are always up. A note is on its pitch at once; a drone slides to it.
   const toNote = asNotes ? 1 - Math.exp(-1 / (0.003 * fast)) : glide, turnOver = 1 - Math.exp(-1 / (0.01 * rate)), envStep = (movers.show.env - s.envNow) / n;
 
-  // The complex oscillator, on the same note. A note that starts from silence starts both its oscillators again.
-  s.cxHz += (pitch - s.cxHz) * ease(asNotes ? 0.003 : 0.02);
+  // The complex oscillator, at a pitch of its own. A note that starts from silence starts both its oscillators again.
+  s.cxHz += (v.cx_pitch - s.cxHz) * ease(asNotes ? 0.003 : 0.02);
   if (struck > 0 && asNotes && s.tonesUp < 0.001) s.complex.restart();
   if (s.awake[COMPLEX]) s.cx.set(s.complex.set({ hzA: s.cxHz, hzB: s.cxHz * v.cx_ratio, morph: v.cx_morph, fold: v.cx_fold, mod: v.cx_mod, damp: v.cx_damp, way: Math.round(c.cx_way), master: Math.round(c.cx_master) }).run().left); else s.cx.fill(0);
   for (let i = 0; i < n; i++) {
@@ -1931,10 +1938,10 @@ function process(s, c, input, output, n) {
   the host does. The plugin saves the riff's number (mel_seed) with the song; here it goes when the page closes, as the dials do.
   The reverb is the library's Wash, the one built from measurements, at Mix 1. wash_move is its Index, wash_tail its Style, wash_change its Change.
   The spring is the library's SpringTank at mix 1 and leak 1. Crash is its kick (1): it needs nothing going in.
-  Complex is the library's ComplexOscillator: A at the tones' pitch, B at Ratio times it. It is opened by the Envelope as the tones are, and starts
+  Complex is the library's ComplexOscillator: A at cx_pitch, B at Ratio times it. The melody and a keyboard move both, with Complex as far from the tones as the two Pitches were (s.from). It is opened by the Envelope as the tones are, and starts
   both oscillators again on a note that comes out of silence. It has no In, so there is one more sound than there are places for one.
   The filter is the library's Whalesong, input 0.75, with Drive as up to four times into it, as on Sound and Movement.
-  A MIDI note plays Pitch. The top four rows of the matrix have CCs of their own, for a MIDImix: see MIDIMIX.
+  A MIDI note plays Pitch, and moves cx_pitch as far. The top four rows of the matrix have CCs of their own, for a MIDImix: see MIDIMIX.
   Four patches, kept by the browser here and by the song in the plugin: the matrix, every small knob and Coupling, not the dials. The
   four it comes with are the page's own (STARTERS); saving over one replaces it.
   Multi is a control, for MIDI later: no CC yet. With it lit, a row's or a column's push adds that one to those waiting.
