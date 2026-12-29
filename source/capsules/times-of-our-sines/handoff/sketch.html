@@ -197,10 +197,10 @@
   .side:last-child { gap: 13px; } .side:last-child .pane { padding: 8px 14px 8px; gap: 4px; } .side:last-child > .pane { flex: auto; justify-content: space-between; } .side:last-child .hot .pane { padding-left: 12px; padding-right: 12px; } .side:last-child h2 { margin-left: 18px !important; } .side:first-child > .pane { flex: none; } #webPane { flex: 1; padding-left: 14px; padding-right: 14px; }
   .pane { padding: 12px 26px 12px; gap: 8px; min-width: 0; }
   .pane-row { gap: 18px; }
-  #tube { padding: 0 8px 0 0; } #webPane .head { padding-left: 14px; } .pane.cream { background-position: 35% 20%; } #reverb { gap: 0 !important; } #reverbKeys { display: flex; justify-content: space-between; padding: 0 14px; } .named { display: flex; align-items: center; font: 600 19.2px/21px "Barlow Semi Condensed", sans-serif; letter-spacing: 0.03em; } #tones, #tube, #reverb, #filter { gap: 6px; justify-content: space-evenly; align-items: center; } #delay { gap: 0; justify-content: space-between; align-items: center; }
+  #tube { padding: 0 8px 0 0; } #webPane .head { padding-left: 14px; } .pane.cream { background-position: 35% 20%; } #reverb { gap: 0 !important; } #reverbKeys { display: flex; justify-content: space-between; padding: 0 14px; } .named { display: flex; align-items: center; font: 600 19.2px/21px "Barlow Semi Condensed", sans-serif; letter-spacing: 0.03em; } #tones, #complex, #tube, #reverb, #filter { gap: 6px; justify-content: space-evenly; align-items: center; } #delay { gap: 0; justify-content: space-between; align-items: center; }
   .hot { display: grid; grid-template-columns: 358px 1fr; gap: 16px; flex: auto; } .hot.low { grid-template-columns: 424px 1fr; } .hot .pane { justify-content: space-between; padding-left: 12px; padding-right: 12px; } .hot h2 { margin-left: 6px; }
   .hot .jacks { gap: 4px; margin-right: 4px; } #delayJacks { gap: 6px; margin-right: 8px; } #heat, #spring { gap: 4px; justify-content: space-between; align-items: center; } #spring { padding: 0 6px; }
-  #heard { gap: 4px; justify-content: space-evenly; align-items: center; }
+  #heard { padding-right: 12px; gap: 4px; justify-content: space-evenly; align-items: center; }
   #steps { flex: 1; align-items: center; justify-content: space-evenly !important; }
   /* A knob: the black one with the white pointer, a slot round it lit as far as it is turned, its name and its value, and at its lower
      right the small knob that lets something move it. */
@@ -213,10 +213,10 @@
   .patch-slots .is-loaded { background: var(--lit); color: #2a1605; text-shadow: none; box-shadow: var(--glow); }
   .side > .display { position: relative; } #screen { position: absolute; inset: 0; width: 100%; height: 100%; }
   .keys { display: flex; align-items: center; gap: 9px; margin: 0 14px 0 auto; } .choice { display: flex; margin-left: 9px; } .choice .pill-btn { border-radius: 0; margin-left: -1px; } .choice .pill-btn:first-child { border-radius: 5px 0 0 5px; } .choice .pill-btn:last-child { border-radius: 0 5px 5px 0; }
-  .choice .is-loaded { background: var(--lit); color: #2a1605; text-shadow: none; box-shadow: var(--glow); } #tonesHead .choice { margin: 0 auto 0 22px; } #tonesHead .jacks { margin-left: 0; }
+  .choice .is-loaded { background: var(--lit); color: #2a1605; text-shadow: none; box-shadow: var(--glow); } #tonesHead .choice, #complexHead .choice, #filterHead .choice { margin: 0 auto 0 22px; } #tonesHead .jacks, #complexHead .jacks, #filterHead .jacks { margin-left: 0; }
   .keys .pill-btn, .choice .pill-btn { font-size: 19.2px !important; height: 29px !important; white-space: nowrap; } #melodyPeek { height: 68px; } #melody { gap: 0; padding: 0 6px 0 12px; justify-content: space-between; align-items: center; } #melodyPane { gap: 7px; padding-bottom: 8px; }
   .tempo { display: inline-flex; align-items: center; gap: 8px; font: inherit; color: inherit; margin-left: 10px; } .tempo input { width: 130px; accent-color: #ffb53a; }
-  .over-small { position: absolute !important; top: -14px; } .over-small .v-name, .over-small .v-label { display: none; }
+  .over-small { position: absolute !important; top: -14px; } .hot .over-small { top: -5px; } .over-small .v-name, .over-small .v-label { display: none; }
   .grab { font-size: 19.2px !important; height: 34px !important; padding: 0 26px !important; margin-left: 24px; touch-action: none; user-select: none; } .grab.is-loaded { background: var(--lit); color: #2a1605; text-shadow: none; box-shadow: var(--glow); }
   .jack.small-out, .jack.small-sound { margin: 0; padding: 2px 7px 2px 3px; } .gate-lamp.small-out { margin: 0; padding: 4px; }
   .jack[data-source], .gate-lamp { cursor: pointer; }
@@ -236,7 +236,7 @@
     box-shadow: 0 8px 24px rgba(0,0,0,0.7); font: 500 15px/20px "Barlow Semi Condensed", sans-serif; opacity: 0; transition: opacity 0.12s; }
   .tip.on { opacity: 1; } .tip b { color: #ffb53a; font-weight: 600; } .tip em { font-style: normal; float: right; margin-left: 16px; color: #6fcfe6; } .tip div { margin-top: 3px; } .tip small { display: block; margin-top: 4px; font-size: 13px; opacity: 0.65; }
   .ends { display: flex; align-items: center; gap: 12px; font: 600 16px/18px "Barlow Semi Condensed", sans-serif; letter-spacing: 0.05em; }
-  .buttons { display: flex; flex-direction: column; gap: 8px; }
+  .buttons { display: flex; gap: 6px; }
   #web { align-items: flex-start; justify-content: center; gap: 0; margin-top: 4px; }
   /* A row's name is what it moves and a column's is what moves it. Both are buttons: press one, then what to patch it to. */
   #web .v-in .v-name { width: 101px; margin-top: 5px; padding: 4px 0 3px !important; border-radius: 5px; cursor: pointer; letter-spacing: 0; font-size: 14px; border: 1px solid rgba(58,40,20,0.55); background: rgba(255,252,240,0.5); box-shadow: 0 1px 2px rgba(20,10,0,0.35), inset 0 1px 0 rgba(255,255,255,0.6); }
@@ -325,6 +325,7 @@
     </div>
     <div class="side">
       <section class="pane cream" data-source="tones"><div class="head" id="tonesHead"><h2>Tones</h2><div class="jacks" id="tonesJacks"></div></div><div class="lane"><canvas class="peek" id="tonesPeek"></canvas><div class="pane-row" id="tones"></div></div></section>
+      <section class="pane dark" data-source="complex"><div class="head" id="complexHead"><h2>Complex</h2><div class="jacks" id="complexJacks"></div></div><div class="pane-row" id="complex"></div></section>
       <section class="pane metal" data-source="tube"><div class="head" id="tubeHead"><h2>Pipe</h2><div class="jacks" id="tubeJacks"></div></div><div class="pane-row" id="tube"></div></section>
       <section class="pane cream" data-source="filter"><div class="head" id="filterHead"><h2>Filter</h2><div class="jacks" id="filterJacks"></div></div><div class="pane-row" id="filter"></div></section>
       <section class="pane dark" data-source="reverb"><div class="head" id="reverbHead"><h2>Reverb</h2><div class="jacks" id="reverbJacks"></div></div><div class="pane-row" id="reverb"></div><div id="reverbKeys"></div></section>
@@ -370,6 +371,7 @@ const sources = [["input", "Input", "dry", "The sound coming in: a test sound, a
   ["heat", "Heat", "out", "What comes in, driven and broken"],
   ["spring", "Spring", "out", "A real spring tank's drip and jangle, without the sound that went in"],
   ["filter", "Filter", "out", "What comes in, through the filter. Near the top of Resonance it sings by itself"],
+  ["complex", "Complex", "out", "Two oscillators that push, stack or burst, then fold. It plays the same notes as the tones"],
   ["lfo", "LFO", "wave", "A wave going round, as fast as its Rate, or in time"],
   ["env", "Envelope", "level", "Up and back down once for each trigger, or round and round on Cycle"],
   ["drift", "Drift", "wander", "Slow chaos: it wanders for ever and never repeats, with nothing to set it off"],
@@ -384,9 +386,9 @@ const targets = [["output_in", "Output"], ["tube_in", "Pipe"], ["delay_in", "Del
   ["pitch", "Tones"], ["interval", "Tones"], ["beat", "Tones"], ["fold", "Tones"], ["length", "Pipe"], ["place", "Pipe"], ["ring", "Pipe"], ["strain", "Pipe"],
   ["rate", "Memory"], ["hold", "Memory"], ["sift", "Output"], ["coupling", "Grid"], ["wash_size", "Reverb"], ["wash_dense", "Reverb"], ["wash_regen", "Reverb"], ["wash_tone", "Reverb"], ["wash_move", "Reverb"], ["wash_speed", "Reverb"], ["strike", "Pipe"], ["damp", "Pipe"],
   ["lfo_rate", "LFO"], ["env_rise", "Envelope"], ["env_fall", "Envelope"],
-  ["delay_time", "Delay"], ["delay_feedback", "Delay"], ["delay_tone", "Delay"], ["drift_speed", "Drift"], ["heat_drive", "Heat"], ["heat_break", "Heat"], ["spring_drive", "Spring"], ["spring_feedback", "Spring"], ["filter_hz", "Filter"], ["filter_resonance", "Filter"], ["filter_drive", "Filter"], ["none", "Nothing"]];
+  ["delay_time", "Delay"], ["delay_feedback", "Delay"], ["delay_tone", "Delay"], ["drift_speed", "Drift"], ["heat_drive", "Heat"], ["heat_break", "Heat"], ["spring_drive", "Spring"], ["spring_feedback", "Spring"], ["filter_hz", "Filter"], ["filter_resonance", "Filter"], ["filter_drive", "Filter"], ["cx_ratio", "Complex"], ["cx_morph", "Complex"], ["cx_fold", "Complex"], ["cx_mod", "Complex"], ["cx_damp", "Complex"], ["none", "Nothing"]];
 const rows = ["output_in", ...Array(7).fill("none")];   // what the eight start on
-const SOUNDS = 8;   // how many of each list, from the start, are sounds and places for one
+const SOUNDS = 9, PLACES = 8;   // how many of the first list, from its start, are sounds, and of the second, places for one
 // What can move a small knob, in the sound's order. Each is a source as well: the same id. The colour, one of the library's, is worn by its
 // Out, its picture and every small knob it moves. rests: it is 0 when it does nothing.
 const movers = [{ id: "lfo", name: "LFO", colour: "lfo" }, { id: "env", name: "Envelope", colour: "envelope", rests: true }, { id: "drift", name: "Drift", colour: "drift" },
@@ -394,7 +396,7 @@ const movers = [{ id: "lfo", name: "LFO", colour: "lfo" }, { id: "env", name: "E
 const colourOf = Object.fromEntries(movers.map(m => [m.id, Vintage.smallKnobs.colours[m.colour]]));
 // The dials that have a small knob. So has every knob of the matrix. <id>_amt is how far, and which way, and <id>_by is what moves it, 0 for nothing.
 const moved = ["pitch", "interval", "beat", "fold", "length", "place", "ring", "strain", "rate", "hold", "sift", "wash_size", "wash_dense", "wash_regen", "wash_tone", "wash_move", "wash_speed", "lfo_rate", "env_rise", "env_fall",
-  "delay_time", "delay_feedback", "delay_tone", "drift_speed", "heat_drive", "heat_break", "spring_drive", "spring_feedback", "filter_hz", "filter_resonance", "filter_drive"];
+  "delay_time", "delay_feedback", "delay_tone", "drift_speed", "heat_drive", "heat_break", "spring_drive", "spring_feedback", "filter_hz", "filter_resonance", "filter_drive", "cx_ratio", "cx_morph", "cx_fold", "cx_mod", "cx_damp"];
 // The top four rows are on a MIDImix, as they lie here: its three rows of knobs, then its faders. rig-ctl's layout times-of-our-sines
 // sends these. They are all outside the UC4's own numbers, so the two are played together.
 const MIDIMIX = [[12, 13, 14, 15, 16, 17, 18, 19], [29, 30, 31, 33, 34, 35, 36, 37], [39, 40, 49, 50, 60, 61, 62, 63], [70, 79, 80, 88, 89, 90, 108, 109]];
@@ -405,7 +407,7 @@ const c = Lab.controls([
   { id: "input_level", name: "Input", min: -24, max: 12, def: 0, unit: "dB", cc: 43 },
   { id: "input_mute",  name: "Mute",  kind: "toggle", cc: 86, help: "Shuts the input off. The tones and the pipe carry on" },
 
-  { id: "pitch",    name: "Pitch",    min: 32, max: 440, def: 82.4, unit: "Hz", cc: 21, skew: 0.3, help: "The first tone, and the note nearest to it. A MIDI keyboard plays it, and it stays on the last note played. The pipe only rings loudly when this lands near one of its own notes" },
+  { id: "pitch",    name: "Pitch",    min: 32, max: 440, def: 82.4, unit: "Hz", cc: 21, skew: 0.3, help: "The first tone, and the note nearest to it. Complex plays it too. A MIDI keyboard plays it, and it stays on the last note played. The pipe only rings loudly when this lands near one of its own notes" },
   { id: "interval", name: "Interval", min: 1, max: 4, def: 1.5, unit: "x", cc: 22, skew: 0.6, help: "The third tone, as a multiple of Pitch. 1.5 is a fifth, 2 an octave" },
   { id: "beat",     name: "Beat",     min: 0.02, max: 18, def: 0.55, unit: "Hz", cc: 23, skew: 0.3, help: "How far the second tone is from the first. They swell against each other this many times a second" },
   { id: "fold",     name: "Fold",     min: 0, max: 1, def: 0, unit: "%", cc: 45, help: "Folds the tops of the tones back down on themselves, then back up again, up to four times. You see it at the bottom left of the screen, and it is in everything the tones are sent to" },
@@ -454,6 +456,15 @@ const c = Lab.controls([
   { id: "filter_resonance", name: "Resonance", min: 0, max: 1, def: 0.25, unit: "%", help: "How much it rings at the cutoff. From about 90% it sings by itself, with nothing going in. Below 25% it is softer than flat" },
   { id: "filter_drive", name: "Drive", min: 0, max: 1, def: 0, unit: "%", help: "How hard the filter is fed. It growls, and its ringing pulls harmonics out of the sound" },
   { id: "filter_reset", name: "Reset", kind: "trigger", help: "Puts Cutoff, Resonance and Drive back where they start, with nothing moving them" },
+  // The complex oscillator: the library's, built from measurements of a hardware one. A is at Pitch, or the melody's note, and B is Ratio times that.
+  { id: "cx_way",    name: "Way", labels: ["Push", "Stack", "Burst"], help: "How its two oscillators meet. Push: each pushes the other. Stack: a sine with a stack of others above it. Burst: B sets off bursts of A" },
+  { id: "cx_ratio",  name: "Ratio", min: 0.25, max: 8, def: 1.5, unit: "x", skew: 0.5, help: "The second oscillator, as a multiple of the first, which is at Pitch. Whole numbers ring, and in between it clangs" },
+  { id: "cx_morph",  name: "Morph", min: 0, max: 1, def: 0, unit: "%", help: "Its waves, from a sine through a triangle to a saw" },
+  { id: "cx_fold",   name: "Fold", min: 0, max: 1, def: 0, unit: "%", help: "Turns the wave back on itself, for more and more overtones" },
+  { id: "cx_mod",    name: "Modulate", min: 0, max: 1, def: 0, unit: "%", help: "How much one oscillator pushes the other. In Push the first quarter does the most, and at the very top it is a plain tone again" },
+  { id: "cx_damp",   name: "Damp", min: 0, max: 1, def: 0, unit: "%", help: "Push: from the first oscillator to the second, by way of the two multiplied. Stack: how tall the stack is. Burst: how soon each burst dies" },
+  { id: "cx_master", name: "Master", labels: ["Free", "A", "B"], help: "Free, they run on their own. A: the first starts the second again at every cycle. B: the other way round. Then Ratio changes the tone and not the note" },
+  { id: "cx_reset",  name: "Reset", kind: "trigger", help: "Puts its dials back where they start, with nothing moving them" },
   { id: "coupling", name: "Coupling", min: 0, max: 1, def: 1, unit: "%", cc: 59, help: "How far everything that moves a dial moves it, all at once. At the left nothing moves and every dial stays where you set it. The sounds passing through the matrix take no notice" },
   ...Vintage.smallKnobs.controls(smallSpec),
   // Their names and help are written by patched(), as they depend on what the row is patched to.
@@ -478,7 +489,7 @@ const c = Lab.controls([
   { id: "mel_reset",  name: "Reset", kind: "trigger", help: "Puts Busy and Change back where they start. The riff stays, and plays on" },
   { id: "mel_seed",   name: "Riff", min: 0, max: 1048575, def: 247 },     // which riff: on no panel. The sound throws the dice and says what came up
   { id: "mel_throw",  name: "Throws", min: 0, max: 100000, def: 0 },      // how many times Dice has been pressed
-  { id: "tones_as",   name: "Tones as", labels: ["Drone", "Notes"], def: 1, help: "While Melody plays. Notes: the Envelope opens the tones for each note and closes them after it. Drone: they never stop, and the melody slides them about. With Melody stopped they always drone" },
+  { id: "tones_as",   name: "Tones as", labels: ["Drone", "Notes"], def: 1, help: "While Melody plays, for the tones and Complex both. Notes: the Envelope opens them for each note and closes them after it. Drone: they never stop, and the melody slides them about. With Melody stopped they always drone" },
   { id: "tempo",      name: "Tempo", min: 40, max: 200, def: 90, unit: "BPM", help: "Only in this sketch: it stands in for your DAW's tempo. Melody, the delay and the LFO go by it, while they are in time. The test drums stay at 90" },
 
   { id: "tones_reset", name: "Reset", kind: "trigger", cc: 101, help: "Puts Pitch, Interval, Beat and Fold back where they start" },
@@ -597,7 +608,7 @@ for (const id of ["pitch", "interval", "beat", "fold"]) pot("tones", id, 56);
 for (const id of ["rate", "hold"]) pot("steps", id, 54);
 pot("drift", "drift_speed", 54);
 put("steps", Vintage.rocker(c.clock, { width: 44 })).el.dataset.param = "clock";
-for (const id of ["length", "place", "ring", "strain"]) pot("tube", id, 56);
+for (const id of ["length", "place", "ring", "strain"]) pot("tube", id, 54);
 // A knob that can keep time with the song is two in one place: free, and note lengths in time. The switch stands over its small knob. The
 // small knob and the slot serve both.
 const inTime = id => numberOf(TIMED[id].sync) === 1;
@@ -626,10 +637,9 @@ timedPot("delay", "delay_time", 54);
 for (const id of ["delay_feedback", "delay_tone"]) pot("delay", id, 54);
 put("tube", Vintage.toggle(c.ends, { width: 50 })).el.dataset.param = "ends";
 const hands = Object.assign(document.createElement("div"), { className: "buttons" });
-for (const [id, symbol] of [["strike", "play"], ["damp", "stop"]]) { const part = Vintage.button(c[id], { symbol, width: 36 }); part.el.dataset.param = id; hands.append(part.el);
+for (const [id, symbol] of [["strike", "play"], ["damp", "stop"]]) { const part = Vintage.button(c[id], { symbol, width: 44 }); part.el.dataset.param = id; hands.append(part.el);
   const key = part.el.querySelector(".v-face");
   target(id, part.el, v => { key.style.boxShadow = v > 0.02 ? `0 0 ${(6 + 14 * v).toFixed(0)}px ${(2 + 5 * v).toFixed(0)}px rgba(255,110,30,${(0.3 + 0.65 * v).toFixed(2)})` : ""; }, key); }
-hands.style.marginLeft = "12px";
 put("tube", { el: hands });
 
 const sends = cols.map((_, col) => rows.map((_, row) => c[`col${col + 1}_row${row + 1}`]));
@@ -638,7 +648,7 @@ const bars = cols.map(() => Vintage.neon({ height: 180, help: "What this column'
 put("web", Vintage.matrix(sends, { ins: cols, outs: rows, cell: 104, size: 70, sources: bars.map(b => b.el) }), true);
 // What a crossing does: a sound into a place for one passes, anything into a dial moves it, and movement into a place for sound is nothing.
 const slots = [];
-const kindOf = (col, row) => { const from = numberOf(`col${col + 1}_source`), to = numberOf(`row${row + 1}_target`); return from === sources.length - 1 || to === targets.length - 1 ? "none" : to >= SOUNDS ? "moves" : from < SOUNDS ? "passes" : "none"; };
+const kindOf = (col, row) => { const from = numberOf(`col${col + 1}_source`), to = numberOf(`row${row + 1}_target`); return from === sources.length - 1 || to === targets.length - 1 ? "none" : to >= PLACES ? "moves" : from < SOUNDS ? "passes" : "none"; };
 document.querySelectorAll("#web .v-cross").forEach((cross, k) => {
   const col = Math.floor(k / rows.length), row = k % rows.length, state = sends[col][row], kind = { passes: SOUND_LIT, moves: MOVES_LIT, none: NOT_LIT };
   const slot = ring(state, 104, 40.5, () => kind[kindOf(col, row)]);
@@ -648,16 +658,17 @@ document.querySelectorAll("#web .v-cross").forEach((cross, k) => {
   slots.push(slot);
 });
 // How loud it is, and the knob for it: numbers on a skirt that turns under the mark.
-slide("heat", "heat_type", Vintage.slide(c.heat_type, { width: 48 }));
+slide("heat", "heat_type", Vintage.slide(c.heat_type, { width: 39 }));
 for (const id of ["heat_drive", "heat_break"]) pot("heat", id, 54);
+for (const id of ["cx_ratio", "cx_morph", "cx_fold", "cx_mod", "cx_damp"]) pot("complex", id, 56);
+slide("complex", "cx_master", Vintage.slide(c.cx_master, { width: 34 }));
 for (const id of ["filter_hz", "filter_resonance", "filter_drive"]) pot("filter", id, 56);
-slide("filter", "filter_type", Vintage.slide(c.filter_type, { width: 42 }));
 for (const id of ["spring_drive", "spring_feedback"]) pot("spring", id, 54);
 slide("spring", "spring_crash", Vintage.button(c.spring_crash, { symbol: "play", width: 44 }));
 pot("heard", "sift", 52);
 const meter = put("heard", Vintage.meter({ size: 66, help: "How loud the whole thing is. Around 0 is a good level. Well into the red it is too hot: turn Volume down" }));
 put("heard", Vintage.knob(c.volume, { size: 66, kind: "amp" })).el.dataset.param = "volume";
-const surface = { Tones: "#d0ae6c", "Pipe": "#b4b6b8", ...Object.fromEntries(movers.map(m => [m.name, colourOf[m.id]])), Input: "#7a4a28", Output: "#2c271f", Grid: "#d9d1bf", Delay: "#a8543c", Reverb: "#5c6f8a", Heat: "#d8c23a", Spring: "#8fb0a8", Filter: "#2f6f78", Nothing: "transparent" };
+const surface = { Tones: "#d0ae6c", "Pipe": "#b4b6b8", ...Object.fromEntries(movers.map(m => [m.name, colourOf[m.id]])), Input: "#7a4a28", Output: "#2c271f", Grid: "#d9d1bf", Delay: "#a8543c", Reverb: "#5c6f8a", Heat: "#d8c23a", Spring: "#8fb0a8", Filter: "#2f6f78", Complex: "#9c6b9e", Nothing: "transparent" };
 const call = (el, section, what, help) => { el.innerHTML = `<i style="background:${surface[section]}"></i>${section}<small>${what}</small>`; el.title = help; };
 Lab.crossfader(document.getElementById("coupling"), c.coupling);
 const wentBar = Object.assign(document.createElement("div"), { className: "went-bar" });
@@ -692,6 +703,7 @@ const multi = Lab.button(c.multi);
 multi.el.dataset.param = "multi";
 document.querySelector("#webHead .resets").prepend(multi.el);
 put("heatHead", resetsFor([{ id: "heat_reset", knobs: ["heat_drive", "heat_break"] }]));
+put("complexHead", resetsFor([{ id: "cx_reset", knobs: ["cx_ratio", "cx_morph", "cx_fold", "cx_mod", "cx_damp"] }]));
 put("filterHead", resetsFor([{ id: "filter_reset", knobs: ["filter_hz", "filter_resonance", "filter_drive"] }]));
 put("springHead", resetsFor([{ id: "spring_reset", knobs: ["spring_drive", "spring_feedback"] }]));
 put("reverbHead", resetsFor([{ id: "rev_reset", knobs: ["wash_size", "wash_dense", "wash_regen", "wash_tone", "wash_move", "wash_speed"] }]));
@@ -704,6 +716,8 @@ const choice = state => { const el = Object.assign(document.createElement("div")
 for (const id of ["mel_play", "mel_dice"]) { const key = put("melodyKeys", Lab.button(c[id])).el; key.dataset.param = id; key.title = c[id].help; }
 put("melodyKeys", choice(c.mel_style));
 document.querySelector("#tonesHead h2").after(choice(c.tones_as).el);
+document.querySelector("#complexHead h2").after(choice(c.cx_way).el);
+document.querySelector("#filterHead h2").after(choice(c.filter_type).el);
 for (const id of ["wash_tail", "wash_change"]) {
   const keys = choice(c[id]).el, named = Object.assign(document.createElement("div"), { className: "named", textContent: c[id].name });
   keys.dataset.param = id; named.append(keys); document.getElementById("reverbKeys").append(named);
@@ -737,6 +751,7 @@ const jack = (id, name, title, { into, from }) => {
 };
 const TO = "To send something here, press the name of a row in the matrix, at its right, then this", OUT = "To use it, press the name of a column in the matrix, at its foot, then this";
 jack("tones", "Out", "The three tones. " + OUT, { from: "tones" });
+jack("complex", "Out", "The complex oscillator. " + OUT, { from: "complex" });
 for (const [id, name] of [["tube", "pipe"], ["delay", "delay"], ["reverb", "reverb"], ["heat", "heat"], ["spring", "spring"], ["filter", "filter"]]) {
   jack(id, "In", `Into the ${name}. ${TO}`, { into: id + "_in" });
   jack(id, "Out", `What comes back from the ${name}. It is heard once its column is turned up on the Output row. ${OUT}`, { from: id });
@@ -803,7 +818,7 @@ function patched() {
     call(el, section, id === "none" ? "empty" : c[id].name, "");
     el.dataset.param = `row${row + 1}_patch`;
     c[`row${row + 1}_patch`].name = id === "none" ? `Row ${row + 1} > Nothing` : `Row ${row + 1} > ${section} ${c[id].name}`;
-    const place = targets.findIndex(t => t[0] === id) < SOUNDS, again = "To plug it into something else, press here, then click an In or a dial, or Nothing to unplug it. Hold Shift, or light Multi, to press several names first";
+    const place = targets.findIndex(t => t[0] === id) < PLACES, again = "To plug it into something else, press here, then click an In or a dial, or Nothing to unplug it. Hold Shift, or light Multi, to press several names first";
     c[`row${row + 1}_patch`].help = id === "none" ? "This row is plugged into nothing, so its knobs do nothing. To use it, press here, then click an In or a dial" : id === "output_in" ? `What you hear. Whatever is turned up on this row goes out, and nothing else does. ${again}` : place ? `Whatever is turned up on this row is sent into the ${section.toLowerCase()}. ${again}` : `This row moves ${c[id].name} in ${section}. ${again}`;
     cols.forEach((_, col) => {
       const [, from, what, full] = follows(col), send = sends[col][row];
@@ -857,7 +872,7 @@ function connect(id) {
   const list = rowsOn, many = list.length > 1, which = `Row${many ? "s" : ""} ${numbers(list)}`;
   patch(-1);
   for (const row of list) c[`row${row + 1}_target`].setScaledValue(targets.findIndex(t => t[0] === id));
-  said = id === "none" ? `${which} ${many ? "are" : "is"} unplugged` : targets.findIndex(t => t[0] === id) < SOUNDS ? `${which} now go${many ? "" : "es"} into ${targets.find(t => t[0] === id)[1]}` : `${which} now move${many ? "" : "s"} ${c[id].name}`; saidAt = performance.now();
+  said = id === "none" ? `${which} ${many ? "are" : "is"} unplugged` : targets.findIndex(t => t[0] === id) < PLACES ? `${which} now go${many ? "" : "es"} into ${targets.find(t => t[0] === id)[1]}` : `${which} now move${many ? "" : "s"} ${c[id].name}`; saidAt = performance.now();
 }
 rows.forEach((_, row) => {
   const state = c[`row${row + 1}_patch`];
@@ -1002,7 +1017,7 @@ navigator.requestMIDIAccess?.().then(access => {
 }).catch(() => {});
 
 // ---- aiming: click a mover's Out, and every small knob shows whether it goes there. How that plays is the library's.
-function setUp(id) { const cross = /^col(\d)_row(\d)$/.exec(id); if (!cross) { const section = targets.find(t => t[0] === id)[1]; return c[id].name.startsWith(section) ? c[id].name : `${section} ${c[id].name}`; } const [, from, what] = follows(cross[1] - 1), [to, section] = patchedTo(cross[2] - 1); return `${from} into ${section}${targets.findIndex(t => t[0] === to) >= SOUNDS && to !== "none" ? " " + c[to].name : ""}`; }
+function setUp(id) { const cross = /^col(\d)_row(\d)$/.exec(id); if (!cross) { const section = targets.find(t => t[0] === id)[1]; return c[id].name.startsWith(section) ? c[id].name : `${section} ${c[id].name}`; } const [, from, what] = follows(cross[1] - 1), [to, section] = patchedTo(cross[2] - 1); return `${from} into ${section}${targets.findIndex(t => t[0] === to) >= PLACES && to !== "none" ? " " + c[to].name : ""}`; }
 // What it moves through the matrix as well: a column that takes it, with a knob turned up on a dial's row.
 function through(mover) { return cols.flatMap((_, col) => follows(col)[0] !== mover ? [] : rows.map((_, row) => row).filter(row => kindOf(col, row) === "moves" && sends[col][row].getScaledValue() > 0.005).map(row => patchedTo(row)[0])); }
 small.ready();
@@ -1011,13 +1026,17 @@ built = true;
 // The value of what was moved last, on the screen, as the dials have only their scale.
 for (const s of Object.values(c)) if (s.kind === "continuous" && !s.id.endsWith("_amt") && !["mel_seed", "mel_throw"].includes(s.id)) s.valueChangedEvent.addListener(() => { const at = /^col(\d)_row(\d)/.exec(s.id), why = at ? loose(at[1] - 1, at[2] - 1) || idle(at[1] - 1, at[2] - 1) : unused(s.id); said = s.name + "  " + s.text() + (why ? ".  " + why : ""); saidAt = performance.now(); });
 // Why a dial changes nothing just now, for want of a knob turned up in the matrix. "" when it does.
-const partOf = Object.fromEntries([["tones", ["pitch", "interval", "beat", "fold"]], ["tube", ["length", "place", "ring", "strain"]], ["delay", ["delay_time", "delay_note", "delay_sync", "delay_feedback", "delay_tone"]], ["heat", ["heat_type", "heat_drive", "heat_break"]], ["spring", ["spring_drive", "spring_feedback", "spring_crash"]], ["filter", ["filter_type", "filter_hz", "filter_resonance", "filter_drive"]], ["reverb", ["wash_size", "wash_dense", "wash_regen", "wash_tone", "wash_move", "wash_speed", "wash_tail", "wash_change", "wash_hold"]]].flatMap(([part, ids]) => ids.map(id => [id, part])));
+const partOf = Object.fromEntries([["tones", ["pitch", "interval", "beat", "fold"]], ["tube", ["length", "place", "ring", "strain"]], ["delay", ["delay_time", "delay_note", "delay_sync", "delay_feedback", "delay_tone"]], ["heat", ["heat_type", "heat_drive", "heat_break"]], ["spring", ["spring_drive", "spring_feedback", "spring_crash"]], ["complex", ["cx_way", "cx_ratio", "cx_morph", "cx_fold", "cx_mod", "cx_damp", "cx_master"]], ["filter", ["filter_type", "filter_hz", "filter_resonance", "filter_drive"]], ["reverb", ["wash_size", "wash_dense", "wash_regen", "wash_tone", "wash_move", "wash_speed", "wash_tail", "wash_change", "wash_hold"]]].flatMap(([part, ids]) => ids.map(id => [id, part])));
 const MAKES_ITS_OWN = id => id === "spring_crash" || (partOf[id] === "filter" && numberOf("filter_resonance") > 0.89);   // heard with nothing going in
+// Whether what an oscillator makes goes anywhere, and whether either of them does: Pitch and Melody play both.
+const goesOut = id => cols.some((_, col) => follows(col)[0] === id && rows.some((_, row) => kindOf(col, row) !== "none" && sends[col][row].getScaledValue() > 0.005)), sentOn = () => goesOut("tones") || goesOut("complex");
 function unused(id) {
   const part = partOf[id];
-  if (id === "pitch" && c.mel_play.isOn() && !unused("interval")) return "Melody is playing the notes, so Pitch waits until it stops";
+  if (id === "pitch" && c.mel_play.isOn() && sentOn()) return "Melody is playing the notes, so Pitch waits until it stops";
   if (!part) return "";
-  if (part === "tones") return cols.some((_, col) => follows(col)[0] === "tones" && rows.some((_, row) => kindOf(col, row) !== "none" && sends[col][row].getScaledValue() > 0.005)) ? "" : "The tones are sent nowhere";
+  if (id === "pitch") return sentOn() ? "" : "The tones are sent nowhere";
+  if (part === "tones") return goesOut("tones") ? "" : "The tones are sent nowhere";
+  if (part === "complex") return goesOut("complex") ? "" : "Complex is sent nowhere, so it isn't heard";
   if (!fed(part + "_in") && !MAKES_ITS_OWN(id)) return `Nothing is going into the ${part === "tube" ? "pipe" : part}`;
   return cols.some((_, col) => follows(col)[0] === part && rows.some((_, row) => kindOf(col, row) !== "none" && patchedTo(row)[0] !== part + "_in" && sends[col][row].getScaledValue() > 0.005)) ? "" : `The ${part === "tube" ? "pipe" : part} is sent nowhere, so it isn't heard`;
 }
@@ -1112,7 +1131,7 @@ const recent0 = () => performance.now() - saidAt < 2200;
 function drawScreen(t) {
   const g = screen, W = 1360, H = g.canvas.height;
   g.fillStyle = "#11120e"; g.fillRect(0, 0, W, H);
-  const into = row => { const [id, section] = patchedTo(row); return targets.findIndex(x => x[0] === id) < SOUNDS ? `goes into ${section}` : `moves ${section} ${c[id].name}`; };
+  const into = row => { const [id, section] = patchedTo(row); return targets.findIndex(x => x[0] === id) < PLACES ? `goes into ${section}` : `moves ${section} ${c[id].name}`; };
   const asking = small.asking() ? recent0() ? said : small.asking() : rowsOn.length > 1 ? `Rows ${numbers(rowsOn)}: click an In or a dial for them all` : colsOn.length > 1 ? `Columns ${numbers(colsOn)}: click an Out for them all` : patching >= 0 ? free.row(patching) ? `Row ${patching + 1} is empty. Click an In or a dial` : `Row ${patching + 1} ${into(patching)}, in green. Click an In or a dial` : choosing >= 0 ? free.col(choosing) ? `Column ${choosing + 1} is empty. Click an Out` : `Column ${choosing + 1} takes ${follows(choosing)[1]}, in green. Click an Out` : "", recent = asking || performance.now() - saidAt < 2200;
   if (!t) {
     print(g, "Press Play on Melody, or Test riff at the top, to switch it on", 40, 60, amber, 32);
@@ -1185,7 +1204,7 @@ const reaches = id => small.uses(id) || through(id).length ? "" : "goes nowhere"
 let melodyNow = null;   // what the melody player last said: its notes, where it is and what it is playing
 // Why pressing Play gives no sound, or not the one you'd think. "" when nothing is in the way.
 function melodyStuck() {
-  if (unused("interval")) return "Tones is plugged into nothing: give it a column of the matrix, and turn it up";
+  if (!sentOn()) return "Tones is plugged into nothing: give it a column of the matrix, and turn it up";
   if (!numberOf("tones_as")) return "";
   return numberOf("env_cycle") ? "The Envelope is on Cycle, so it opens the notes in its own time" : numberOf("env_from") !== 4 ? `The Envelope's Trigger is on ${c.env_from.text()}, so notes wait for that` : "";
 }
@@ -1358,8 +1377,8 @@ function setup(lab, rate) {
     duckIn: 1 - Math.exp(-1 / (0.004 * rate)), duckBack: Math.exp(-1 / (0.45 * rate)), loudBack: Math.exp(-1 / (0.12 * rate)),
     sifted: null,
     // The matrix's sounds, a block of each, in the sources' order.
-    lines: Array.from({ length: SOUNDS }, () => new Float32Array(128)), levels: new Float32Array(SOUNDS), last: new Float32Array(SOUNDS), gains: null, wanted: new Float32Array(SOUNDS * SOUNDS),
-    delay: lab.echo(), heat: lab.heat(), crush: lab.crush(), filter: lab.whalesong(), feed: 1, spring: lab.spring(), kicked: false, sendTo: pair(), lastOther: 0, offR2: 0,
+    lines: Array.from({ length: SOUNDS }, () => new Float32Array(128)), levels: new Float32Array(SOUNDS), last: new Float32Array(SOUNDS), gains: null, wanted: new Float32Array(PLACES * SOUNDS),
+    delay: lab.echo(), heat: lab.heat(), crush: lab.crush(), complex: lab.complex(), cxHz: 82.4, cx: new Float32Array(128), filter: lab.whalesong(), feed: 1, spring: lab.spring(), kicked: false, awake: new Float32Array(SOUNDS), sendTo: pair(), lastOther: 0, offR2: 0,
     ph1: 0, ph2: 1.3, ph3: 2.1,
     right: new Float32Array(LINE), left: new Float32Array(LINE), at: 0, low0: 0, low1: 0, dcIn: 0, dcOut: 0,
     micL: new Float32Array(94), micR: new Float32Array(94), micAt: 0,
@@ -1473,19 +1492,21 @@ const TARGETS = [place("output_in"), place("tube_in"), place("delay_in"), place(
   by("lfo_rate", 0.002, 20, 0.25, 3, 0, 0.0008, 60), by("env_rise", 0.001, 60, 0.2, 3, 0), by("env_fall", 0.001, 60, 0.2, 3, 0),
   by("delay_time", 20, 2500, 0.4, 1, 0), by("delay_feedback", 0, 1, 1, 0, 0.6), by("delay_tone", 0, 1, 1, 0, 0.6),
   by("drift_speed", 0.1, 10, 0.35, 3, 0), by("heat_drive", 0, 1, 1, 0, 0.6), by("heat_break", 0, 1, 1, 0, 0.6), by("spring_drive", 0, 1, 1, 0, 0.7), by("spring_feedback", 0, 1, 1, 0, 0.6),
-  by("filter_hz", 20, 20000, 0.3, 3, 0), by("filter_resonance", 0, 1, 1, 0, 0.6), by("filter_drive", 0, 1, 1, 0, 0.7), place("none")];   // the last source and the last target are nothing
+  by("filter_hz", 20, 20000, 0.3, 3, 0), by("filter_resonance", 0, 1, 1, 0, 0.6), by("filter_drive", 0, 1, 1, 0, 0.7),
+  by("cx_ratio", 0.25, 8, 0.5, 1, 0, 0.05, 16), by("cx_morph", 0, 1, 1, 0, 0.6), by("cx_fold", 0, 1, 1, 0, 0.6), by("cx_mod", 0, 1, 1, 0, 0.5), by("cx_damp", 0, 1, 1, 0, 0.6), place("none")];   // the last source and the last target are nothing
 // Whether a column has anything plugged in: the knobs of one that hasn't count for nothing.
-const NOTHING = 14, plugged = (c, col) => Math.round(c[COLS[col]]) !== NOTHING;
+const NOTHING = 15, plugged = (c, col) => Math.round(c[COLS[col]]) !== NOTHING;
 const AMOUNTS = TARGETS.map(({ id }) => [id + "_amt", id + "_by"]);   // a dial without a small knob has neither, and is never moved by one
 const LENGTHS = [11, 10, 9, 8, 7, 6, 5, 4], LONG = [1 / 4, 1 / 3, 1 / 2, 2 / 3, 3 / 4, 1, 3 / 2, 2];   // Time's notes: places in the library's Division, and in quarter notes
 const nth = id => TARGETS.findIndex(t => t.id === id), TIME = nth("delay_time"), COUPLING = nth("coupling"), STRIKE = nth("strike"), SIFT = nth("sift");
-// The first SOUNDS sources are sounds and as many targets are places for one: a knob between two of them lets the sound through.
+// The first SOUNDS sources are sounds and the first PLACES targets are places for one: a knob between two of them lets the sound through.
 // A knob is its own square, so the low end is easy to set, and is as loud as it came at about 80%.
-const SOUNDS = 8, OUTPUT = 0, TUBE = 1, DELAY = 2, REVERB = 3, FOLLOW = 4, HEAT = 5, SPRING = 6, FILTER = 7,
+const SOUNDS = 9, PLACES = 8, OUTPUT = 0, TUBE = 1, DELAY = 2, REVERB = 3, FOLLOW = 4, HEAT = 5, SPRING = 6, FILTER = 7, COMPLEX = 8,   // the last only gives
   LFO = SOUNDS, ENV = LFO + 1, DRIFT = LFO + 2, STEPS = LFO + 3, FOLLOWS = LFO + 4, GATE = LFO + 5,   // the movers, as sources
   loudness = v => 1.5 * v * v,
   // The boxes with a lamp, by those numbers: where a sound goes in, what gives one, and what gives a movement, with where it rests.
-  INTO = ["output", "tube", "delay", "reverb", "follow", "heat", "spring", "filter"], GIVES = ["input", "tones", "tube", "delay", "reverb", "heat", "spring", "filter"], MOVES = [["lfo", -1], ["env", 0], ["drift", -1], ["steps", -1], ["follow", 0]];
+  INTO = ["output", "tube", "delay", "reverb", "follow", "heat", "spring", "filter"], GIVES = ["input", "tones", "tube", "delay", "reverb", "heat", "spring", "filter", "complex"], MOVES = [["lfo", -1], ["env", 0], ["drift", -1], ["steps", -1], ["follow", 0]];
+const COMPLEX_GAIN = 0.4;   // about as loud as the tones
 const SPRING_GAIN = 1;   // about as loud as what went in
 const ceiling = x => { const a = Math.abs(x); return a <= 0.7 ? x : Math.sign(x) * (0.7 + 0.28 * Math.tanh((a - 0.7) / 0.28)); };
 // Everything turned up on one row, at this sample.
@@ -1619,9 +1640,13 @@ function process(s, c, input, output, n) {
   const nudge = ([amount, by]) => c[amount] ? c[amount] * c.coupling * (sending[SOUNDS - 1 + Math.round(c[by])] ?? 0) * (c[by] >= 1 ? 1 : 0) : 0, now = s.sends;
   ROWS.forEach((row, r) => { for (let col = 0; col < 8; col++) { const by = nudge(row.amounts[col]); now[8 * col + r] = by ? unit(c[row.sends[col]] + by) : c[row.sends[col]]; } });
 
+  // The spring, the filter and the complex oscillator sleep while they are plugged into nothing, as they are the heaviest. They stay awake for
+  // ten seconds after, so a tail doesn't stop dead and come back later.
+  for (const k of [SPRING, FILTER, COMPLEX]) { const used = ROWS.some(row => k < PLACES && Math.round(c[row.target]) === k) || COLS.some(id => Math.round(c[id]) === k); s.awake[k] = used ? 10 : Math.max(0, s.awake[k] - time); }
+
   // How much of each sound goes to each place. Rows, or columns, that are the same add up.
   s.wanted.fill(0);
-  for (const [r, row] of ROWS.entries()) { const to = Math.round(c[row.target]); if (to < SOUNDS) for (let col = 0; col < 8; col++) { const from = Math.round(c[COLS[col]]); if (from < SOUNDS) s.wanted[to * SOUNDS + from] += loudness(now[8 * col + r]); } }
+  for (const [r, row] of ROWS.entries()) { const to = Math.round(c[row.target]); if (to < PLACES) for (let col = 0; col < 8; col++) { const from = Math.round(c[COLS[col]]); if (from < SOUNDS) s.wanted[to * SOUNDS + from] += loudness(now[8 * col + r]); } }
   if (!s.gains) s.gains = Float32Array.from(s.wanted);
   // The follower is a block behind with everything but the input.
   const movers = s.movers, takes = s.takesNow;
@@ -1651,7 +1676,7 @@ function process(s, c, input, output, n) {
   let weight = 0;   // how far the knobs into Strike are turned up, which is how hard it is hit
   for (const [r, row] of ROWS.entries()) {
     let sum = 0;
-    if (c[row.target] < SOUNDS) continue;
+    if (c[row.target] < PLACES) continue;
     for (let col = 0; col < 8; col++) if (plugged(c, col)) sum += now[8 * col + r] * s.turned[col];
     s.push[Math.round(c[row.target])] += sum;
     if (Math.round(c[row.target]) === STRIKE) for (let col = 0; col < 8; col++) if (plugged(c, col)) weight += now[8 * col + r];
@@ -1703,10 +1728,15 @@ function process(s, c, input, output, n) {
   // As notes, the tones are as loud as the envelope. As a drone they are always up. A note is on its pitch at once; a drone slides to it.
   const toNote = asNotes ? 1 - Math.exp(-1 / (0.003 * fast)) : glide, turnOver = 1 - Math.exp(-1 / (0.01 * rate)), envStep = (movers.show.env - s.envNow) / n;
 
+  // The complex oscillator, on the same note. A note that starts from silence starts both its oscillators again.
+  s.cxHz += (pitch - s.cxHz) * ease(asNotes ? 0.003 : 0.02);
+  if (struck > 0 && asNotes && s.tonesUp < 0.001) s.complex.restart();
+  if (s.awake[COMPLEX]) s.cx.set(s.complex.set({ hzA: s.cxHz, hzB: s.cxHz * v.cx_ratio, morph: v.cx_morph, fold: v.cx_fold, mod: v.cx_mod, damp: v.cx_damp, way: Math.round(c.cx_way), master: Math.round(c.cx_master) }).run().left); else s.cx.fill(0);
   for (let i = 0; i < n; i++) {
     s.asNotes += ((asNotes ? 1 : 0) - s.asNotes) * turnOver;
     s.envNow += envStep;
     const up = s.tonesUp = 1 - s.asNotes + s.asNotes * s.envNow;
+    lines[COMPLEX][i] = COMPLEX_GAIN * s.cx[i] * up;
     // What else is sent into the tube: the input as it is, the tube, the delay and the reverb as they were a block ago. The tones go
     // in below, as they are made.
     glideTo(s, TUBE, 0.002);
@@ -1798,15 +1828,15 @@ function process(s, c, input, output, n) {
   // The filter: the library's Whalesong, one of its outputs at a time. Drive feeds it up to 12 dB harder.
   const kept = Math.round(c.filter_type), harder = Math.pow(4, v.filter_drive);
   for (let i = 0; i < n; i++) { glideTo(s, FILTER, 0.002); s.feed += (harder - s.feed) * 0.002; into.left[i] = into.right[i] = s.feed * ceiling(sent(s, FILTER, i)); }
-  lines[FILTER].set(s.filter.set({ input: 0.75, hz: v.filter_hz, resonance: v.filter_resonance, low: kept === 0 ? 1 : 0, band: kept === 1 ? 1 : 0, high: kept === 2 ? 1 : 0, notch: kept === 3 ? 1 : 0 }).run(into).left);
+  if (s.awake[FILTER]) lines[FILTER].set(s.filter.set({ input: 0.75, hz: v.filter_hz, resonance: v.filter_resonance, low: kept === 0 ? 1 : 0, band: kept === 1 ? 1 : 0, high: kept === 2 ? 1 : 0, notch: kept === 3 ? 1 : 0 }).run(into).left); else lines[FILTER].fill(0);
 
   // The spring: the library's SpringTank, wet only. Crash kicks it as hard as it goes, whatever is going in.
   for (let i = 0; i < n; i++) { glideTo(s, SPRING, 0.002); into.left[i] = into.right[i] = ceiling(sent(s, SPRING, i)); }
   const kick = c.spring_crash >= 0.5;
-  if (kick && !s.kicked) s.spring.kick(1);
+  if (kick && !s.kicked && s.awake[SPRING]) s.spring.kick(1);
   s.kicked = kick;
-  const shaken = s.spring.set({ mix: 1, leak: 1, drive: v.spring_drive, feedback: v.spring_feedback }).run(into);
-  for (let i = 0; i < n; i++) lines[SPRING][i] = SPRING_GAIN * shaken.left[i];
+  const shaken = s.awake[SPRING] ? s.spring.set({ mix: 1, leak: 1, drive: v.spring_drive, feedback: v.spring_feedback }).run(into) : null;
+  for (let i = 0; i < n; i++) lines[SPRING][i] = shaken ? SPRING_GAIN * shaken.left[i] : 0;
 
   // The delay: the library's Echo, in the middle. Its own soft clip holds it when Feedback is past what comes back. In time, what moves
   // Time bends it off its note, an octave (twice or half as long) at full.
@@ -1878,10 +1908,10 @@ function process(s, c, input, output, n) {
 </script>
 
 <!-- ===== NOTES =====
-  Times of Our Sines: Sine of Our Times' tones and tube, taken apart, with a delay, a reverb, a spring, a filter and Heat, all joined by an 8 x 8 matrix of sound and movement.
+  Times of Our Sines: Sine of Our Times' tones and tube, taken apart, a complex oscillator, with a delay, a reverb, a spring, a filter and Heat, all joined by an 8 x 8 matrix of sound and movement.
   Inputs along the bottom, outputs down the right. The top row is what is heard, and the only way out. Everything in the matrix is one
   sound in the middle, sent to both sides at the output. There is no pan.
-  Sources and targets are in the lists' order, and Nothing is the last of each; the first SOUNDS of each are the sounds and the places for one. A knob
+  Sources and targets are in the lists' order, and Nothing is the last of each; the first SOUNDS sources are the sounds and the first PLACES targets the places for one. A knob
   between two of those lets the sound through (1.5 times its square). Any source into a dial moves it, as far as Coupling lets it, and
   a sound does so once every 128 samples, by its middle: the plugin can do it finer. Movement into a place for sound does nothing.
   The delay and the reverb come back into Heat's, the tube's, the delay's and the follower's rows 128 samples late. The rest is at once. The
@@ -1901,6 +1931,8 @@ function process(s, c, input, output, n) {
   the host does. The plugin saves the riff's number (mel_seed) with the song; here it goes when the page closes, as the dials do.
   The reverb is the library's Wash, the one built from measurements, at Mix 1. wash_move is its Index, wash_tail its Style, wash_change its Change.
   The spring is the library's SpringTank at mix 1 and leak 1. Crash is its kick (1): it needs nothing going in.
+  Complex is the library's ComplexOscillator: A at the tones' pitch, B at Ratio times it. It is opened by the Envelope as the tones are, and starts
+  both oscillators again on a note that comes out of silence. It has no In, so there is one more sound than there are places for one.
   The filter is the library's Whalesong, input 0.75, with Drive as up to four times into it, as on Sound and Movement.
   A MIDI note plays Pitch. The top four rows of the matrix have CCs of their own, for a MIDImix: see MIDIMIX.
   Four patches, kept by the browser here and by the song in the plugin: the matrix, every small knob and Coupling, not the dials. The
