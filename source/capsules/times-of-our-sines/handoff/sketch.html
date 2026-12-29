@@ -173,15 +173,15 @@
 <head>
 <meta charset="UTF-8">
 <title>Times of Our Sines</title>
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/thegdyne/open-starter@7b31afb2f23112fc5ab4af40cae032ee79bccb24/source/library/rumination-lab/page/lab.css">
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/thegdyne/open-starter@7b31afb2f23112fc5ab4af40cae032ee79bccb24/source/library/rumination-lab/sketch/sketch.css">
-<script src="https://cdn.jsdelivr.net/gh/thegdyne/open-starter@7b31afb2f23112fc5ab4af40cae032ee79bccb24/source/library/rumination-lab/page/parts/strips.js"></script>
-<script src="https://cdn.jsdelivr.net/gh/thegdyne/open-starter@7b31afb2f23112fc5ab4af40cae032ee79bccb24/source/library/rumination-lab/page/lab.js"></script>
-<script src="https://cdn.jsdelivr.net/gh/thegdyne/open-starter@7b31afb2f23112fc5ab4af40cae032ee79bccb24/source/library/rumination-lab/sketch/sound.js"></script>
-<script src="https://cdn.jsdelivr.net/gh/thegdyne/open-starter@7b31afb2f23112fc5ab4af40cae032ee79bccb24/source/library/rumination-lab/sketch/lab-sketch.js"></script>
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/thegdyne/open-starter@6105b8ac62fa6b89647fda450587ba2697ee7de6/source/library/rumination-lab/vintage/vintage.css">
-<script src="https://cdn.jsdelivr.net/gh/thegdyne/open-starter@6105b8ac62fa6b89647fda450587ba2697ee7de6/source/library/rumination-lab/vintage/strips.js"></script>
-<script src="https://cdn.jsdelivr.net/gh/thegdyne/open-starter@6105b8ac62fa6b89647fda450587ba2697ee7de6/source/library/rumination-lab/vintage/vintage.js"></script>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/thegdyne/open-starter@1fb0ec50b7b79a0d8b9bdbe68ed65959ac0d69e8/source/library/rumination-lab/page/lab.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/thegdyne/open-starter@1fb0ec50b7b79a0d8b9bdbe68ed65959ac0d69e8/source/library/rumination-lab/sketch/sketch.css">
+<script src="https://cdn.jsdelivr.net/gh/thegdyne/open-starter@1fb0ec50b7b79a0d8b9bdbe68ed65959ac0d69e8/source/library/rumination-lab/page/parts/strips.js"></script>
+<script src="https://cdn.jsdelivr.net/gh/thegdyne/open-starter@1fb0ec50b7b79a0d8b9bdbe68ed65959ac0d69e8/source/library/rumination-lab/page/lab.js"></script>
+<script src="https://cdn.jsdelivr.net/gh/thegdyne/open-starter@1fb0ec50b7b79a0d8b9bdbe68ed65959ac0d69e8/source/library/rumination-lab/sketch/sound.js"></script>
+<script src="https://cdn.jsdelivr.net/gh/thegdyne/open-starter@1fb0ec50b7b79a0d8b9bdbe68ed65959ac0d69e8/source/library/rumination-lab/sketch/lab-sketch.js"></script>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/thegdyne/open-starter@d81160915043af6e195cd2a6c1ae5e3b1b922863/source/library/rumination-lab/vintage/vintage.css">
+<script src="https://cdn.jsdelivr.net/gh/thegdyne/open-starter@d81160915043af6e195cd2a6c1ae5e3b1b922863/source/library/rumination-lab/vintage/strips.js"></script>
+<script src="https://cdn.jsdelivr.net/gh/thegdyne/open-starter@d81160915043af6e195cd2a6c1ae5e3b1b922863/source/library/rumination-lab/vintage/vintage.js"></script>
 </head>
 <body>
 <style>
@@ -520,8 +520,6 @@ put("fineButton", Lab.ccSwitch());
 put("fineButton", Lab.fineButton(c.fine));
 const out = put("output", Lab.output());
 
-// The library's pointer knob is newer than the library this sketch loads, so its picture is named here, from a branch that holds only that.
-window.RUMINATION_STRIPS.vintage_knob_pointer = { file: "../../../../../../open-starter@e646de3e4b008f75e916d5006eda7bd987f2487c/source/library/rumination-lab/vintage/vintage_knob_pointer_strip.png", frames: 64, part: [0.0455, 0.0455, 0.909, 0.909], round: true };
 // v-lively: its shadow is a box's and not a filter, which is much less to draw with this many of them.
 const pointer = (state, size) => { const el = Vintage.knob(state, { size, kind: "pointer" }).el.querySelector(".v-face"); el.classList.add("v-lively"); return el; };
 const numberOf = id => c[id].getScaledValue(), bit = v => Math.max(0, Math.min(1, v));
