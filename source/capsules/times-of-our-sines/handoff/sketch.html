@@ -179,9 +179,11 @@
 <script src="https://cdn.jsdelivr.net/gh/thegdyne/open-starter@1fb0ec50b7b79a0d8b9bdbe68ed65959ac0d69e8/source/library/rumination-lab/page/lab.js"></script>
 <script src="https://cdn.jsdelivr.net/gh/thegdyne/open-starter@1fb0ec50b7b79a0d8b9bdbe68ed65959ac0d69e8/source/library/rumination-lab/sketch/sound.js"></script>
 <script src="https://cdn.jsdelivr.net/gh/thegdyne/open-starter@1fb0ec50b7b79a0d8b9bdbe68ed65959ac0d69e8/source/library/rumination-lab/sketch/lab-sketch.js"></script>
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/thegdyne/open-starter@d81160915043af6e195cd2a6c1ae5e3b1b922863/source/library/rumination-lab/vintage/vintage.css">
-<script src="https://cdn.jsdelivr.net/gh/thegdyne/open-starter@d81160915043af6e195cd2a6c1ae5e3b1b922863/source/library/rumination-lab/vintage/strips.js"></script>
-<script src="https://cdn.jsdelivr.net/gh/thegdyne/open-starter@d81160915043af6e195cd2a6c1ae5e3b1b922863/source/library/rumination-lab/vintage/vintage.js"></script>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/thegdyne/open-starter@f9e4087ec7f44aa1397c1208adeb81847d211d2f/source/library/rumination-lab/vintage/vintage.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/thegdyne/open-starter@f9e4087ec7f44aa1397c1208adeb81847d211d2f/source/library/rumination-lab/vintage/small-knobs.css">
+<script src="https://cdn.jsdelivr.net/gh/thegdyne/open-starter@f9e4087ec7f44aa1397c1208adeb81847d211d2f/source/library/rumination-lab/vintage/strips.js"></script>
+<script src="https://cdn.jsdelivr.net/gh/thegdyne/open-starter@f9e4087ec7f44aa1397c1208adeb81847d211d2f/source/library/rumination-lab/vintage/vintage.js"></script>
+<script src="https://cdn.jsdelivr.net/gh/thegdyne/open-starter@f9e4087ec7f44aa1397c1208adeb81847d211d2f/source/library/rumination-lab/vintage/small-knobs.js"></script>
 </head>
 <body>
 <style>
@@ -200,21 +202,12 @@
   #heard { gap: 4px; justify-content: space-evenly; align-items: center; }
   #steps { flex: 1; align-items: center; justify-content: space-evenly !important; }
   /* A knob: the black one with the white pointer, a slot round it lit as far as it is turned, its name and its value, and at its lower
-     right the attenuverter that lets something move it. */
+     right the small knob that lets something move it. */
   .pot { position: relative; display: flex; flex-direction: column; align-items: center; font: 600 19.2px/20px "Barlow Semi Condensed", sans-serif; letter-spacing: 0.03em; }
   .pot output { font-weight: 500; font-size: 19.2px; line-height: 19px; opacity: 0.85; white-space: nowrap; }
   .pot-face { position: relative; } .pot-face > .v-face { position: absolute; }
   .pot-face .reads, #web .reads { left: 0; top: 0; width: 100%; height: 100%; }
-  .att.v-face { position: absolute; border-radius: 50%; z-index: 2; transition: box-shadow 0.12s; }
-  /* The ring is in the colour of what moves it, and glows as that moves. While a mover's Out is picked, green is where that goes, amber is
-     where it could go, and one that something else has keeps that one's colour. */
-  .att::after { content: ""; position: absolute; inset: 0; border-radius: 50%; pointer-events: none; opacity: 0; }
-  .att.used::after { box-shadow: 0 0 0 1px #17140f, 0 0 0 4px var(--whose), 0 0 9px 5px var(--whose); opacity: var(--glow-now, 1); }
-  .att.used { box-shadow: 0 0 0 1px #17140f, 0 0 0 4px color-mix(in srgb, var(--whose) 55%, #17140f); }
-  .aiming .att:not(.used) { box-shadow: 0 0 0 1px #17140f, 0 0 0 3px #ffb53a; }
-  .aiming .att.mine { box-shadow: 0 0 0 1px #17140f, 0 0 0 4px #35e06f, 0 0 7px 4px rgba(40,230,110,0.55); } .aiming .att.mine::after { opacity: 0; }
-  .jack[data-source] .glows.owned, .gate-lamp i.owned { box-shadow: 0 0 0 1px #17140f, 0 0 0 4px var(--whose); }
-  .patch-slots { display: flex; align-items: center; gap: 7px; margin: 0 18px 0 auto; font: 600 19.2px/21px "Barlow Semi Condensed", sans-serif; } .patch-slots .pill-btn { width: 42px; height: 29px; font-size: 19.2px; position: relative; overflow: hidden; }
+    .patch-slots { display: flex; align-items: center; gap: 7px; margin: 0 18px 0 auto; font: 600 19.2px/21px "Barlow Semi Condensed", sans-serif; } .patch-slots .pill-btn { width: 42px; height: 29px; font-size: 19.2px; position: relative; overflow: hidden; }
   .patch-slots .pill-btn::before { content: ""; position: absolute; inset: 0; background: rgba(255,181,58,0.75); transform: scaleX(0); transform-origin: left; } .patch-slots .is-saving::before { transform: scaleX(1); transition: transform 0.9s linear; }
   .patch-slots .is-loaded { background: var(--lit); color: #2a1605; text-shadow: none; box-shadow: var(--glow); }
   .side > .display { position: relative; } #screen { position: absolute; inset: 0; width: 100%; height: 100%; }
@@ -223,7 +216,7 @@
   .keys .pill-btn, .choice .pill-btn { font-size: 19.2px !important; height: 29px !important; white-space: nowrap; } #melodyPeek { height: 68px; } #melody { gap: 0; padding: 0 6px 0 12px; justify-content: space-between; align-items: center; } #melodyPane { gap: 7px; padding-bottom: 8px; }
   .tempo { display: inline-flex; align-items: center; gap: 8px; font: inherit; color: inherit; margin-left: 10px; } .tempo input { width: 130px; accent-color: #ffb53a; }
   .grab { font-size: 19.2px !important; height: 34px !important; padding: 0 26px !important; margin-left: 24px; touch-action: none; user-select: none; } .grab.is-loaded { background: var(--lit); color: #2a1605; text-shadow: none; box-shadow: var(--glow); }
-  .jack.aimed, .gate-lamp.aimed { background: #ffb53a; color: #1c140a !important; box-shadow: 0 0 14px 4px rgba(255,150,40,0.8); }
+  .jack.small-out, .jack.small-sound { margin: 0; padding: 2px 7px 2px 3px; } .gate-lamp.small-out { margin: 0; padding: 4px; }
   .jack[data-source], .gate-lamp { cursor: pointer; }
   #web .v-foot.cool .v-face { filter: hue-rotate(172deg) saturate(1.25) brightness(1.15); }
   .pane .head { min-width: 0; display: flex; align-items: center; justify-content: space-between; min-height: 26px; }
@@ -343,13 +336,13 @@
 
 <!-- The library comes from the web. A script that didn't arrive is asked for again, twice, before anything is built. -->
 <script>
-const libraryMissing = () => !window.Lab?.sketch || !window.RUMINATION_SOUND || !window.RUMINATION_STRIPS?.vintage_neon_bar || !window.Vintage?.neon;
+const libraryMissing = () => !window.Lab?.sketch || !window.RUMINATION_SOUND || !window.RUMINATION_STRIPS?.vintage_neon_bar || !window.Vintage?.neon || !window.Vintage?.smallKnobs;
 const askAgain = time => {
   if (!libraryMissing()) return;
   // Each needs the ones before it, so what comes after a missing one is asked for as well.
   const pictures = !window.RUMINATION_STRIPS, lab = pictures || !window.Lab;
   const wants = [[/page\/parts\/strips/, pictures], [/page\/lab\.js/, lab], [/sound\.js/, !window.RUMINATION_SOUND], [/lab-sketch/, lab || !window.Lab?.sketch],
-    [/vintage\/strips/, pictures || !window.RUMINATION_STRIPS?.vintage_neon_bar], [/vintage\/vintage\.js/, pictures || !window.Vintage?.neon]];
+    [/vintage\/strips/, pictures || !window.RUMINATION_STRIPS?.vintage_neon_bar], [/vintage\/vintage\.js/, pictures || !window.Vintage?.neon], [/small-knobs\.js/, pictures || !window.Vintage?.neon || !window.Vintage?.smallKnobs]];
   for (const { src } of [...document.head.querySelectorAll("script[src]")]) if (wants.some(([name, missing]) => missing && name.test(src))) document.write(`<script src="${src}?again=${time}"><\/script>`);
 };
 askAgain(1);
@@ -386,17 +379,19 @@ const targets = [["output_in", "Output"], ["tube_in", "Pipe"], ["delay_in", "Del
   ["delay_time", "Delay"], ["delay_feedback", "Delay"], ["delay_tone", "Delay"], ["drift_speed", "Drift"], ["heat_drive", "Heat"], ["heat_break", "Heat"], ["none", "Nothing"]];
 const rows = ["output_in", ...Array(7).fill("none")];   // what the eight start on
 const SOUNDS = 6;   // how many of each list, from the start, are sounds and places for one
-// What can move an attenuverter, in the sound's order; 0 is nothing yet. Each is a source as well: the same id.
-// The colour is worn by its Out, its picture and every attenuverter it moves. None is near the green and amber of patching, or sound's orange.
-const movers = [["none", "Nothing", "transparent"], ["lfo", "LFO", "#4c8dff"], ["env", "Envelope", "#b06cff"], ["drift", "Drift", "#ff5cb8"], ["steps", "Memory", "#ffffff"], ["follow", "Follower", "#22d6ea"], ["gate", "Gate", "#ff4438"]];
-const colourOf = Object.fromEntries(movers.map(([id, , colour]) => [id, colour]));
-// The dials that have an attenuverter. So has every knob of the matrix. <id>_amt is how far, and which way, and <id>_by is what moves it.
+// What can move a small knob, in the sound's order. Each is a source as well: the same id. The colour, one of the library's, is worn by its
+// Out, its picture and every small knob it moves. rests: it is 0 when it does nothing.
+const movers = [{ id: "lfo", name: "LFO", colour: "lfo" }, { id: "env", name: "Envelope", colour: "envelope", rests: true }, { id: "drift", name: "Drift", colour: "drift" },
+  { id: "steps", name: "Memory", colour: "memory" }, { id: "follow", name: "Follower", colour: "follower", rests: true }, { id: "gate", name: "Gate", colour: "gate", rests: true }];
+const colourOf = Object.fromEntries(movers.map(m => [m.id, Vintage.smallKnobs.colours[m.colour]]));
+// The dials that have a small knob. So has every knob of the matrix. <id>_amt is how far, and which way, and <id>_by is what moves it, 0 for nothing.
 const moved = ["pitch", "interval", "beat", "fold", "length", "place", "ring", "strain", "rate", "hold", "sift", "wash_size", "wash_dense", "wash_regen", "wash_tone", "wash_move", "wash_speed", "lfo_rate", "env_rise", "env_fall",
   "delay_time", "delay_feedback", "delay_tone", "drift_speed", "heat_drive", "heat_break"];
 // The top four rows are on a MIDImix, as they lie here: its three rows of knobs, then its faders. rig-ctl's layout times-of-our-sines
 // sends these. They are all outside the UC4's own numbers, so the two are played together.
 const MIDIMIX = [[12, 13, 14, 15, 16, 17, 18, 19], [29, 30, 31, 33, 34, 35, 36, 37], [39, 40, 49, 50, 60, 61, 62, 63], [70, 79, 80, 88, 89, 90, 108, 109]];
 const crossings = cols.flatMap((_, col) => rows.map((_, row) => `col${col + 1}_row${row + 1}`));
+const smallSpec = { movers, moved: [...moved, ...crossings] };
 
 const c = Lab.controls([
   { id: "input_level", name: "Input", min: -24, max: 12, def: 0, unit: "dB", cc: 43 },
@@ -443,8 +438,8 @@ const c = Lab.controls([
   { id: "heat_break", name: "Break", min: 0, max: 1, def: 0, unit: "%", help: "Falls apart, as an early sampler does: fewer samples a second and coarser steps, the further it is turned. At 0 it is out of the way" },
   { id: "heat_reset", name: "Reset", kind: "trigger", help: "Puts Drive and Break back where they start, with nothing moving them" },
   { id: "coupling", name: "Coupling", min: 0, max: 1, def: 1, unit: "%", cc: 59, help: "How far everything that moves a dial moves it, all at once. At the left nothing moves and every dial stays where you set it. The sounds passing through the matrix take no notice" },
+  ...Vintage.smallKnobs.controls(smallSpec),
   // Their names and help are written by patched(), as they depend on what the row is patched to.
-  ...[...moved, ...crossings].flatMap(id => [{ id: id + "_amt", name: "Amount", min: -1, max: 1, def: 0, unit: "%" }, { id: id + "_by", name: "Moved by", labels: movers.map(m => m[0]), def: 0 }]),
   ...cols.flatMap((_, col) => rows.map((_, row) => ({ id: `col${col + 1}_row${row + 1}`, min: 0, max: 1, def: col + row === 0 ? 0.5 : 0, unit: "%", cc: MIDIMIX[row]?.[col] }))),
   ...cols.map((id, col) => ({ id: `col${col + 1}_source`, name: `Column ${col + 1}`, labels: sources.map(t => t[0]), def: sources.findIndex(t => t[0] === id) })),
   ...cols.map((_, col) => ({ id: `col${col + 1}_patch`, name: `Column ${col + 1}`, kind: "trigger", cc: 111 + col })),
@@ -547,29 +542,27 @@ function ring(state, box, r, glow) {
   state.valueChangedEvent.addListener(show);
   return { el: over, show, to(v) { now = v; show(); } };
 }
-// An attenuverter, for the control it stands beside. Which one is moved by what, and how it lights, is under Aiming.
-const atts = {};
-function attenuverter(id, size, left, top) {
-  const el = pointer(c[id + "_amt"], size);
-  el.classList.add("att");
-  Object.assign(el.style, { left: left + "px", top: top + "px" });
-  el.dataset.param = id + "_amt";
-  atts[id] = el;
-  return el;
-}
-// Every dial that can be patched to is a target; so is anything with an attenuverter.
+// The small knobs are the library's: Vintage.smallKnobs. Here a mover reaches things through the matrix too, and an Out is a socket.
+let playing = false;
+const say = text => { said = text; saidAt = performance.now(); if (!playing) drawScreen(null); };
+let said = "", saidAt = -1e9;
+const small = Vintage.smallKnobs(c, { ...smallSpec, say, name: id => setUp(id),
+  // What it moves through the matrix as well, and the columns that take it.
+  through: id => [...colNames.filter((_, col) => follows(col)[0] === id), ...through(id).map(to => moving[to].el)],
+  changed: () => { for (const id of smallSpec.moved) if (!small.moves(id)) (pots[id] ?? slots[crossings.indexOf(id)]).to(null); } });
+// Every dial that can be patched to is a target.
 const moving = {}, pots = {};
 const target = (id, el, to, glows) => { glows?.classList.add("glows"); el.dataset.target = id; moving[id] = { el, moved: to }; };
 const slide = (row, id, part) => { put(row, part).el.dataset.param = id; };
 function pot(row, id, size) {
-  const state = c[id], box = Math.round(size * 1.34), small = moved.includes(id), el = document.createElement("div"), face = document.createElement("div"), slot = ring(state, box, size * 0.575, () => DIAL_LIT), front = pointer(state, size), value = document.createElement("output");
+  const state = c[id], box = Math.round(size * 1.34), hasSmall = moved.includes(id), el = document.createElement("div"), face = document.createElement("div"), slot = ring(state, box, size * 0.575, () => DIAL_LIT), front = pointer(state, size), value = document.createElement("output");
   el.className = "pot"; face.className = "pot-face";
   // The small knob is far enough out that its lit ring clears the slot, whatever the size.
-  const half = size < 66 ? 15 : 17, out = 0.62 * size + half + 7, x = box / 2 + 0.93 * out, y = box / 2 + 0.36 * out, spare = small ? Math.round(x + half + 2 - box) : 4;
+  const half = size < 66 ? 15 : 17, out = 0.62 * size + half + 7, x = box / 2 + 0.93 * out, y = box / 2 + 0.36 * out, spare = hasSmall ? Math.round(x + half + 2 - box) : 4;
   el.style.width = box + spare + "px"; face.style.width = face.style.height = box + "px"; face.style.marginRight = value.style.marginRight = spare + "px";
   Object.assign(front.style, { left: (box - size) / 2 + "px", top: (box - size) / 2 + "px" });
   face.append(front, slot.el);
-  if (small) face.append(attenuverter(id, 2 * half, x - half, y - half));
+  if (hasSmall) small.beside(face, id, size, box, { x, y, half });
   const name = Object.assign(document.createElement("div"), { textContent: state.name });
   name.style.marginRight = spare + "px"; name.style.whiteSpace = "nowrap";
   el.append(face, name, value);
@@ -620,7 +613,8 @@ const kindOf = (col, row) => { const from = numberOf(`col${col + 1}_source`), to
 document.querySelectorAll("#web .v-cross").forEach((cross, k) => {
   const col = Math.floor(k / rows.length), row = k % rows.length, state = sends[col][row], kind = { passes: SOUND_LIT, moves: MOVES_LIT, none: NOT_LIT };
   const slot = ring(state, 104, 40.5, () => kind[kindOf(col, row)]);
-  cross.replaceChildren(pointer(state, 70), slot.el, attenuverter(state.id, 34, 85, 85));
+  cross.replaceChildren(pointer(state, 70), slot.el);
+  small.beside(cross, state.id, 70, 104, { x: 102, y: 102, half: 17 });
   cross.dataset.param = state.id;
   slots.push(slot);
 });
@@ -630,7 +624,7 @@ for (const id of ["heat_drive", "heat_break"]) pot("heat", id, 58);
 pot("heard", "sift", 54);
 const meter = put("heard", Vintage.meter({ size: 74, help: "How loud the whole thing is. Around 0 is a good level. Well into the red it is too hot: turn Volume down" }));
 put("heard", Vintage.knob(c.volume, { size: 72, kind: "amp" })).el.dataset.param = "volume";
-const surface = { Tones: "#d0ae6c", "Pipe": "#b4b6b8", ...Object.fromEntries(movers.slice(1).map(([, name, colour]) => [name, colour])), Input: "#7a4a28", Output: "#2c271f", Grid: "#d9d1bf", Delay: "#a8543c", Reverb: "#5c6f8a", Heat: "#d8c23a", Nothing: "transparent" };
+const surface = { Tones: "#d0ae6c", "Pipe": "#b4b6b8", ...Object.fromEntries(movers.map(m => [m.name, colourOf[m.id]])), Input: "#7a4a28", Output: "#2c271f", Grid: "#d9d1bf", Delay: "#a8543c", Reverb: "#5c6f8a", Heat: "#d8c23a", Nothing: "transparent" };
 const call = (el, section, what, help) => { el.innerHTML = `<i style="background:${surface[section]}"></i>${section}<small>${what}</small>`; el.title = help; };
 Lab.crossfader(document.getElementById("coupling"), c.coupling);
 const wentBar = Object.assign(document.createElement("div"), { className: "went-bar" });
@@ -690,10 +684,10 @@ pot("env", "env_from", 52);
 slide("env", "env_cycle", Vintage.toggle(c.env_cycle, { width: 42 }));
 for (const id of ["env_rise", "env_fall", "env_curve"]) pot("env", id, 52);
 for (const id of ["follow_rise", "follow_fall", "gate_at"]) pot("follow", id, 66);
-const lamp = Object.assign(document.createElement("div"), { className: "gate-lamp", title: "Lit while the follower's sound is loud enough. It can set the envelope off, or move things itself: click it, then turn any small knob" });
+const lamp = Object.assign(document.createElement("div"), { className: "gate-lamp" }), gateHelp = "Lit while the follower's sound is loud enough. It can set the envelope off, or move things itself: click it, then turn any small knob";
 lamp.dataset.source = "gate";
 lamp.append(document.createElement("i"), "Gate");
-lamp.firstChild.classList.add("owned"); lamp.firstChild.style.setProperty("--whose", colourOf.gate);
+small.out(lamp, "gate"); lamp.title = gateHelp;
 put("follow", { el: lamp });
 // Each part's own sockets. A row is plugged into an In, a column takes from an Out.
 const jack = (id, name, title, { into, from }) => {
@@ -704,7 +698,9 @@ const jack = (id, name, title, { into, from }) => {
   if (from) el.dataset.source = from;
   document.getElementById(id + "Jacks").append(el);
   if (into) target(into, el, () => {}, hole);
-  if (colourOf[from]) { hole.classList.add("owned"); hole.style.setProperty("--whose", colourOf[from]); }
+  if (colourOf[from]) small.out(el, from);
+  else if (from) small.sound(el, "This is a sound. Press the name of a column in the matrix, at its foot, then this");
+  el.title = title;
 };
 const TO = "To send something here, press the name of a row in the matrix, at its right, then this", OUT = "To use it, press the name of a column in the matrix, at its foot, then this";
 jack("tones", "Out", "The three tones. " + OUT, { from: "tones" });
@@ -745,7 +741,6 @@ c.wash_hold.valueChangedEvent.addListener(() => holdKey.classList.toggle("is-loa
 // ---- patching: press a row, then the control it should move, or a column, then the display it should follow.
 // From the controller: the row's encoder pushed, then the control moved. A column's encoder steps through the sources.
 const rowNames = [...document.querySelectorAll("#web .v-out .v-name")], colNames = [...document.querySelectorAll("#web .v-in .v-name")], feet = [...document.querySelectorAll("#web .v-foot")], panel = document.getElementById("panel");
-let playing = false;
 // Marks what a row or a column is patched to now, in green, while it waits for something else to be picked.
 const mark = els => { document.querySelectorAll(".is-now").forEach(el => el.classList.remove("is-now")); els.forEach(el => el.classList.add("is-now")); };
 const patchedTo = row => targets[c[`row${row + 1}_target`].getScaledValue()];
@@ -761,7 +756,6 @@ const isSound = col => numberOf(`col${col + 1}_source`) < SOUNDS;
 const fed = id => rows.some((_, row) => patchedTo(row)[0] === id && cols.some((_, col) => isSound(col) && sends[col][row].getScaledValue() > 0.005 && !(silent && follows(col)[0] === "input")));
 const heardAt = id => rows.some((_, row) => patchedTo(row)[0] === "output_in" && cols.some((_, col) => follows(col)[0] === id && sends[col][row].getScaledValue() > 0.005));
 const deaf = col => (silent && follows(col)[0] === "input") || (["follow", "gate"].includes(follows(col)[0]) && !fed("follow_in"));
-let aim = 0;                  // the mover whose Out is picked, 0 for none: see Aiming
 let patching = -1;            // the row waiting for a target
 let rowsOn = [], colsOn = []; // every row, or every column, that is waiting: patching and choosing are the first of them
 let adding = false;           // Shift was down when a row's name was pressed
@@ -801,13 +795,13 @@ function patched() {
   slots.forEach(slot => slot.show());
   feet.forEach((foot, col) => foot.classList.toggle("cool", !isSound(col) && !free.col(col)));
   for (const id in moving) { moving[id].el.classList.toggle("patched", used.includes(id)); if (!used.includes(id) && !pots[id]) moving[id].moved(c[id].getNormalisedValue()); }
-  if (aim) light();
+  small.light();
 }
 patches.forEach(id => c[id].valueChangedEvent.addListener(patched));
 patched();
 function choose(one, more = false) {
   if (patching >= 0) patch(-1);
-  if (one >= 0) aimAt(0);
+  if (one >= 0) small.stop();
   colsOn = picks(colsOn, one, more);
   const col = choosing = colsOn[0] ?? -1;
   colNames.forEach((el, i) => el.classList.toggle("on", colsOn.includes(i)));
@@ -817,7 +811,7 @@ function choose(one, more = false) {
 }
 function patch(one, more = false) {
   if (one >= 0 && choosing >= 0) choose(-1);
-  if (one >= 0) aimAt(0);
+  if (one >= 0) small.stop();
   rowsOn = picks(rowsOn, one, more);
   const row = patching = rowsOn[0] ?? -1;
   document.body.classList.toggle("v-patching", row >= 0);
@@ -881,7 +875,7 @@ document.addEventListener("pointerdown", e => {
   if (on || e.target.id === "screen") { e.preventDefault(); e.stopImmediatePropagation(); }
 }, true);
 empty.addEventListener("click", () => { said = "Press a row's or a column's name first, then Nothing, to unplug it"; saidAt = performance.now(); if (!playing) drawScreen(null); });
-document.addEventListener("keydown", e => { if (e.key !== "Escape") return; aimAt(0); if (patching >= 0) patch(-1); if (choosing >= 0) choose(-1); });
+document.addEventListener("keydown", e => { if (e.key !== "Escape") return; if (patching >= 0) patch(-1); if (choosing >= 0) choose(-1); });
 
 // ---- patches: four slots, kept by this browser. Each has the matrix's rows, columns and knobs, every small knob and Coupling, by name, so
 // a longer list of sources later doesn't change what one is plugged into. The plugin keeps them with the song.
@@ -894,11 +888,11 @@ const KEPT_AS = "times-of-our-sines-patches", TRIAL = "times-of-our-sines-wash-p
   tidy = v => Math.round(v * 1000) / 1000;
 const taken = () => ({ rows: rows.map((_, row) => patchedTo(row)[0]), cols: cols.map((_, col) => follows(col)[0]), coupling: tidy(numberOf("coupling")),
   knobs: Object.fromEntries(crossings.filter(id => numberOf(id) > 0.0005).map(id => [id, tidy(numberOf(id))])),
-  amounts: Object.fromEntries(Object.keys(atts).filter(id => numberOf(id + "_by") && Math.abs(numberOf(id + "_amt")) > 0.0005).map(id => [id, [tidy(numberOf(id + "_amt")), movers[numberOf(id + "_by")][0]]])) });
+  amounts: Object.fromEntries(smallSpec.moved.filter(id => numberOf(id + "_by") && Math.abs(numberOf(id + "_amt")) > 0.0005).map(id => [id, [tidy(numberOf(id + "_amt")), movers[numberOf(id + "_by") - 1].id]])) });
 // A patch saved when there were three delays: Delay 1 is Time now, and a row on a dial that has gone is plugged into nothing.
 const RENAMED = { delay_1: "delay_time", rev_size: "wash_size", rev_decay: "wash_regen", rev_bright: "wash_tone" }, known = (list, id) => { const now = RENAMED[id] ?? id; return list.some(t => t[0] === now) ? now : "none"; };
 const whole = p => ({ rows: rows.map((_, i) => known(targets, p.rows[i])), cols: cols.map((_, i) => known(sources, p.cols[i])), coupling: p.coupling ?? 1, knobs: p.knobs ?? {},
-  amounts: Object.fromEntries(Object.entries(p.amounts ?? {}).map(([id, far]) => [RENAMED[id] ?? id, far]).filter(([id]) => atts[id])) });
+  amounts: Object.fromEntries(Object.entries(p.amounts ?? {}).map(([id, far]) => [RENAMED[id] ?? id, far]).filter(([id]) => smallSpec.moved.includes(id))) });
 let kept = STARTERS.map(whole);
 try { const tried = localStorage.getItem(TRIAL); if (tried) { localStorage.setItem(KEPT_AS, tried); localStorage.removeItem(TRIAL); } } catch {}
 try { const was = JSON.parse(localStorage.getItem(KEPT_AS)); if (Array.isArray(was)) kept = kept.map((p, i) => was[i]?.rows ? whole(was[i]) : p); } catch {}
@@ -909,17 +903,17 @@ function loadPatch(i) {
   hushed = performance.now() + 600;
   if (patching >= 0) patch(-1);
   if (choosing >= 0) choose(-1);
-  aimAt(0);
+  small.stop();
   const p = kept[i], place = (list, id) => Math.max(0, list.findIndex(t => t[0] === id));
   // Every knob down first, so nothing goes somewhere it was never meant to on the way.
   crossings.forEach(id => c[id].setScaledValue(0));
-  Object.keys(atts).forEach(id => { if (numberOf(id + "_amt")) c[id + "_amt"].setScaledValue(0); });
+  smallSpec.moved.forEach(id => { if (numberOf(id + "_amt")) c[id + "_amt"].setScaledValue(0); });
   p.rows.forEach((id, row) => c[`row${row + 1}_target`].setScaledValue(place(targets, id)));
   p.cols.forEach((id, col) => c[`col${col + 1}_source`].setScaledValue(place(sources, id)));
   for (const id in p.knobs) c[id]?.setScaledValue(p.knobs[id]);
-  for (const id in p.amounts) if (atts[id]) { const [far, by] = p.amounts[id]; c[id + "_by"].setScaledValue(place(movers, by)); c[id + "_amt"].setScaledValue(far); }
+  for (const id in p.amounts) { const [far, by] = p.amounts[id], k = movers.findIndex(m => m.id === by) + 1; if (k) { c[id + "_by"].setScaledValue(k); c[id + "_amt"].setScaledValue(far); } }
   c.coupling.setScaledValue(p.coupling);
-  light(); lightSlots();
+  small.light(); lightSlots();
   said = `Patch ${i + 1}`; saidAt = performance.now();
   if (!playing) drawScreen(null);
 }
@@ -948,7 +942,7 @@ document.querySelector("#webHead h2").after(slotRow);
 // A slot is lit while what is on the panel is what is in it.
 let slotTimer = 0;
 function lightSlots() { clearTimeout(slotTimer); const now = taken(); slotKeys.forEach((key, i) => key.classList.toggle("is-loaded", same(now, kept[i]))); }
-[...crossings, ...Object.keys(atts).map(id => id + "_amt"), ...patches, "coupling"].forEach(id => c[id].valueChangedEvent.addListener(() => { clearTimeout(slotTimer); slotTimer = setTimeout(lightSlots, 120); }));
+[...crossings, ...smallSpec.moved.map(id => id + "_amt"), ...patches, "coupling"].forEach(id => c[id].valueChangedEvent.addListener(() => { clearTimeout(slotTimer); slotTimer = setTimeout(lightSlots, 120); }));
 
 // ---- notes: a MIDI keyboard plays Pitch, exactly on the note, and the drone stays there. The page's bar only takes controls, so this
 // listens beside it. A note past either end of Pitch comes out an octave or two nearer. The buttons of a MIDImix, a UC4 or a Launchpad
@@ -974,60 +968,13 @@ navigator.requestMIDIAccess?.().then(access => {
   access.addEventListener("statechange", listen);
 }).catch(() => {});
 
-// ---- aiming: click a mover's Out, and every attenuverter shows whether it goes there. Turn one and it does, as far as it is turned: right
-// of the middle pushes up, left pulls down, and the middle is off. Click the Out again, or Escape, to stop.
-const setUp = id => { const cross = /^col(\d)_row(\d)$/.exec(id); if (!cross) { const section = targets.find(t => t[0] === id)[1]; return c[id].name.startsWith(section) ? c[id].name : `${section} ${c[id].name}`; } const [, from, what] = follows(cross[1] - 1), [to, section] = patchedTo(cross[2] - 1); return `${from} into ${section}${targets.findIndex(t => t[0] === to) >= SOUNDS && to !== "none" ? " " + c[to].name : ""}`; };
-const goes = k => [...Object.keys(atts).filter(id => numberOf(id + "_by") === k && numberOf(id + "_amt")).map(setUp)];
+// ---- aiming: click a mover's Out, and every small knob shows whether it goes there. How that plays is the library's.
+function setUp(id) { const cross = /^col(\d)_row(\d)$/.exec(id); if (!cross) { const section = targets.find(t => t[0] === id)[1]; return c[id].name.startsWith(section) ? c[id].name : `${section} ${c[id].name}`; } const [, from, what] = follows(cross[1] - 1), [to, section] = patchedTo(cross[2] - 1); return `${from} into ${section}${targets.findIndex(t => t[0] === to) >= SOUNDS && to !== "none" ? " " + c[to].name : ""}`; }
 // What it moves through the matrix as well: a column that takes it, with a knob turned up on a dial's row.
-const through = k => cols.flatMap((_, col) => follows(col)[0] !== movers[k][0] ? [] : rows.map((_, row) => row).filter(row => kindOf(col, row) === "moves" && sends[col][row].getScaledValue() > 0.005).map(row => patchedTo(row)[0]));
-function light() {
-  panel.classList.toggle("aiming", aim > 0);
-  for (const id in atts) { const by = numberOf(id + "_by"), on = numberOf(id + "_amt") !== 0; atts[id].classList.toggle("used", on && by > 0); atts[id].style.setProperty("--whose", movers[by][2]); atts[id].classList.toggle("mine", on && aim > 0 && by === aim); }
-  document.querySelectorAll(".jack[data-source], .gate-lamp").forEach(el => el.classList.toggle("aimed", aim > 0 && el.dataset.source === movers[aim][0]));
-  if (aim) mark([...colNames.filter((_, col) => follows(col)[0] === movers[aim][0]), ...through(aim).map(id => moving[id].el)]);
-}
-function aimAt(k) {
-  if (aim === k) return;
-  aim = k;
-  if (!k && patching < 0 && choosing < 0) mark([]);
-  light();
-  if (!playing) drawScreen(null);
-}
-for (const el of document.querySelectorAll(".jack[data-source], .gate-lamp")) el.addEventListener("click", () => {
-  const k = movers.findIndex(m => m[0] === el.dataset.source);
-  if (k > 0) aimAt(aim === k ? 0 : k);
-  else { said = "This is a sound. Press the name of a column in the matrix, at its foot, then this"; saidAt = performance.now(); if (!playing) drawScreen(null); }
-});
-for (const id in atts) {
-  const amount = c[id + "_amt"], by = c[id + "_by"];
-  let before = 0;
-  amount.valueChangedEvent.addListener(() => {
-    const far = amount.getScaledValue();
-    if (!far) by.setScaledValue(0);
-    else if (aim) by.setScaledValue(aim);
-    else if (!numberOf(id + "_by")) { amount.reset(); said = "Click an Out first, such as the LFO's, then turn this small knob"; saidAt = performance.now(); if (!playing) drawScreen(null); return; }
-    else said = "";
-    const k = numberOf(id + "_by");
-    amount.name = k ? `${movers[k][1]} moves ${setUp(id)}` : `Nothing moves ${setUp(id)}`;
-    said = k ? `${amount.name} ${far > 0 ? "up" : "down"}, ${Math.round(Math.abs(far) * 100)}%` : amount.name; saidAt = performance.now();
-    if (!k) (pots[id] ?? slots[crossings.indexOf(id)]).to(null);
-    light();
-    if (!playing) drawScreen(null);
-  });
-  // A click on one that something moves, without turning it, picks what moves it, so you see where else that goes.
-  atts[id].addEventListener("pointerdown", () => { before = amount.getScaledValue(); });
-  atts[id].addEventListener("click", () => { const k = numberOf(id + "_by"); if (!k || before !== amount.getScaledValue()) return;
-    // With another mover's Out picked, that stays picked, and it says whose this one is.
-    if (aim && aim !== k) said = `${movers[k][1]} moves ${setUp(id)}. Turn this to give it to ${movers[aim][1]}`;
-    else { aimAt(aim ? 0 : k); said = `${movers[k][1]} moves ${setUp(id)} ${before > 0 ? "up" : "down"}, ${Math.round(Math.abs(before) * 100)}%`; }
-    saidAt = performance.now();
-    if (!playing) drawScreen(null);
-  });
-}
-light();
+function through(mover) { return cols.flatMap((_, col) => follows(col)[0] !== mover ? [] : rows.map((_, row) => row).filter(row => kindOf(col, row) === "moves" && sends[col][row].getScaledValue() > 0.005).map(row => patchedTo(row)[0])); }
+small.ready();
 
 // The value of what was moved last, on the screen, as the dials have only their scale.
-let said = "", saidAt = -1e9;
 for (const s of Object.values(c)) if (s.kind === "continuous" && !s.id.endsWith("_amt") && !["mel_seed", "mel_throw"].includes(s.id)) s.valueChangedEvent.addListener(() => { const at = /^col(\d)_row(\d)/.exec(s.id), why = at ? loose(at[1] - 1, at[2] - 1) || idle(at[1] - 1, at[2] - 1) : unused(s.id); said = s.name + "  " + s.text() + (why ? ".  " + why : ""); saidAt = performance.now(); });
 // Why a dial changes nothing just now, for want of a knob turned up in the matrix. "" when it does.
 const partOf = Object.fromEntries([["tones", ["pitch", "interval", "beat", "fold"]], ["tube", ["length", "place", "ring", "strain"]], ["delay", ["delay_time", "delay_note", "delay_sync", "delay_feedback", "delay_tone"]], ["heat", ["heat_type", "heat_drive", "heat_break"]], ["reverb", ["wash_size", "wash_dense", "wash_regen", "wash_tone", "wash_move", "wash_speed", "wash_tail", "wash_change", "wash_hold"]]].flatMap(([part, ids]) => ids.map(id => [id, part])));
@@ -1084,7 +1031,7 @@ function showTip(el, e) {
   const state = c[el.closest("[data-param]")?.dataset.param];
   if (el.id === "screen") { const box = el.getBoundingClientRect(); [name, text] = screenParts((e.clientX - box.left) / box.width, (e.clientY - box.top) / box.height, e); }
   else if (state) {
-    if (state.id.endsWith("_amt")) { const id = state.id.slice(0, -4), k = numberOf(id + "_by"); state.name = k ? `${movers[k][1]} > ${setUp(id)}` : setUp(id); state.help = k ? "How far it is moved: right pushes up, left pulls down. Click it to see everywhere that goes" : "Click a mover's Out, such as the LFO's, then turn this: right pushes up, left pulls down"; }
+    if (state.id.endsWith("_amt")) { const id = state.id.slice(0, -4), k = numberOf(id + "_by"); state.name = k ? `${movers[k - 1].name} > ${setUp(id)}` : setUp(id); state.help = k ? "How far it is moved: right pushes up, left pulls down. Click it to see everywhere that goes" : "Click a mover's Out, such as the LFO's, then turn this: right pushes up, left pulls down"; }
     name = state.name; text = state.help; value = state.kind === "trigger" || state.kind === "toggle" ? "" : state.text();
     const why = whys[state.id]?.() ?? (/^col\d_row/.test(state.id) ? loose(state.id[3] - 1, state.id[8] - 1) || idle(state.id[3] - 1, state.id[8] - 1) : "");
     if (why) text = why + ". " + text;
@@ -1129,8 +1076,7 @@ function drawScreen(t) {
   const g = screen, W = 1360, H = g.canvas.height;
   g.fillStyle = "#11120e"; g.fillRect(0, 0, W, H);
   const into = row => { const [id, section] = patchedTo(row); return targets.findIndex(x => x[0] === id) < SOUNDS ? `goes into ${section}` : `moves ${section} ${c[id].name}`; };
-  const list = aim ? [...goes(aim), ...through(aim).map(id => c[id].name)] : [];
-  const asking = aim ? recent0() ? said : `${movers[aim][1]} moves ${list.length > 3 ? list.length + " things" : list.join(", ") || "nothing yet"}. Turn a small knob to add` : rowsOn.length > 1 ? `Rows ${numbers(rowsOn)}: click an In or a dial for them all` : colsOn.length > 1 ? `Columns ${numbers(colsOn)}: click an Out for them all` : patching >= 0 ? free.row(patching) ? `Row ${patching + 1} is empty. Click an In or a dial` : `Row ${patching + 1} ${into(patching)}, in green. Click an In or a dial` : choosing >= 0 ? free.col(choosing) ? `Column ${choosing + 1} is empty. Click an Out` : `Column ${choosing + 1} takes ${follows(choosing)[1]}, in green. Click an Out` : "", recent = asking || performance.now() - saidAt < 2200;
+  const asking = small.asking() ? recent0() ? said : small.asking() : rowsOn.length > 1 ? `Rows ${numbers(rowsOn)}: click an In or a dial for them all` : colsOn.length > 1 ? `Columns ${numbers(colsOn)}: click an Out for them all` : patching >= 0 ? free.row(patching) ? `Row ${patching + 1} is empty. Click an In or a dial` : `Row ${patching + 1} ${into(patching)}, in green. Click an In or a dial` : choosing >= 0 ? free.col(choosing) ? `Column ${choosing + 1} is empty. Click an Out` : `Column ${choosing + 1} takes ${follows(choosing)[1]}, in green. Click an Out` : "", recent = asking || performance.now() - saidAt < 2200;
   if (!t) {
     print(g, "Press Play on Melody, or Test riff at the top, to switch it on", 40, 60, amber, 32);
     if (recent) print(g, asking || said, W - 40, 110, asking ? amber : pale, 32, "right");
@@ -1198,7 +1144,7 @@ const pinched = (p, skew) => { const top = 0.25 + 0.23 * skew; return p < top ? 
 const waveAt = (shape, p, skew) => shape === 0 ? Math.sin(2 * Math.PI * pinched(p, skew)) : shape === 1 ? 1 - 2 * Math.abs(2 * leaning(p, skew) - 1) : leaning(p, skew) < 0.5 ? 1 : -1;
 const bent = (x, curve) => Math.abs(curve) < 0.002 ? x : Math.expm1(5 * curve * x) / Math.expm1(5 * curve);
 // Whether a column follows it, and has a knob turned up: said on its screen, as nothing here is greyed out for want of a patch.
-const reaches = id => { const k = movers.findIndex(m => m[0] === id), n = goes(k).length + through(k).length; return n ? "" : "goes nowhere"; };
+const reaches = id => small.uses(id) || through(id).length ? "" : "goes nowhere";
 let melodyNow = null;   // what the melody player last said: its notes, where it is and what it is playing
 // Why pressing Play gives no sound, or not the one you'd think. "" when nothing is in the way.
 function melodyStuck() {
@@ -1330,11 +1276,7 @@ const sketchSound = Lab.sketch(c, (shown, peak) => {
     const k = targets.findIndex(t => t[0] === id), byRow = rows.some((_, row) => patchedTo(row)[0] === id);
     if (byRow || (id === "pitch" && c.mel_play.isOn()) || (pots[id] && c[id + "_amt"]?.getScaledValue())) moving[id].moved(shown.places[k]); else if (pots[id]) moving[id].moved(null);
   }
-  // Each ring glows as far as its mover has got: from its lowest to its highest.
-  if (shown.sending) for (const id in atts) if (atts[id].classList.contains("used")) {
-    const by = numberOf(id + "_by"), v = shown.sending[SOUNDS - 1 + by], glow = (by <= 1 || by === 3 || by === 4 ? 0.5 + 0.5 * v : v).toFixed(2);
-    if (atts[id].dataset.glow !== glow) { atts[id].dataset.glow = glow; atts[id].style.setProperty("--glow-now", glow); }
-  }
+  if (shown.sending) small.show(shown.sending.slice(SOUNDS, SOUNDS + movers.length));
   if (shown.sends) crossings.forEach((id, k) => slots[k].to(numberOf(id + "_amt") ? shown.sends[k] : null));
 }, { test: ["riff", "voice", "drums"] });
 // Play and Dice switch the sound on by themselves, with nothing coming in.
@@ -1499,7 +1441,7 @@ const TARGETS = [place("output_in"), place("tube_in"), place("delay_in"), place(
   by("drift_speed", 0.1, 10, 0.35, 3, 0), by("heat_drive", 0, 1, 1, 0, 0.6), by("heat_break", 0, 1, 1, 0, 0.6), place("none")];   // the last source and the last target are nothing
 // Whether a column has anything plugged in: the knobs of one that hasn't count for nothing.
 const NOTHING = 12, plugged = (c, col) => Math.round(c[COLS[col]]) !== NOTHING;
-const AMOUNTS = TARGETS.map(({ id }) => [id + "_amt", id + "_by"]);   // a dial without an attenuverter has neither, and is never moved by one
+const AMOUNTS = TARGETS.map(({ id }) => [id + "_amt", id + "_by"]);   // a dial without a small knob has neither, and is never moved by one
 const LENGTHS = [11, 10, 9, 8, 7, 6, 5, 4], LONG = [1 / 4, 1 / 3, 1 / 2, 2 / 3, 3 / 4, 1, 3 / 2, 2];   // Time's notes: places in the library's Division, and in quarter notes
 const nth = id => TARGETS.findIndex(t => t.id === id), TIME = nth("delay_time"), COUPLING = nth("coupling"), STRIKE = nth("strike"), SIFT = nth("sift");
 // The first six sources are sounds and the first six targets are places for one: a knob between two of them lets the sound through.
@@ -1634,8 +1576,8 @@ function process(s, c, input, output, n) {
   const sending = s.sending;
   for (let k = 0; k < SOUNDS; k++) sending[k] = means[k];
   s.drift[0] = chaos.q[0]; s.drift[1] = chaos.q[2];
-  // An attenuverter: how far it is turned, either way, times what moves it, as far as Coupling lets it. MOVERS[1] is the LFO, as in the
-  // page's list. The matrix's knobs are moved first, by what the movers were doing a block ago, as the follower needs them to listen.
+  // A small knob: how far it is turned, either way, times what moves it, as far as Coupling lets it. 1 is the LFO, as in
+  // the page's list. The matrix's knobs are moved first, by what the movers were doing a block ago, as the follower needs them to listen.
   const nudge = ([amount, by]) => c[amount] ? c[amount] * c.coupling * (sending[SOUNDS - 1 + Math.round(c[by])] ?? 0) * (c[by] >= 1 ? 1 : 0) : 0, now = s.sends;
   ROWS.forEach((row, r) => { for (let col = 0; col < 8; col++) { const by = nudge(row.amounts[col]); now[8 * col + r] = by ? unit(c[row.sends[col]] + by) : c[row.sends[col]]; } });
 
