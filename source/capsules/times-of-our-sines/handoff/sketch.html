@@ -173,12 +173,12 @@
 <head>
 <meta charset="UTF-8">
 <title>Times of Our Sines</title>
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/thegdyne/open-starter@1fb0ec50b7b79a0d8b9bdbe68ed65959ac0d69e8/source/library/rumination-lab/page/lab.css">
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/thegdyne/open-starter@1fb0ec50b7b79a0d8b9bdbe68ed65959ac0d69e8/source/library/rumination-lab/sketch/sketch.css">
-<script src="https://cdn.jsdelivr.net/gh/thegdyne/open-starter@1fb0ec50b7b79a0d8b9bdbe68ed65959ac0d69e8/source/library/rumination-lab/page/parts/strips.js"></script>
-<script src="https://cdn.jsdelivr.net/gh/thegdyne/open-starter@1fb0ec50b7b79a0d8b9bdbe68ed65959ac0d69e8/source/library/rumination-lab/page/lab.js"></script>
-<script src="https://cdn.jsdelivr.net/gh/thegdyne/open-starter@1fb0ec50b7b79a0d8b9bdbe68ed65959ac0d69e8/source/library/rumination-lab/sketch/sound.js"></script>
-<script src="https://cdn.jsdelivr.net/gh/thegdyne/open-starter@1fb0ec50b7b79a0d8b9bdbe68ed65959ac0d69e8/source/library/rumination-lab/sketch/lab-sketch.js"></script>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/thegdyne/open-starter@6064142a561653289b7261f90636c77583c0c2dd/source/library/rumination-lab/page/lab.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/thegdyne/open-starter@6064142a561653289b7261f90636c77583c0c2dd/source/library/rumination-lab/sketch/sketch.css">
+<script src="https://cdn.jsdelivr.net/gh/thegdyne/open-starter@6064142a561653289b7261f90636c77583c0c2dd/source/library/rumination-lab/page/parts/strips.js"></script>
+<script src="https://cdn.jsdelivr.net/gh/thegdyne/open-starter@6064142a561653289b7261f90636c77583c0c2dd/source/library/rumination-lab/page/lab.js"></script>
+<script src="https://cdn.jsdelivr.net/gh/thegdyne/open-starter@6064142a561653289b7261f90636c77583c0c2dd/source/library/rumination-lab/sketch/sound.js"></script>
+<script src="https://cdn.jsdelivr.net/gh/thegdyne/open-starter@6064142a561653289b7261f90636c77583c0c2dd/source/library/rumination-lab/sketch/lab-sketch.js"></script>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/thegdyne/open-starter@f9e4087ec7f44aa1397c1208adeb81847d211d2f/source/library/rumination-lab/vintage/vintage.css">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/thegdyne/open-starter@f9e4087ec7f44aa1397c1208adeb81847d211d2f/source/library/rumination-lab/vintage/small-knobs.css">
 <script src="https://cdn.jsdelivr.net/gh/thegdyne/open-starter@f9e4087ec7f44aa1397c1208adeb81847d211d2f/source/library/rumination-lab/vintage/strips.js"></script>
@@ -215,6 +215,7 @@
   .choice .is-loaded { background: var(--lit); color: #2a1605; text-shadow: none; box-shadow: var(--glow); } #tonesHead .choice { margin: 0 auto 0 22px; } #tonesHead .jacks { margin-left: 0; }
   .keys .pill-btn, .choice .pill-btn { font-size: 19.2px !important; height: 29px !important; white-space: nowrap; } #melodyPeek { height: 68px; } #melody { gap: 0; padding: 0 6px 0 12px; justify-content: space-between; align-items: center; } #melodyPane { gap: 7px; padding-bottom: 8px; }
   .tempo { display: inline-flex; align-items: center; gap: 8px; font: inherit; color: inherit; margin-left: 10px; } .tempo input { width: 130px; accent-color: #ffb53a; }
+  .over-small { position: absolute !important; top: -14px; } .over-small .v-name, .over-small .v-label { display: none; }
   .grab { font-size: 19.2px !important; height: 34px !important; padding: 0 26px !important; margin-left: 24px; touch-action: none; user-select: none; } .grab.is-loaded { background: var(--lit); color: #2a1605; text-shadow: none; box-shadow: var(--glow); }
   .jack.small-out, .jack.small-sound { margin: 0; padding: 2px 7px 2px 3px; } .gate-lamp.small-out { margin: 0; padding: 4px; }
   .jack[data-source], .gate-lamp { cursor: pointer; }
@@ -462,7 +463,7 @@ const c = Lab.controls([
   { id: "mel_seed",   name: "Riff", min: 0, max: 1048575, def: 247 },     // which riff: on no panel. The sound throws the dice and says what came up
   { id: "mel_throw",  name: "Throws", min: 0, max: 100000, def: 0 },      // how many times Dice has been pressed
   { id: "tones_as",   name: "Tones as", labels: ["Drone", "Notes"], def: 1, help: "While Melody plays. Notes: the Envelope opens the tones for each note and closes them after it. Drone: they never stop, and the melody slides them about. With Melody stopped they always drone" },
-  { id: "tempo",      name: "Tempo", min: 40, max: 200, def: 90, unit: "BPM", help: "Only in this sketch: it stands in for your DAW's tempo. Melody, the delay and the LFO's Every go by it. The test drums stay at 90" },
+  { id: "tempo",      name: "Tempo", min: 40, max: 200, def: 90, unit: "BPM", help: "Only in this sketch: it stands in for your DAW's tempo. Melody, the delay and the LFO go by it, while they are in time. The test drums stay at 90" },
 
   { id: "tones_reset", name: "Reset", kind: "trigger", cc: 101, help: "Puts Pitch, Interval, Beat and Fold back where they start" },
   { id: "steps_reset", name: "Reset", kind: "trigger", cc: 102, help: "Puts Rate and Hold back where they start" },
@@ -473,10 +474,9 @@ const c = Lab.controls([
   { id: "web_reset",   name: "Reset", kind: "trigger", cc: 104, help: "Clears the matrix to start a new patch: the input goes to the output at noon, and every other row and column is unplugged with its knobs down. Nothing moves anything, and Coupling goes back to All" },
   { id: "heard_reset", name: "Reset", kind: "trigger", cc: 106, help: "Puts Sift back where it starts" },
   { id: "volume",      name: "Volume", min: -60, max: 6, def: 0, unit: "dB", cc: 47, skew: 3, help: "How loud all of it is. It comes before the limiter that catches the peaks, so turning it down makes a hot sound cleaner too. All the way down is silent" },
-  { id: "lfo_rate",  name: "Rate", min: 0.002, max: 20, def: 0.25, unit: "Hz", cc: 54, skew: 0.25, help: "How often the wave goes round, when Every is on Free. At the bottom, once in eight minutes" },
+  ...Lab.timedControls({ id: "lfo_rate", name: "Rate", min: 0.002, max: 20, def: 0.25, unit: "Hz", cc: 54, skew: 0.25, length: 3, help: "How often the wave goes round" }),
   { id: "lfo_skew",  name: "Skew", min: -1, max: 1, def: 0, unit: "%", cc: 55, help: "Pushes the middle of the wave to one side: a triangle becomes a ramp, a square a thin pulse, a sine leans. Random takes no notice" },
   { id: "lfo_shape", name: "Wave", labels: ["Sine", "Triangle", "Square", "Random"], cc: 107, help: "Triangle with Skew makes both ramps. Random holds a new level each time round" },
-  { id: "lfo_every", name: "Every", labels: ["Free", "4 bars", "1 bar", "1/4", "1/8"], help: "Free goes at Rate. The others go round once in this long: in step with Melody: at the Tempo along the top in this sketch, at the song's own in the plugin" },
   { id: "lfo_reset", name: "Reset", kind: "trigger", help: "Puts Rate and Skew back where they start" },
   { id: "drift_speed", name: "Speed", min: 0.1, max: 10, def: 1, unit: "x", cc: 77, skew: 0.35, help: "How fast Drift wanders. At 1 x it goes from one side to the other about every ten seconds" },
   { id: "drift_reset", name: "Reset", kind: "trigger", help: "Puts Speed back where it starts, with nothing moving it" },
@@ -544,11 +544,15 @@ function ring(state, box, r, glow) {
 }
 // The small knobs are the library's: Vintage.smallKnobs. Here a mover reaches things through the matrix too, and an Out is a socket.
 let playing = false;
+let built = false;   // the whole panel is there
+const rateHeld = () => inTime("lfo_rate") ? "The LFO is in time, so nothing moves its Rate until it is Free" : "";
 const say = text => { said = text; saidAt = performance.now(); if (!playing) drawScreen(null); };
 let said = "", saidAt = -1e9;
 const small = Vintage.smallKnobs(c, { ...smallSpec, say, name: id => setUp(id),
   // What it moves through the matrix as well, and the columns that take it.
   through: id => [...colNames.filter((_, col) => follows(col)[0] === id), ...through(id).map(to => moving[to].el)],
+  // An LFO that is in time can't have its Rate moved.
+  held: id => id === "lfo_rate" ? rateHeld() : "",
   changed: () => { for (const id of smallSpec.moved) if (!small.moves(id)) (pots[id] ?? slots[crossings.indexOf(id)]).to(null); } });
 // Every dial that can be patched to is a target.
 const moving = {}, pots = {};
@@ -567,10 +571,10 @@ function pot(row, id, size) {
   name.style.marginRight = spare + "px"; name.style.whiteSpace = "nowrap";
   el.append(face, name, value);
   el.dataset.param = id; el.title = state.help ?? "";
-  const say = () => { const v = state.getScaledValue(); value.textContent = state.unit === "s" || /_(rise|fall)$/.test(id) ? v < 0.1 ? `${(1000 * v).toFixed(v < 0.01 ? 1 : 0)} ms` : `${v.toFixed(2)} s` : id === "pitch" ? noteOf(v) : state.text(); };
-  state.valueChangedEvent.addListener(say); say(); slot.show();
+  const words = () => { const v = state.getScaledValue(); return state.unit === "s" || /_(rise|fall)$/.test(id) ? v < 0.1 ? `${(1000 * v).toFixed(v < 0.01 ? 1 : 0)} ms` : `${v.toFixed(2)} s` : id === "pitch" ? noteOf(v) : state.text(); }, say = () => { value.textContent = words(); };
+  state.valueChangedEvent.addListener(say); say(); slot.show(); el.words = words;
   put(row, { el });
-  pots[id] = slot;
+  pots[id] = { el, to: slot.to, show: slot.show };
   if (targets.some(t => t[0] === id)) target(id, el, slot.to, front);
 }
 for (const id of ["pitch", "interval", "beat", "fold"]) pot("tones", id, 74);
@@ -578,22 +582,31 @@ for (const id of ["rate", "hold"]) pot("steps", id, 54);
 pot("drift", "drift_speed", 54);
 put("steps", Vintage.rocker(c.clock, { width: 44 })).el.dataset.param = "clock";
 for (const id of ["length", "place", "ring", "strain"]) pot("tube", id, 64);
-pot("delay", "delay_time", 76);
-// Time's knob is two in one place: milliseconds while it is free, and note lengths in time. The small knob and the slot serve both.
-const delayInTime = () => numberOf("delay_sync") === 1;
-{
-  const el = document.querySelector('#delay .pot'), face = el.querySelector(".pot-face"), free = [face.children[0], face.children[1]], out = el.querySelector("output");
-  const slot = ring(c.delay_note, Math.round(76 * 1.34), 76 * 0.575, () => DIAL_LIT), front = pointer(c.delay_note, 76), freeSlot = pots.delay_time, note = [front, slot.el];
+// A knob that can keep time with the song is two in one place: free, and note lengths in time. The switch stands over its small knob. The
+// small knob and the slot serve both.
+const inTime = id => numberOf(TIMED[id].sync) === 1;
+const TIMED = { delay_time: { note: "delay_note", sync: "delay_sync" }, lfo_rate: { note: "lfo_rate_note", sync: "lfo_rate_sync" } };
+function timedPot(row, id, size) {
+  pot(row, id, size);
+  const { note: noteId, sync } = TIMED[id], cc = c[noteId].cc, box = Math.round(size * 1.34), el = pots[id].el, face = el.querySelector(".pot-face"), free = [face.children[0], face.children[1]], out = el.querySelector("output"), smallOne = face.querySelector(".small-knob");
+  const slot = ring(c[noteId], box, size * 0.575, () => DIAL_LIT), front = pointer(c[noteId], size), freeSlot = pots[id], note = [front, slot.el];
   Object.assign(front.style, { left: free[0].style.left, top: free[0].style.top }); front.classList.add("glows");
-  face.insertBefore(slot.el, face.children[2]); face.insertBefore(front, slot.el);
-  const to = v => { freeSlot.to(delayInTime() ? null : v); slot.to(delayInTime() ? v : null); };
-  pots.delay_time = { to, show() { freeSlot.show(); slot.show(); } }; moving.delay_time.moved = to;
-  const swap = () => { const on = delayInTime(); free.forEach(e => { e.style.display = on ? "none" : ""; }); note.forEach(e => { e.style.display = on ? "" : "none"; });
-    el.dataset.param = on ? "delay_note" : "delay_time"; el.title = c[el.dataset.param].help; c.delay_time.cc = on ? null : 51; c.delay_note.cc = on ? 51 : null; out.textContent = c[el.dataset.param].text(); };
-  for (const id of ["delay_sync", "delay_note", "delay_time"]) c[id].valueChangedEvent.addListener(swap);
+  face.insertBefore(slot.el, smallOne); face.insertBefore(front, slot.el);
+  const to = v => { freeSlot.to(inTime(id) ? null : v); slot.to(inTime(id) ? v : null); };
+  pots[id] = { el, to, show() { freeSlot.show(); slot.show(); } }; moving[id].moved = to;
+  const swap = () => { const on = inTime(id); free.forEach(e => { e.style.display = on ? "none" : ""; }); note.forEach(e => { e.style.display = on ? "" : "none"; });
+    el.dataset.param = on ? noteId : id; el.title = c[el.dataset.param].help; c[id].cc = on ? null : cc; c[noteId].cc = on ? cc : null; out.textContent = on ? c[noteId].text() : pots[id].free(); if (built) small.light(); };
+  pots[id].free = el.words;
+  for (const one of [sync, noteId, id]) c[one].valueChangedEvent.addListener(swap);
   swap(); slot.show();
+  const key = Vintage.toggle(c[sync], { width: 38 }).el, middle = parseFloat(smallOne.style.left) + 15;
+  key.dataset.param = sync; key.classList.add("over-small"); el.append(key);
+  // Everything stays under the dial, and the box is as wide as the switch and its words.
+  const wide = key.querySelector(".v-face").offsetWidth;
+  key.style.left = middle - wide / 2 + "px"; el.style.width = middle - wide / 2 + key.offsetWidth + 14 + "px"; el.style.alignItems = "flex-start";
+  for (const line of el.children) if (line !== key && line !== face) Object.assign(line.style, { marginRight: 0, width: box + "px", textAlign: "center" });
 }
-slide("delay", "delay_sync", Vintage.toggle(c.delay_sync, { width: 46 }));
+timedPot("delay", "delay_time", 76);
 for (const id of ["delay_feedback", "delay_tone"]) pot("delay", id, 76);
 put("tube", Vintage.toggle(c.ends, { width: 50 })).el.dataset.param = "ends";
 const hands = Object.assign(document.createElement("div"), { className: "buttons" });
@@ -676,10 +689,9 @@ for (const id of ["wash_tail", "wash_change"]) {
 for (const id of ["mel_part", "mel_key", "mel_scale", "mel_octave", "mel_busy", "mel_change", "mel_bars", "mel_rest"]) pot("melody", id, 52);
 put("melodyHead", resetsFor([{ id: "mel_reset", knobs: ["mel_busy", "mel_change"] }]));
 // The three movers.
-pot("lfo", "lfo_rate", 66);
+timedPot("lfo", "lfo_rate", 66);
 pot("lfo", "lfo_skew", 66);
 slide("lfo", "lfo_shape", Vintage.slide(c.lfo_shape, { width: 50 }));
-slide("lfo", "lfo_every", Vintage.slide(c.lfo_every, { width: 52 }));
 pot("env", "env_from", 52);
 slide("env", "env_cycle", Vintage.toggle(c.env_cycle, { width: 42 }));
 for (const id of ["env_rise", "env_fall", "env_curve"]) pot("env", id, 52);
@@ -722,7 +734,7 @@ empty.style.gridArea = `${rows.length + 1} / ${cols.length + 1}`;
 document.querySelector("#web .v-matrix").append(empty);
 target("none", empty, () => {}, hole);
 put("driftHead", resetsFor([{ id: "drift_reset", knobs: ["drift_speed"] }]));
-put("lfoHead", resetsFor([{ id: "lfo_reset", knobs: ["lfo_rate", "lfo_skew"] }]));
+put("lfoHead", resetsFor([{ id: "lfo_reset", knobs: ["lfo_rate", "lfo_rate_note", "lfo_skew"] }]));
 put("envHead", resetsFor([{ id: "env_reset", knobs: ["env_rise", "env_fall", "env_curve"] }]));
 put("followHead", resetsFor([{ id: "follow_reset", knobs: ["follow_rise", "follow_fall", "gate_at"] }]));
 document.querySelectorAll(".pane").forEach(pane => Vintage.screws(pane, { size: 15 }));
@@ -973,6 +985,7 @@ function setUp(id) { const cross = /^col(\d)_row(\d)$/.exec(id); if (!cross) { c
 // What it moves through the matrix as well: a column that takes it, with a knob turned up on a dial's row.
 function through(mover) { return cols.flatMap((_, col) => follows(col)[0] !== mover ? [] : rows.map((_, row) => row).filter(row => kindOf(col, row) === "moves" && sends[col][row].getScaledValue() > 0.005).map(row => patchedTo(row)[0])); }
 small.ready();
+built = true;
 
 // The value of what was moved last, on the screen, as the dials have only their scale.
 for (const s of Object.values(c)) if (s.kind === "continuous" && !s.id.endsWith("_amt") && !["mel_seed", "mel_throw"].includes(s.id)) s.valueChangedEvent.addListener(() => { const at = /^col(\d)_row(\d)/.exec(s.id), why = at ? loose(at[1] - 1, at[2] - 1) || idle(at[1] - 1, at[2] - 1) : unused(s.id); said = s.name + "  " + s.text() + (why ? ".  " + why : ""); saidAt = performance.now(); });
@@ -987,23 +1000,25 @@ function unused(id) {
   return cols.some((_, col) => follows(col)[0] === part && rows.some((_, row) => kindOf(col, row) !== "none" && patchedTo(row)[0] !== part + "_in" && sends[col][row].getScaledValue() > 0.005)) ? "" : `The ${part === "tube" ? "pipe" : part} is sent nowhere, so it isn't heard`;
 }
 const still = () => c.coupling.getScaledValue() < 0.005 ? "Coupling is at 0, so nothing in blue moves anything. Slide it to the right" : "";
-const idle = (col, row) => deaf(col) ? isSound(col) ? "Nothing is coming in" : "Nothing is going into the follower" : kindOf(col, row) === "moves" ? still() : "";
+const idle = (col, row) => deaf(col) ? isSound(col) ? "Nothing is coming in" : "Nothing is going into the follower" : kindOf(col, row) === "moves" ? still() || (patchedTo(row)[0] === "lfo_rate" ? rateHeld() : "") : "";
 // A knob with nothing at one end of it says so when it is turned or pointed at. It isn't greyed out.
 function loose(col, row) { return free.col(col) ? `Nothing is plugged into column ${col + 1}, so this knob does nothing yet` : free.row(row) ? `Row ${row + 1} is plugged into nothing, so this knob does nothing yet` : kindOf(col, row) === "none" ? `${follows(col)[1]} is movement, not sound, so there is nothing to send into ${patchedTo(row)[1]}. It moves dials` : ""; }
 const whys = { ...Object.fromEntries(Object.keys(partOf).map(id => [id, () => unused(id)])),
   rate: () => c.clock.getScaledValue() === 0 ? "" : "Step by is on " + c.clock.text() + ", so Rate does nothing",
-  lfo_rate: () => c.lfo_every.getScaledValue() === 0 ? "" : "Every is on " + c.lfo_every.text() + ", so Rate does nothing",
   lfo_skew: () => c.lfo_shape.getScaledValue() === 3 ? "Wave is on Random, so Skew does nothing" : "",
   env_from: () => c.env_cycle.getScaledValue() ? "Cycle is on, so the trigger does nothing" : numberOf("env_from") === 4 && !c.mel_play.isOn() ? "Melody isn't playing, so nothing sets it off" : "" };
 let hushed = 0;   // loading a patch moves many knobs at once, and none of them is what to talk about
 const works = Lab.working(c, { notes: Object.fromEntries(sends.flatMap((column, col) => column.map((s, row) => [s.id, () => loose(col, row)]))), idle: { ...Object.fromEntries(sends.flatMap((column, col) => column.map((s, row) => [s.id, () => idle(col, row)]))), ...whys }, say: text => { if (performance.now() < hushed) return; said = text; saidAt = performance.now(); } });
-let noteWas = numberOf("delay_note");
-c.delay_note.valueChangedEvent.addListener(() => {
-  if (patching >= 0) { const was = noteWas; connect("delay_time"); c.delay_note.setScaledValue(was); return; }
-  noteWas = numberOf("delay_note");
-  const why = unused("delay_note"); said = `Delay Time  ${c.delay_note.text()} at ${Math.round(numberOf("tempo"))} BPM${why ? ".  " + why : ""}`; saidAt = performance.now();
-});
-for (const id of ["clock", "lfo_every", "lfo_shape", "env_cycle", "env_from", "mel_play"]) c[id].valueChangedEvent.addListener(works.show);
+for (const [id, name] of [["delay_time", "Delay Time"], ["lfo_rate", "LFO Rate"]]) {
+  const note = c[TIMED[id].note];
+  let was = note.getScaledValue();
+  note.valueChangedEvent.addListener(() => {
+    if (patching >= 0) { const back = was; connect(id); note.setScaledValue(back); return; }
+    was = note.getScaledValue();
+    const why = unused(note.id); said = `${name}  ${note.text()} at ${Math.round(numberOf("tempo"))} BPM${why ? ".  " + why : ""}`; saidAt = performance.now();
+  });
+}
+for (const id of ["clock", "lfo_rate_sync", "lfo_shape", "env_cycle", "env_from", "mel_play"]) c[id].valueChangedEvent.addListener(works.show);
 c.coupling.valueChangedEvent.addListener(works.show);
 patches.forEach(id => c[id].valueChangedEvent.addListener(works.show));
 
@@ -1184,8 +1199,8 @@ function drawPeeks(m) {
   const spot = ({ g, x, w, base, high }, p, v) => { g.fillStyle = "#fff"; g.beginPath(); g.arc(x + w * p, base - high * v, 10, 0, 7); g.fill(); };
   const lately = list => list.map((v, i) => [(i + KEPT - list.length) / (KEPT - 1), v]);
 
-  const shape = c.lfo_shape.getScaledValue(), every = c.lfo_every.getScaledValue(), skew = c.lfo_skew.getScaledValue(), hz = m?.hz ?? c.lfo_rate.getScaledValue();
-  let box = clear("lfo", every ? "every " + c.lfo_every.text() : hertz(hz), reaches("lfo"), true);
+  const shape = c.lfo_shape.getScaledValue(), timed = inTime("lfo_rate"), skew = c.lfo_skew.getScaledValue(), hz = m?.hz ?? c.lfo_rate.getScaledValue();
+  let box = clear("lfo", timed ? `${c.lfo_rate_note.text()} at ${Math.round(numberOf("tempo"))}` : hertz(hz), reaches("lfo"), true);
   if (shape === 3) line(box, lately(past.lfo), colourOf.lfo);
   else {
     line(box, Array.from({ length: 241 }, (_, i) => [i / 240, waveAt(shape, Math.min(0.99999, i / 240), skew)]), colourOf.lfo);
@@ -1344,7 +1359,7 @@ const unit = x => Math.max(0, Math.min(1, x));
 
 // What only moves things: the library's Lfo.h, RiseFall.h (with its Trigger) and LevelFollower.h, written again here as the
 // sketch's library doesn't give them. The plugin uses the library's own.
-const EVERY = [0, 16, 4, 1, 0.5];   // how long Every is, in quarter notes
+const TURNS = [32, 16, 8, 4, 2, 1.5, 1, 0.75, 2 / 3, 0.5, 1 / 3, 0.25, 1 / 6, 0.125, 0.0625, 0.03125];   // Lab.DIVISIONS, in quarter notes
 function makeMovers(rate) {
   const glide = seconds => 1 - Math.exp(-1 / (seconds * rate));
   return { turns: 0, at: 0, climbing: false, armed: false, now: 0, loudest: 0.0079, follows: 0, heard: 0, open: false, sentGate: 0, bend: 0, whole: 1, force: 1, count: 0, lately: new Float32Array(64),
@@ -1362,9 +1377,9 @@ function lfoAt(m, c, part) {
 const bentBy = (m, x) => Math.abs(m.bend) < 0.01 ? x : Math.expm1(m.bend * x) / m.whole;
 // Moves all three on by a block. drift is where the chaos is, stepped whether the memory has just moved on, beat where the song is in
 // quarter notes, and hard how hard a note has just been played, 0 for none.
-function moveOn(m, c, v, takes, n, drift, stepped, beat, hard) {
-  const every = Math.round(c.lfo_every), hz = every ? c.tempo / 60 / EVERY[every] : v.lfo_rate;
-  if (every) m.turns = beat / EVERY[every]; else m.turns += hz * n * m.seconds;
+function moveOn(m, c, v, takes, n, drift, stepped, beat, hard, every) {
+  const long = TURNS[every], hz = long ? c.tempo / 60 / long : v.lfo_rate;   // every is -1 when it is free
+  if (long) m.turns = beat / long; else m.turns += hz * n * m.seconds;
   // The follower: how loud it is against the loudest lately, over 18 dB.
   const up = m.seconds / Math.max(c.follow_rise, 0.0005), down = m.seconds / Math.max(c.follow_fall, 0.0005);
   for (let i = 0; i < n; i++) {
@@ -1588,7 +1603,7 @@ function process(s, c, input, output, n) {
   // The follower is a block behind with everything but the input.
   const movers = s.movers, takes = s.takesNow;
   for (let i = 0; i < n; i++) { glideTo(s, FOLLOW, 0.004); takes[i] = sent(s, FOLLOW, i); }
-  moveOn(movers, c, v, takes, n, chaos.q[0], tick, song.beat, struck);
+  moveOn(movers, c, v, takes, n, chaos.q[0], tick, song.beat, struck, s.lab.every(c, "lfo_rate"));
   sending[LFO] = lfoAt(movers, c, 0); sending[ENV] = movers.show.env; sending[DRIFT] = chaos.q[0]; sending[STEPS] = s.stepNow; sending[FOLLOWS] = movers.follows; sending[GATE] = movers.open ? 1 : 0;
 
   // Columns on the same movement are spread evenly round the circle. The memory is a loop of
@@ -1841,14 +1856,14 @@ function process(s, c, input, output, n) {
   Melody is the library's Melody.h, with its settings as they are: Repeat is always on. Its notes go to the tones alone, never through the
   matrix: the pitch in place of the Pitch dial's, and how hard, over 0.85, to the envelope when its Trigger is on Melody. As Notes, the tones
   are the envelope's level times what they were. In the sketch a note starts on the next 128 samples; the plugin has the exact one.
-  Tempo stands in for the host's: Play starts that song from its top, and Every goes by it. The plugin has neither: the melody plays while
+  Tempo stands in for the host's: Play starts that song from its top, and the LFO goes by it while it is in time (lfo_rate_sync, at lfo_rate_note), when nothing moves its Rate. The plugin has neither: the melody plays while
   the host does. The plugin saves the riff's number (mel_seed) with the song; here it goes when the page closes, as the dials do.
   The reverb is the library's Wash, the one built from measurements, at Mix 1. wash_move is its Index, wash_tail its Style, wash_change its Change.
   A MIDI note plays Pitch. The top four rows of the matrix have CCs of their own, for a MIDImix: see MIDIMIX.
   Four patches, kept by the browser here and by the song in the plugin: the matrix, every small knob and Coupling, not the dials. The
   four it comes with are the page's own (STARTERS); saving over one replaces it.
   Multi is a control, for MIDI later: no CC yet. With it lit, a row's or a column's push adds that one to those waiting.
-  What the plugin must do that this sketch can't: Melody and Every go by the host's song; no OSC here, so it can't play the dungeon.
+  What the plugin must do that this sketch can't: Melody, the delay and the LFO go by the host's song; no OSC here, so it can't play the dungeon.
 -->
 </body>
 </html>
