@@ -1,7 +1,7 @@
 # Times of Our Sines
 
-A drone instrument you patch like a modular, by Rumination Lab. Three tones, a pipe that rings, a delay, a reverb and a drive all meet
-in one 8 x 8 matrix. It carries sound and movement together, so anything can feed anything else, or itself.
+A drone instrument you patch like a modular, by Rumination Lab. Three tones, a complex oscillator, a pipe that
+rings, a filter, a delay, two reverbs and a drive all meet in one 8 x 8 matrix. It carries sound and movement together, so anything can feed anything else, or itself.
 
 ![The Times of Our Sines panel](docs/images/panel.jpg)
 
@@ -33,9 +33,13 @@ What goes in is along the bottom, and where it goes is down the right. A knob wh
 
 ## What is in it
 
-- **Sounds:** Input, **Tones** (three sines, with Fold), **Pipe** (a hollow thing that rings, with a microphone in it), **Delay**, **Reverb** and **Heat**.
+- **Sounds:** Input, **Tones** (three sines, with Fold), **Complex** (two oscillators that push, stack or burst, then fold) and **Pipe** (a hollow
+  thing that rings, with a microphone in it).
+- **Effects:** **Filter** (it sings near the top of Resonance), **Delay**, **Reverb**, **Spring** (a real tank, measured, with a Crash) and **Heat**.
 - **Movement:** **LFO**, **Envelope**, **Drift** (slow chaos), **Memory** (a loop of eight random steps) and **Follower**, with its Gate.
-- **Melody** plays the tones by itself. A MIDI keyboard can play them too.
+- **Melody** plays the tones and Complex by itself. A MIDI keyboard can play them too.
+- **Free / In time,** on the LFO and the delay: in time, they keep to the song's tempo.
+- **In and Out** on each box are lamps, as bright as what goes through: amber for sound, blue for movement.
 
 Rest the pointer on anything to see what it does.
 
@@ -46,7 +50,7 @@ Rest the pointer on anything to see what it does.
 - The rest of this repo is [Open Starter](https://github.com/thegdyne/open-starter) as it comes, ready for the plugin. It is the remote `starter`. Until then, building it
   gives the starter's example plugin, not this.
 - What it is meant to do: [docs/SPEC-DRAFT.md](docs/SPEC-DRAFT.md). How we work: [CONTRIBUTING.md](CONTRIBUTING.md).
-- Versions 1 to 18 of the sketch are in the `times-of-our-sines` and `8x8` branches of sine-of-our-times.
+- Version 19 is this file's first commit here. Versions 1 to 18 are in the `times-of-our-sines` and `8x8` branches of sine-of-our-times.
 
 ## Licence
 

@@ -73,6 +73,13 @@ Agreed with Gareth, 27 December 2026, as he patches his matrix mixer. In the ske
 - **What Sine calls the tube is called Pipe wherever it is seen,** as it is a hollow thing that rings with a microphone in it, not a valve. Its ids stay `tube_...`.
 - **Heat is a sixth sound,** with an In and an Out: the library's `Heat.h` (Type: Tape, Valve, Crunch, Fuzz; Drive), then `Crush.h` as
   Break. Valve is the library's Tube, renamed here so there is only one tube.
+- **The spring is the library's `SpringTank.h`,** wet only: Drive, Feedback and Crash, a kick that needs nothing going in.
+- **The filter is the library's `Whalesong.h`,** one output at a time: Cutoff, Resonance, Drive, and Low, Band, High or Notch. It works both sides;
+  here everything is mono, so the plugin should run one.
+- **Complex is the library's `ComplexOscillator.h`,** a sound of its own beside the tones, on the same note: Pitch, a keyboard or Melody. Ratio is its second
+  oscillator, against the first. Morph, Fold, Modulate, Damp; Push, Stack or Burst; and which one leads. Drone or Notes goes for it too.
+- **The spring, the filter and Complex sleep** ten seconds after they are plugged into nothing. They are the heaviest.
+- **In and Out are lamps,** the library's `Lab.signals`, and what is pressed to patch.
 - **Orange is sound and blue is modulation,** on the knobs and on the light bars.
 - **The reverb is one to play:** the library's `Wash.h`, wet only: Size, Dense, Regen, Tone, Index, Speed, a Style (Limit, Distort, Shimmer), a Change (Blend,
   Glide, Jump) and Hold, a button that keeps the tail going and lets nothing new in. Agreed with Gareth, 27 December, in place of `Reverb.h` and its seven rooms.
@@ -87,7 +94,9 @@ Agreed with Gareth, 27 December 2026, as he patches his matrix mixer. In the ske
 - **Each note sets off the Envelope,** whose Trigger starts on Melody. A softer note doesn't take it as far up.
 - **Drone or Notes, on the tones,** for while Melody plays. Notes: the Envelope opens and closes them. Drone: they never stop, and the melody
   slides them about. With Melody stopped they always drone.
-- **Melody, the delay and the LFO's Every go by the host's song.** The sketch has a Tempo along the top to stand in for it.
+- **Melody, the delay and the LFO go by the host's song.** The LFO is Free or In time, as the delay is, with the same switch in the same place. In time,
+  nothing moves its Rate. (The Every in stage 1, above, is this.)
+   The sketch has a Tempo along the top to stand in for it.
 - **Sift is on the output only.** It is 85 ms late, and in the grid that would make everything late.
 - **Gone from Sine:** Voice, From tones, From input, the Tones, Tube and Space faders, the follower's Takes, and the sources that were
   a sound's level or brightness.
